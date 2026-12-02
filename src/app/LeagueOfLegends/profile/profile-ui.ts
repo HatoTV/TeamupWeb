@@ -17,6 +17,7 @@ export const QUEUE_KEYS: Record<number, string> = {
   900: 'URF',
   1900: 'URF',
   1300: 'NEXUS_BLITZ',
+  2400: 'MAYHEM',
   720: 'ARAM_CLASH',
   700: 'CLASH',
   0: 'CUSTOM',

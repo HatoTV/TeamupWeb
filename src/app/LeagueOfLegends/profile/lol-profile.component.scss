@@ -1071,7 +1071,7 @@
 
   .side {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 12px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -1080,6 +1080,12 @@
     > .card {
       flex: 0 0 min(320px, 85%);
       scroll-snap-align: start;
+    }
+
+    // Cards of similar heights in the carousel: the full lists stay on the Champions tab.
+    .champ-line:nth-child(n + 5),
+    .mate:nth-child(n + 6) {
+      display: none;
     }
   }
 

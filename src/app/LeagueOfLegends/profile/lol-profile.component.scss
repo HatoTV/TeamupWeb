@@ -1089,6 +1089,15 @@
     }
   }
 
+  .rank img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .rank__tier {
+    font-size: 22px;
+  }
+
   .gameplay__body {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -33,6 +33,8 @@ interface Press {
 interface SavedComp {
   code: string;
   savedAt: string;
+  /** Set of the comp (saved before 2026-12-02: absent, Set 18). Comps of another set are not shown. */
+  set?: number;
 }
 
 /**
@@ -80,6 +82,11 @@ export class TftBuilderComponent {
   protected readonly dropCell = signal<number | null>(null);
   protected readonly announce = signal('');
   protected readonly saved = signal<SavedComp[]>([]);
+  /** Saved comps of the current set only (champions and items change with the set). */
+  protected readonly savedOfSet = computed(() => {
+    const set = this.catalog()?.data.set;
+    return set ? this.saved().filter((s) => (s.set ?? 18) === set) : [];
+  });
   protected readonly coarse = signal(false);
 
   private readonly query = toSignal(this.route.queryParamMap);
@@ -460,7 +467,7 @@ export class TftBuilderComponent {
   protected save(): void {
     const code = this.currentCode();
     if (!code) return;
-    const list = [{ code, savedAt: new Date().toISOString() }, ...this.saved().filter((s) => s.code !== code)].slice(0, 12);
+    const list = [{ code, savedAt: new Date().toISOString(), set: this.catalog()?.data.set }, ...this.saved().filter((s) => s.code !== code)].slice(0, 12);
     this.writeSaved(list);
     this.say('TFTDATA.BUILDER.SAVED');
   }

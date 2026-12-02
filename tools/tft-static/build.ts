@@ -2,9 +2,13 @@
 // TFT static data of the active set, from CommunityDragon (`cdragon/tft/{fr_fr,en_us}.json`):
 //   public/data/tft/static/set{N}/{fr,en}.json   champions, traits, items (names in the page language)
 //   public/assets/img/tft/set{N}/{champions,traits,items}/{id}.webp   icons, downloaded once and cached
-// Usage: node tools/tft-static/build.ts            (TFT_SET=18 by default; TFT_SET_MUTATOR=TFTSet18)
-// Run it again at each patch (same workflow as the LoL static data).
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+// Usage: node tools/tft-static/build.ts   (npm run tft:static)
+//   The set is the newest standard one of the live CommunityDragon files (`TFTSet{N}`; modes such as `_PAIRS` or
+//   `_TURBO` ignored); TFT_SET / TFT_SET_MUTATOR force another one.
+// Run daily by .github/workflows/tft-static.yml. When a new set comes out, the files and icons of the previous set are
+// deleted (data/tft/static/set{old}, assets/img/tft/set{old}) and the editorial comp overrides, written for the old
+// set's comps, are emptied: only the current set stays on the site.
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -12,12 +16,15 @@ import { cleanDescription, cleanItemDescription, shortId, slugify, type AbilityV
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CACHE = fileURLToPath(new URL('./.cache/', import.meta.url));
-const SET = Number(process.env['TFT_SET'] ?? 18);
-const MUTATOR = process.env['TFT_SET_MUTATOR'] ?? `TFTSet${SET}`;
 const CDRAGON = 'https://raw.communitydragon.org/latest';
-const OUT_DATA = join(ROOT, `public/data/tft/static/set${SET}`);
-const OUT_IMG = join(ROOT, `public/assets/img/tft/set${SET}`);
-const IMG_URL = `assets/img/tft/set${SET}`;
+const STATIC_ROOT = join(ROOT, 'public/data/tft/static');
+const IMG_ROOT = join(ROOT, 'public/assets/img/tft');
+// Set and output folders: known once the CommunityDragon files are read (newest standard set).
+let SET = 0;
+let MUTATOR = '';
+let OUT_DATA = '';
+let OUT_IMG = '';
+let IMG_URL = '';
 /** Icon sizes (px): enough for the largest display (2x) of each kind. */
 const SIZES = { champions: 128, items: 64, traits: 48 } as const;
 
@@ -89,6 +96,30 @@ async function icon(path: string | null, kind: keyof typeof SIZES, id: string): 
 
 const [fr, en] = await Promise.all([json<CdFile>(`${CDRAGON}/cdragon/tft/fr_fr.json`), json<CdFile>(`${CDRAGON}/cdragon/tft/en_us.json`)]);
 const version = (await json<{ version: string }>(`${CDRAGON}/content-metadata.json`).catch(() => ({ version: '' }))).version;
+
+/** Writes JSON unless only `generatedAt` changed (the daily workflow commits real changes only). */
+function writeIfChanged(file: string, value: unknown): void {
+  const strip = (v: unknown) => JSON.stringify(v, (k, x) => (k === 'generatedAt' ? undefined : x));
+  if (existsSync(file) && strip(JSON.parse(readFileSync(file, 'utf8'))) === strip(value)) return;
+  writeFileSync(file, JSON.stringify(value));
+}
+
+/** Newest standard set (`TFTSet{N}` exactly, with champions) of the live files. */
+function newestSet(file: Pick<CdFile, 'setData'>): { number: number; mutator: string } {
+  const standard = file.setData.filter((d) => /^TFTSet\d+$/.test(d.mutator) && d.champions.length > 0);
+  if (!standard.length) throw new Error('No standard set in CommunityDragon');
+  const best = standard.reduce((a, b) => (b.number > a.number ? b : a));
+  return { number: best.number, mutator: best.mutator };
+}
+const detected = newestSet(en);
+SET = Number(process.env['TFT_SET'] ?? detected.number);
+MUTATOR = process.env['TFT_SET_MUTATOR'] ?? (process.env['TFT_SET'] ? `TFTSet${SET}` : detected.mutator);
+OUT_DATA = join(STATIC_ROOT, `set${SET}`);
+OUT_IMG = join(IMG_ROOT, `set${SET}`);
+IMG_URL = `assets/img/tft/set${SET}`;
+const previous = existsSync(join(STATIC_ROOT, 'current.json')) ? (JSON.parse(readFileSync(join(STATIC_ROOT, 'current.json'), 'utf8')) as { set: number }) : null;
+const newSet = !!previous && previous.set !== SET;
+console.log(`Set ${SET} (${MUTATOR})${newSet ? ` — NEW SET, replaces Set ${previous!.set}` : ''} · CommunityDragon ${version}`);
 const setOf = (f: CdFile) => {
   const s = f.setData.find((d) => d.mutator === MUTATOR);
   if (!s) throw new Error(`${MUTATOR} not found in CommunityDragon (available: ${f.setData.map((d) => d.mutator).join(', ')})`);
@@ -129,7 +160,7 @@ const setItems = S.items.map((id) => itemsById.en.get(id)).filter((i): i is CdIt
 const recipes = setItems.filter((i) => i.composition.length === 2);
 const componentIds = new Set(recipes.flatMap((i) => i.composition));
 const traitByName = new Map(traits.map(({ t }) => [t.name.toLowerCase(), t.apiName]));
-const norm = (s: string) => s.toLowerCase().replace(/^(da|tft)\d*_/, '').replace(/18|_/g, '');
+const norm = (s: string) => s.toLowerCase().replace(/^(da|tft)\d*_/, '').replace(new RegExp(`${SET}|_`, 'g'), '');
 function emblemTrait(i: CdItem): string | undefined {
   if (!/Emblem/i.test(i.apiName) || /Phantom|Augment/i.test(i.apiName)) return undefined;
   const byItemName = traitByName.get(i.name.replace(/ Emblem$/i, '').toLowerCase());
@@ -286,8 +317,8 @@ for (const lang of ['fr', 'en'] as const) {
   mkdirSync(OUT_DATA, { recursive: true });
   // Augments in their own file: only the TFT profile needs them (the tool pages stay light).
   const { augments, ...pageData } = data;
-  writeFileSync(join(OUT_DATA, `${lang}.json`), JSON.stringify(pageData));
-  writeFileSync(join(OUT_DATA, `augments-${lang}.json`), JSON.stringify(augments));
+  writeIfChanged(join(OUT_DATA, `${lang}.json`), pageData);
+  writeIfChanged(join(OUT_DATA, `augments-${lang}.json`), augments);
   const count = (k: ItemKind) => data.items.filter((i) => i.kind === k).length;
   console.log(
     `${lang}: ${data.champions.length} champions (${data.champions.filter((c) => !('variantOf' in c)).length} without forms), ${data.traits.length} traits, ` +
@@ -297,5 +328,27 @@ for (const lang of ['fr', 'en'] as const) {
 }
 
 // Current set, read by the site and the statistics tools.
-writeFileSync(join(ROOT, 'public/data/tft/static/current.json'), JSON.stringify({ set: SET, mutator: MUTATOR, version }) + '\n');
+// Icons no longer used by the data (item or champion removed at a patch) are deleted.
+const used = new Set([...champIcons.values(), ...traitIcons.values(), ...itemIcons.values()].filter((x): x is string => !!x).map((u) => u.split('/').slice(-2).join('/')));
+for (const kind of Object.keys(SIZES)) {
+  const dir = join(OUT_IMG, kind);
+  for (const file of existsSync(dir) ? readdirSync(dir) : []) {
+    if (!used.has(`${kind}/${file}`)) rmSync(join(dir, file), { force: true });
+  }
+}
+// Only the current set stays on the site: data and icons of the other sets are deleted.
+for (const root of [STATIC_ROOT, IMG_ROOT]) {
+  for (const dir of existsSync(root) ? readdirSync(root) : []) {
+    if (/^set\d+$/.test(dir) && dir !== `set${SET}`) {
+      rmSync(join(root, dir), { recursive: true, force: true });
+      console.log(`Removed ${join(root, dir)} (previous set)`);
+    }
+  }
+}
+// The editorial comp overrides were written for the previous set's comps (their ids no longer exist).
+if (newSet) {
+  writeFileSync(join(ROOT, 'public/data/tft/tft-comps-overrides.json'), '{}\n');
+  console.log('New set: tft-comps-overrides.json emptied (comps of the previous set).');
+}
+writeFileSync(join(STATIC_ROOT, 'current.json'), JSON.stringify({ set: SET, mutator: MUTATOR, version }) + '\n');
 console.log(`Done. Data: ${OUT_DATA}`);

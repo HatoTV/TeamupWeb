@@ -20,8 +20,9 @@ const SIDES = [0, 6, 1, 5, 2, 4, 3];
 export type PlacementRole = 'tank' | 'assassin' | 'carry' | 'backline';
 
 /**
- * Traits whose melee units jump to the enemy back line (Set 18: Rival = Kha'Zix and Rengar). Assumption, editable;
- * comps can be corrected in data/tft/tft-comps-overrides.json.
+ * Traits whose melee units jump to the enemy back line, by trait id (ids are unique per set, so the list can hold
+ * several sets): Set 18 Rival = Kha'Zix and Rengar. Assumption, editable; at a new set, add its assassin traits here
+ * (without them, its melee units simply stay in front). Comps can be corrected in data/tft/tft-comps-overrides.json.
  */
 export const ASSASSIN_TRAITS: readonly string[] = ['DA_18_Rival'];
 

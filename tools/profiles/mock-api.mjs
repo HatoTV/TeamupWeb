@@ -2,7 +2,7 @@
 // Local mock of the profile endpoints (/api/lol/*) with SYNTHETIC data, to work on the profile pages without a Riot
 // key: `node tools/profiles/mock-api.mjs` then `npx ng serve --proxy-config tools/profiles/proxy.conf.json`.
 // Same JSON shapes as worker/riot/lol.js. Riot IDs: « Mock#TEST » (ranked Diamond), « Apex#TEST » (Challenger),
-// « Fresh#TEST » (no ranked game), anything else → 404; « Busy#TEST » → 429.
+// « Fresh#TEST » (no ranked game), « Flex#TEST » (more flex than solo games), anything else → 404; « Busy#TEST » → 429.
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -153,7 +153,7 @@ createServer((req, res) => {
       case 'profile': {
         const id = decodeURIComponent(p.get('id') ?? '').toLowerCase();
         if (id === 'busy-test') return send(res, 429, { error: 'busy', retryAfter: 8 }, { 'Retry-After': '8' });
-        if (!['mock-test', 'apex-test', 'fresh-test'].includes(id)) return send(res, 404, { error: 'not-found' });
+        if (!['mock-test', 'apex-test', 'fresh-test', 'flex-test'].includes(id)) return send(res, 404, { error: 'not-found' });
         if (p.get('refresh') === '1') {
           const wait = Math.ceil((lastRefresh + 120_000 - Date.now()) / 1000);
           if (wait > 0) return send(res, 429, { error: 'too-soon', retryAfter: wait });
@@ -161,14 +161,17 @@ createServer((req, res) => {
         }
         const apex = id === 'apex-test';
         const fresh = id === 'fresh-test';
+        const flex = id === 'flex-test';
         return send(res, 200, {
           region: p.get('region'),
           platform: 'EUW1',
-          account: { puuid: mePuuid, gameName: fresh ? 'Fresh' : apex ? 'Apex' : 'Mock', tagLine: 'TEST' },
+          account: { puuid: mePuuid, gameName: fresh ? 'Fresh' : apex ? 'Apex' : flex ? 'Flex' : 'Mock', tagLine: 'TEST' },
           summoner: { level: 412, icon: 6 },
           ranked: fresh
             ? { solo: null, flex: null }
-            : {
+            : flex
+              ? { solo: { tier: 'SILVER', rank: 'II', lp: 65, wins: 5, losses: 8 }, flex: { tier: 'EMERALD', rank: 'II', lp: 56, wins: 256, losses: 234 } }
+              : {
                 solo: apex ? { tier: 'CHALLENGER', rank: 'I', lp: 1432, wins: 210, losses: 160 } : { tier: 'DIAMOND', rank: 'II', lp: 64, wins: 142, losses: 118 },
                 flex: { tier: 'EMERALD', rank: 'I', lp: 23, wins: 31, losses: 22 },
               },

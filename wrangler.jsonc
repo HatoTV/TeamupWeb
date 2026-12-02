@@ -1,5 +1,6 @@
 // Cloudflare Worker + static assets (replaces Vercel). Deployed by .github/workflows/deploy-production.yml
-// after `npm run build:cloudflare`. Secrets: `wrangler secret put TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`.
+// after `npm run build:cloudflare`. Secrets: `wrangler secret put TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`;
+// RIOT_API_KEY is sent by the deploy workflow from the GitHub secret of the same name (--secrets-file).
 {
   "name": "teamupp",
   "main": "worker/index.js",
@@ -21,7 +22,20 @@
     { "pattern": "www.teamupp.eu", "custom_domain": true },
     { "pattern": "teamupp.eu", "custom_domain": true }
   ],
-  "r2_buckets": [{ "binding": "STATS", "bucket_name": "teamupp-stats" }],
+  "r2_buckets": [
+    { "binding": "STATS", "bucket_name": "teamupp-stats" },
+    // Player profiles cache (private: Riot IDs and PUUIDs). Lifecycle rule: objects deleted after 365 days.
+    { "binding": "PROFILES", "bucket_name": "teamupp-profiles" }
+  ],
+  // Global queue of the Riot API calls (Durable Object of the Worker teamupp-riot-gate, worker/riot-gate/).
+  "durable_objects": {
+    "bindings": [{ "name": "RIOT_GATE", "class_name": "RiotGate", "script_name": "teamupp-riot-gate" }]
+  },
+  // Per-IP limit of /api/lol/* (and /api/tft/*): 60 calls per minute and per Cloudflare location.
+  "ratelimits": [{ "name": "PROFILE_RATE", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
+  // Version URLs (wrangler versions upload --preview-alias): previews of a branch, workers.dev stays off for production.
+  "preview_urls": true,
+  "workers_dev": false,
   "send_email": [{ "name": "EMAIL" }],
   "vars": { "MAIL_FROM": "noreply@teamupp.eu" }
 }

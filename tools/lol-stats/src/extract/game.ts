@@ -40,6 +40,37 @@ export interface ParticipantRecord {
   goldDiff15?: number;
   /** Ranked tier of the player when he is in the collected player list (absent in records before 2026-11-15). */
   tier?: SampledTier;
+  /** End-of-game performance (records from 2026-12-02): reference values of the player profiles (aggregate/norms.ts). */
+  perf?: PerfRecord;
+}
+
+/** Totals of one participant: cs, champion damage, vision score, gold, kills, deaths, assists, team kills, objective damage. */
+export interface PerfRecord {
+  cs: number;
+  dmg: number;
+  vis: number;
+  gold: number;
+  k: number;
+  d: number;
+  a: number;
+  tk: number;
+  obj: number;
+}
+
+/** Performance totals of a participant, or undefined when the match has no such fields. */
+export function perfOf(p: ParticipantDto, teamKills: number): PerfRecord | undefined {
+  if (p.kills === undefined || p.totalDamageDealtToChampions === undefined) return undefined;
+  return {
+    cs: (p.totalMinionsKilled ?? 0) + (p.neutralMinionsKilled ?? 0),
+    dmg: p.totalDamageDealtToChampions,
+    vis: p.visionScore ?? 0,
+    gold: p.goldEarned ?? 0,
+    k: p.kills,
+    d: p.deaths ?? 0,
+    a: p.assists ?? 0,
+    tk: teamKills,
+    obj: p.damageDealtToObjectives ?? 0,
+  };
 }
 
 export interface GameRecord {
@@ -95,7 +126,11 @@ export function extractGame(match: MatchDto, timeline: TimelineDto, options: Ext
   const gold15 = goldAt15(timeline);
   const events: TimelineEventDto[] = timeline.info.frames.flatMap((f) => f.events).sort((a, b) => a.timestamp - b.timestamp);
 
+  const teamKills = new Map<number, number>();
+  for (const p of info.participants) teamKills.set(p.teamId, (teamKills.get(p.teamId) ?? 0) + (p.kills ?? 0));
+
   const participants = info.participants.map((p): ParticipantRecord => {
+    const perf = perfOf(p, teamKills.get(p.teamId) ?? 0);
     const role = p.teamPosition as Role;
     const opponent = info.participants.find((o) => o.teamId !== p.teamId && o.teamPosition === role);
     const mates: Partial<Record<Role, number>> = {};
@@ -121,6 +156,7 @@ export function extractGame(match: MatchDto, timeline: TimelineDto, options: Ext
       skills: skillOrder(events, p.participantId),
       ...goldDiffOf(gold15, p.participantId, opponent?.participantId),
       ...(tierOfPlayer(options, p.puuid) ? { tier: tierOfPlayer(options, p.puuid) } : {}),
+      ...(perf ? { perf } : {}),
     };
   });
 

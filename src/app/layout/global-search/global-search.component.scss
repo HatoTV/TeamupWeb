@@ -166,3 +166,21 @@
   font-size: 14px;
   color: var(--color-text-muted);
 }
+
+// Region of a Riot ID search (shown once the text contains « # »).
+.search__region {
+  flex: none;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: var(--radius-tag);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface-plus);
+  color: var(--color-text);
+  font: 700 12px var(--font-body);
+}
+
+.search__option-action {
+  margin-right: 6px;
+  color: var(--color-gold);
+  font-weight: 700;
+}

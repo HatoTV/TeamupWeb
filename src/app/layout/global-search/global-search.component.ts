@@ -12,8 +12,12 @@ import {
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouteContextService } from '../../core/route-context.service';
+import { ProfileHistoryService, SavedProfile } from '../../core/riot/profile-history.service';
+import { RIOT_PLATFORMS, parseRiotIdInput, riotIdSlug } from '../../core/riot/riot-id';
+import { PUBLIC_FLAGS } from '../../core/public-flags';
+import { normalizeForSearch } from '../../core/slug';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
-import { SearchEntry, SearchIndexService } from './search-index.service';
+import { SearchEntry, SearchGroup, SearchIndexService } from './search-index.service';
 
 let nextId = 0;
 
@@ -45,6 +49,8 @@ export class GlobalSearchComponent {
   private readonly index = inject(SearchIndexService);
   private readonly router = inject(Router);
   private readonly ctx = inject(RouteContextService);
+  protected readonly history = inject(ProfileHistoryService);
+  protected readonly platforms = RIOT_PLATFORMS;
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('field');
 
   protected readonly uid = `search-${nextId++}`;
@@ -52,16 +58,67 @@ export class GlobalSearchComponent {
   protected readonly open = signal(false);
   protected readonly active = signal(-1);
 
+  /** A Riot ID being typed (`Pseudo#TAG`): profile links and the region select. */
+  protected readonly riotId = computed(() => parseRiotIdInput(this.query()));
+  protected readonly typingRiotId = computed(() => this.query().includes('#'));
+
   protected readonly groups = computed(() => {
     this.ctx.lang(); // re-translate guide labels when the language changes
-    return this.index.search(this.query());
+    const profiles = this.profileGroup();
+    return [...(profiles ? [profiles] : []), ...this.index.search(this.query())];
+  });
+
+  /**
+   * Profiles: « View LoL profile » / « View TFT profile » for a typed Riot ID (TFT only when the TFT profiles are
+   * enabled), then the favourites and recent searches matching the text (all of them when the field is empty).
+   */
+  private readonly profileGroup = computed((): SearchGroup | null => {
+    const id = this.riotId();
+    const region = this.history.region();
+    const entries: SearchEntry[] = [];
+    if (id) {
+      const label = `${id.gameName}#${id.tagLine}`;
+      const slug = encodeURIComponent(riotIdSlug(id));
+      const detail = region.toUpperCase();
+      entries.push({ id: 'profile-lol', group: 'profiles', label, detail, labelKey: 'SEARCH.VIEW_LOL_PROFILE', path: `/lol/profil/${region}/${slug}` });
+      if (PUBLIC_FLAGS.tftProfiles) {
+        entries.push({ id: 'profile-tft', group: 'profiles', label, detail, labelKey: 'SEARCH.VIEW_TFT_PROFILE', path: `/tft/profil/${region}/${slug}` });
+      }
+    }
+    const q = normalizeForSearch(this.query().split('#')[0] ?? '');
+    const saved = [...this.history.favorites().map((p) => ({ p, fav: true })), ...this.history.recent().map((p) => ({ p, fav: false }))]
+      .filter(({ p }) => p.game === 'lol' || PUBLIC_FLAGS.tftProfiles)
+      .filter(({ p }) => !q || normalizeForSearch(p.gameName).includes(q));
+    const seen = new Set<string>();
+    for (const { p, fav } of saved) {
+      const key = `${p.game}|${p.region}|${p.gameName.toLowerCase()}#${p.tagLine.toLowerCase()}`;
+      if (seen.has(key) || entries.length >= 6) continue;
+      seen.add(key);
+      entries.push(this.savedEntry(p, fav));
+    }
+    return entries.length ? { id: 'profiles', labelKey: 'SEARCH.GROUP_PROFILES', entries } : null;
   });
   protected readonly flat = computed(() => this.groups().flatMap((g) => g.entries));
-  protected readonly expanded = computed(() => this.open() && this.query().trim().length > 0);
+  protected readonly expanded = computed(() => this.open() && (this.query().trim().length > 0 || this.flat().length > 0));
   protected readonly activeId = computed(() => {
     const entry = this.flat()[this.active()];
     return entry && this.expanded() ? this.optionId(entry) : null;
   });
+
+  private savedEntry(p: SavedProfile, favorite: boolean): SearchEntry {
+    return {
+      id: `saved-${favorite ? 'f' : 'r'}-${p.game}-${p.region}-${p.gameName}-${p.tagLine}`,
+      group: 'profiles',
+      label: `${p.gameName}#${p.tagLine}`,
+      detail: `${p.game === 'lol' ? 'LoL' : 'TFT'} · ${p.region.toUpperCase()}`,
+      labelKey: favorite ? 'SEARCH.FAVORITES' : 'SEARCH.RECENT',
+      path: `/${p.game}/profil/${p.region}/${encodeURIComponent(riotIdSlug(p))}`,
+    };
+  }
+
+  protected setRegion(slug: string): void {
+    this.history.setRegion(slug);
+  }
 
   focus(): void {
     this.inputRef().nativeElement.focus();

@@ -130,6 +130,8 @@ export interface Config {
   outputDir: string;
   /** Tier list files: `{tierListDir}/{patch}/{band}.json`. */
   tierListDir: string;
+  /** Reference values of the player profiles: `{normsDir}/{patch}.json` (kept in Git). */
+  normsDir: string;
 }
 
 const num = (value: string | undefined, fallback: number) => (value && Number.isFinite(Number(value)) ? Number(value) : fallback);
@@ -175,6 +177,7 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     stateDir: env.LOL_STATS_STATE_DIR ?? `${PACKAGE_DIR}.state`,
     outputDir: env.LOL_STATS_OUTPUT_DIR ?? `${REPO_DIR}public/data/lol/builds`,
     tierListDir: env.LOL_STATS_TIERLIST_DIR ?? `${REPO_DIR}public/data/lol/tierlist`,
+    normsDir: env.LOL_STATS_NORMS_DIR ?? `${REPO_DIR}public/data/lol/norms`,
     ...overrides,
   };
 }

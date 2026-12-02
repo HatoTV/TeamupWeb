@@ -20,6 +20,13 @@
     (focus)="onFocus()"
     (blur)="close()"
   />
+  @if (typingRiotId()) {
+    <select class="search__region" [attr.aria-label]="'SEARCH.REGION' | translate" [value]="history.region()" (change)="setRegion($any($event.target).value)" (mousedown)="$event.stopPropagation()">
+      @for (p of platforms; track p.slug) {
+        <option [value]="p.slug" [selected]="p.slug === history.region()">{{ p.label }}</option>
+      }
+    </select>
+  }
   @if (shortcut()) {
     <span class="sr-only" [id]="uid + '-shortcut'">{{ 'SEARCH.SHORTCUT' | translate }}</span>
   }
@@ -47,7 +54,12 @@
             <img class="search__option-icon" [src]="entry.icon" alt="" width="32" height="32" loading="lazy" />
           }
           <span class="search__option-text">
-            <span class="search__option-label">{{ entry.label }}</span>
+            <span class="search__option-label">
+              @if (entry.labelKey) {
+                <span class="search__option-action">{{ entry.labelKey | translate }}</span>
+              }
+              {{ entry.label }}
+            </span>
             <span class="search__option-detail">{{ entry.detail }}</span>
           </span>
         </div>

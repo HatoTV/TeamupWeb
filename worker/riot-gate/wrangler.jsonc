@@ -1,0 +1,13 @@
+// Riot API queue (Durable Object) used by the site Worker (../../wrangler.jsonc, binding RIOT_GATE).
+// Deployed before the site by .github/workflows/deploy-production.yml: `wrangler deploy -c worker/riot-gate/wrangler.jsonc`.
+{
+  "name": "teamupp-riot-gate",
+  "main": "index.js",
+  "compatibility_date": "2026-11-26",
+  "workers_dev": false,
+  "durable_objects": {
+    "bindings": [{ "name": "RIOT_GATE", "class_name": "RiotGate" }]
+  },
+  // Workers Free: only the SQLite storage backend (the gate keeps its counters in memory).
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RiotGate"] }]
+}

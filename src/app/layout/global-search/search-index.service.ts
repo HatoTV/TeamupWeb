@@ -7,7 +7,7 @@ import { ChampionDataService } from '../../core/data/champion-data.service';
 import { LOL_GUIDE_GROUPS } from '../../core/navigation/lol-nav';
 import { normalizeForSearch, slugify } from '../../core/slug';
 
-export type SearchGroupId = 'champions' | 'guides' | 'mechanics';
+export type SearchGroupId = 'profiles' | 'champions' | 'guides' | 'mechanics';
 
 export interface SearchEntry {
   id: string;
@@ -19,6 +19,8 @@ export interface SearchEntry {
   aliases?: string[];
   /** Data Dragon icon, champions only. */
   icon?: string;
+  /** Translated prefix of the label (profile actions: « View LoL profile »). */
+  labelKey?: string;
   /** Path without language prefix. */
   path: string;
   fragment?: string;
@@ -37,6 +39,7 @@ interface MechanicRow {
 }
 
 const GROUP_LABELS: Record<SearchGroupId, string> = {
+  profiles: 'SEARCH.GROUP_PROFILES',
   champions: 'SEARCH.GROUP_CHAMPIONS',
   guides: 'SEARCH.GROUP_GUIDES',
   mechanics: 'SEARCH.GROUP_MECHANICS',

@@ -1,0 +1,4 @@
+{
+  "/api/lol": { "target": "http://localhost:8788", "secure": false },
+  "/data/lol/norms": { "target": "http://localhost:8788", "secure": false }
+}

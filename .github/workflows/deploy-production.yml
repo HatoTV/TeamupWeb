@@ -9,7 +9,8 @@ name: Deploy production
 # Immediate (urgent fix):
 #   - Actions → Deploy production → Run workflow (or `gh workflow run deploy-production.yml`), or
 #   - put [deploy-now] in a commit message or pull request title pushed / merged to master.
-# Secrets: CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers"), CLOUDFLARE_ACCOUNT_ID.
+# Secrets: CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers"), CLOUDFLARE_ACCOUNT_ID, RIOT_API_KEY (player
+# profiles, sent to the Worker as a secret at each deployment; never printed).
 
 on:
   workflow_run:
@@ -79,6 +80,11 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN secret missing"; exit 1; }
-          npx --yes wrangler@4 deploy --message "master $(git rev-parse --short HEAD)"
+          # Riot API queue (Durable Object) first: the site Worker binds to it.
+          npx --yes wrangler@4 deploy -c worker/riot-gate/wrangler.jsonc --message "master $(git rev-parse --short HEAD)"
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/secrets.json"
+          npx --yes wrangler@4 deploy --secrets-file "$RUNNER_TEMP/secrets.json" --message "master $(git rev-parse --short HEAD)"
+          rm -f "$RUNNER_TEMP/secrets.json"

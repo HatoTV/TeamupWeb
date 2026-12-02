@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, relative, sep } from 'node:path';
 import { aggregate } from './aggregate/aggregate.ts';
 import { TierListCounter } from './aggregate/tierlist.ts';
+import { NormsCounter } from './aggregate/norms.ts';
 import type { Names } from './aggregate/summary.ts';
 import { TIER_FILTERS, type Config } from './config.ts';
 import { gamesPrefix, resolvePatches, type PatchMeta } from './crawl.ts';
@@ -121,11 +122,15 @@ export async function aggregatePatch(
 
   const names = await namesFor(ddragon, meta.version);
   const tierList = new TierListCounter();
+  const norms = new NormsCounter();
   const out = await aggregate({
     patch: meta.patch,
     platforms: config.platforms,
     games: () => storedGames(store, keys),
-    onGame: (game) => tierList.add(game),
+    onGame: (game) => {
+      tierList.add(game);
+      norms.add(game);
+    },
     previous,
     names,
     exclusive: exclusiveGroups((await ddragon.items(meta.version, 'en_US')).data),
@@ -145,6 +150,7 @@ export async function aggregatePatch(
   }
   for (const index of out.indexes) writeJson(join(scopeDir(config.outputDir, index.patch, index.filter, index.region), 'index.json'), indexSchema.parse(index));
   writeTierLists(config, meta.patch, tierList.files(meta.patch, config));
+  writeNorms(config, meta.patch, norms);
 
   const totals = Object.fromEntries(out.totals);
   await putJson(store, publishedKey(meta.patch), { parts: keys.length, totals, files: out.files.length, format: FORMAT } satisfies Published);
@@ -156,6 +162,29 @@ export function writeTierLists(config: Config, patch: string, files: TierListJso
   rmSync(join(config.tierListDir, patch), { recursive: true, force: true });
   for (const file of files) writeJson(join(config.tierListDir, patch, `${file.band}.json`), tierListSchema.parse(file));
 }
+
+/** Writes `{normsDir}/{patch}.json` when the patch has games with performance data (records from 2026-12-02). */
+export function writeNorms(config: Config, patch: string, norms: NormsCounter): void {
+  const file = norms.file(patch, NORMS_MIN_GAMES);
+  if (Object.keys(file.tiers).length) writeJson(join(config.normsDir, `${patch}.json`), file);
+  writeNormsIndex(config);
+}
+
+/** `{normsDir}/index.json`: patches that have reference values, newest first (the profile page reads it first). */
+export function writeNormsIndex(config: Config): void {
+  const patches = (existsSync(config.normsDir) ? readdirSync(config.normsDir) : [])
+    .filter((f) => /^\d+\.\d+\.json$/.test(f))
+    .map((f) => f.replace(/\.json$/, ''))
+    .sort((a, b) => {
+      const [a1, a2] = a.split('.').map(Number);
+      const [b1, b2] = b.split('.').map(Number);
+      return b1! - a1! || b2! - a2!;
+    });
+  writeJson(join(config.normsDir, 'index.json'), { patches });
+}
+
+/** Participants of a tier × role needed before its reference values are published. */
+const NORMS_MIN_GAMES = 100;
 
 /** Tier lists only (one pass over the stored games, the state is only read): `node src/cli.ts tierlist`. */
 export async function publishTierLists(config: Config, store: StateStore, ddragon = new DataDragon()): Promise<Array<{ patch: string; totals: Record<string, number> }>> {
@@ -250,6 +279,10 @@ export async function publish(config: Config, store: StateStore, publicStore: St
       if (/^\d+\.\d+$/.test(dir) && !keep.has(dir)) rmSync(join(root, dir), { recursive: true, force: true });
     }
   }
+  for (const file of existsSync(config.normsDir) ? readdirSync(config.normsDir) : []) {
+    if (file !== 'index.json' && !keep.has(file.replace(/\.json$/, ''))) rmSync(join(config.normsDir, file), { force: true });
+  }
+  writeNormsIndex(config);
   const staticDir = join(config.outputDir, '..', 'static');
   const keepVersions = new Set(metas.map((m) => m.version));
   for (const dir of existsSync(staticDir) ? readdirSync(staticDir) : []) {

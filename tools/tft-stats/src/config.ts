@@ -95,7 +95,8 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
   const current = JSON.parse(readFileSync(`${REPO_DIR}public/data/tft/static/current.json`, 'utf8')) as { set: number };
   return {
     // A TFT product key (RIOT_TFT_API_KEY) when it exists, the LoL key otherwise (development keys cover both games).
-    apiKey: env['RIOT_TFT_API_KEY'] || env['RIOT_API_KEY'] || '',
+    // RIOT_API_KEY_TFT when Riot gives a separate key to the TFT product, else the shared key.
+    apiKey: env['RIOT_API_KEY_TFT'] || env['RIOT_API_KEY'] || '',
     platforms: (env['TFT_STATS_PLATFORMS'] || 'EUW1,KR,NA1').split(',').map((p) => p.trim()) as Platform[],
     queues: (env['TFT_STATS_QUEUES'] || 'ranked,double_up').split(',').map((q) => q.trim()) as TftQueue[],
     set: num(env, 'TFT_SET', current.set),

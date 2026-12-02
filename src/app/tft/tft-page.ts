@@ -75,7 +75,6 @@ export abstract class TftStatsPage {
       fewData: p.patch === meta.latest && fallback !== meta.latest,
     }));
   });
-  protected readonly sample = computed(() => !!this.meta()?.sample);
   /** Patch shown in titles: the statistics' patch, else the patch of the static data (`16.23.…` → `16.23`). */
   protected readonly shownPatch = computed(() => this.patch() ?? staticPatch(this.catalog()?.data.version));
   protected readonly set = computed(() => this.catalog()?.data.set ?? this.meta()?.set ?? null);

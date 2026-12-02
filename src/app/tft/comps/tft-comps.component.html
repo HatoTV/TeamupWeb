@@ -6,9 +6,6 @@
       <p class="hero__kicker">{{ 'TFTDATA.KICKER' | translate: { set: set() ?? '…', patch: shownPatch() ?? '…' } }}</p>
       <h1 class="hero__title">{{ 'TFTDATA.COMPS.TITLE' | translate }}</h1>
       <p class="hero__lead">{{ 'TFTDATA.COMPS.LEAD' | translate }}</p>
-      @if (sample()) {
-        <p class="hero__sample" role="note">{{ 'TFTDATA.SAMPLE' | translate }}</p>
-      }
     </div>
     @if (stats(); as s) {
       <div class="hero__cards">

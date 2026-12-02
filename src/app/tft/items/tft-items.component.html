@@ -6,9 +6,6 @@
       <p class="hero__kicker">{{ 'TFTDATA.KICKER' | translate: { set: set() ?? '…', patch: shownPatch() ?? '…' } }}</p>
       <h1 class="hero__title">{{ 'TFTDATA.ITEMS.TITLE' | translate }}</h1>
       <p class="hero__lead">{{ (statsPublic ? 'TFTDATA.ITEMS.LEAD' : 'TFTDATA.ITEMS.LEAD_STATIC') | translate }}</p>
-      @if (sample()) {
-        <p class="hero__sample" role="note">{{ 'TFTDATA.SAMPLE' | translate }}</p>
-      }
     </div>
   </div>
 </header>

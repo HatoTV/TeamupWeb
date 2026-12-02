@@ -88,17 +88,20 @@ test('patch of the game version', () => {
   assert.equal(patchOfGameVersion('garbage'), null);
 });
 
+const END = { gold_left: 0, last_round: 30, players_eliminated: 0, time_eliminated: 1500, total_damage_to_players: 60 };
+
 test('extraction keeps ranked / Double Up games of the set, with the tier of each player', () => {
   const dto = (queue: number, set = 1): TftMatchDto => ({
-    metadata: { match_id: 'EUW1_1', participants: ['a', 'b'] },
+    metadata: { data_version: '6', match_id: 'EUW1_1', participants: ['a', 'b'] },
     info: {
       game_datetime: 0,
+      game_length: 1800,
       game_version: 'Version 16.23.1.1',
       queue_id: queue,
       tft_set_number: set,
       participants: [
-        { puuid: 'a', placement: 1, level: 9, traits: [{ name: 'Blade', num_units: 4, style: 2, tier_current: 2 }], units: [{ character_id: 'Ace', tier: 2, itemNames: ['Rage', 'Edge', 'Shield', 'Extra'] }], augments: ['Aug'] },
-        { puuid: 'b', placement: 2, level: 8, traits: [], units: [] },
+        { ...END, puuid: 'a', placement: 1, level: 9, traits: [{ name: 'Blade', num_units: 4, style: 2, tier_current: 2 }], units: [{ character_id: 'Ace', name: '', rarity: 0, tier: 2, itemNames: ['Rage', 'Edge', 'Shield', 'Extra'] }], augments: ['Aug'] },
+        { ...END, puuid: 'b', placement: 2, level: 8, traits: [], units: [] },
       ],
     },
   });

@@ -1,43 +1,9 @@
 import type { TftQueue } from '../../../src/app/tft/logic/tft-types.ts';
 import { TIERS, queueOfId, type Tier } from './config.ts';
 
-// ---------- tft-match-v1 DTOs (fields used) ----------
-
-export interface TftTraitDto {
-  name: string;
-  num_units: number;
-  style: number;
-  tier_current: number;
-  tier_total?: number;
-}
-
-export interface TftUnitDto {
-  character_id: string;
-  itemNames?: string[];
-  rarity?: number;
-  /** Star level. */
-  tier: number;
-}
-
-export interface TftParticipantDto {
-  puuid: string;
-  placement: number;
-  level: number;
-  augments?: string[];
-  traits: TftTraitDto[];
-  units: TftUnitDto[];
-}
-
-export interface TftMatchDto {
-  metadata: { match_id: string; participants: string[] };
-  info: {
-    game_datetime: number;
-    game_version: string;
-    queue_id: number;
-    tft_set_number: number;
-    participants: TftParticipantDto[];
-  };
-}
+// tft-match-v1 DTOs: zod schemas of the official documentation (source/riot-schema.ts).
+import type { TftMatchDto } from './source/riot-schema.ts';
+export type { TftMatchDto, TftParticipantDto } from './source/riot-schema.ts';
 
 /**
  * Final board of one player (the raw JSON is never stored). The API gives neither unit positions, nor the level-up
@@ -90,7 +56,7 @@ export function extractMatch(match: TftMatchDto, set: number, tierOf: (puuid: st
     pl: p.placement,
     lv: p.level,
     u: p.units.map((u) => [u.character_id, Math.max(1, Math.min(3, u.tier || 1)), (u.itemNames ?? []).slice(0, 3)] as [string, number, string[]]),
-    tr: p.traits.map((t) => [t.name, t.num_units, t.style] as [string, number, number]),
+    tr: p.traits.map((t) => [t.name, t.num_units, t.style ?? 0] as [string, number, number]),
     a: p.augments ?? [],
   }));
 }

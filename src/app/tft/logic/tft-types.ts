@@ -156,7 +156,9 @@ export interface TftStatsFile {
   matches: number;
   boards: number;
   minCompGames: number;
-  sample?: boolean;
+  /** Test data (TFT_DATA_SOURCE=fixtures); `synthetic`: generated, not recorded. */
+  source?: 'fixtures';
+  synthetic?: boolean;
   comps: TftComp[];
   champions: TftChampionStats[];
   items: TftItemStats[];
@@ -169,7 +171,9 @@ export interface TftStatsMeta {
   patches: Array<{ patch: string; updatedAt: string; releasedAt?: string; matches: Record<string, number> }>;
   queues: TftQueue[];
   filters: TftRankFilter[];
-  sample?: boolean;
+  /** Test data (TFT_DATA_SOURCE=fixtures); `synthetic`: generated, not recorded. */
+  source?: 'fixtures';
+  synthetic?: boolean;
 }
 
 /** `data/tft/tft-comps-overrides.json`: editorial content, by comp id. */

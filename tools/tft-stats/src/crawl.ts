@@ -1,11 +1,11 @@
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { RiotApiError, type RiotClient } from '../../lol-stats/src/riot/client.ts';
+import { RiotApiError } from '../../lol-stats/src/riot/client.ts';
 import type { Platform } from '../../lol-stats/src/riot/routing.ts';
 import { decodeIds, encodeIds, encodeJsonl, getJson, putJson, type StateStore } from '../../lol-stats/src/state/store.ts';
 import type { TftQueue } from '../../../src/app/tft/logic/tft-types.ts';
 import { APEX_TIERS, DIVISION_TIERS, TIERS, type Config, type Tier } from './config.ts';
 import { extractMatch, type BoardRecord, type SkipReason } from './extract.ts';
-import { apexLeague, leagueEntries, match as fetchMatch, matchIds } from './riot.ts';
+import type { TftDataSource } from './source/source.ts';
 
 // ---------- state keys (private state bucket, prefix `tft-stats/`: never public, it holds player ids) ----------
 
@@ -40,7 +40,7 @@ const DIVISIONS = ['I', 'II', 'III', 'IV'] as const;
 const PLAYERS_MAX_AGE_MS = 20 * 3_600_000;
 
 /** League lists of the collected tiers for every queue, refreshed once a day. */
-export async function loadPlayers(client: RiotClient, store: StateStore, platform: Platform, config: Pick<Config, 'queues' | 'pagesPerDivision'>, now: number): Promise<PlayerList> {
+export async function loadPlayers(source: TftDataSource, store: StateStore, platform: Platform, config: Pick<Config, 'queues' | 'pagesPerDivision'>, now: number): Promise<PlayerList> {
   const body = await store.get(playersKey(platform));
   const cached = body ? (JSON.parse(gunzipSync(body).toString('utf8')) as PlayerList) : null;
   if (cached && now - cached.fetchedAt < PLAYERS_MAX_AGE_MS) return cached;
@@ -54,14 +54,14 @@ export async function loadPlayers(client: RiotClient, store: StateStore, platfor
   };
   for (const queue of config.queues) {
     for (const tier of APEX_TIERS) {
-      const list = await apexLeague(client, platform, tier, queue);
+      const list = await source.apexLeague(platform, tier, queue);
       for (const e of list?.entries ?? []) add(e.puuid, queue, tier);
     }
     for (const tier of DIVISION_TIERS) {
       const maxPages = config.pagesPerDivision[tier] || Infinity;
       for (const division of DIVISIONS) {
         for (let page = 1; page <= maxPages; page++) {
-          const entries = await leagueEntries(client, platform, tier, division, page, queue);
+          const entries = await source.leagueEntries(platform, tier, division, page, queue);
           if (!entries?.length) break;
           for (const e of entries) add(e.puuid, queue, tier);
         }
@@ -89,7 +89,7 @@ export interface CrawlReport {
 }
 
 export interface CrawlDeps {
-  client: RiotClient;
+  source: TftDataSource;
   store: StateStore;
   now?: () => number;
 }
@@ -104,11 +104,11 @@ export interface CrawlDeps {
 export async function crawlPlatform(platform: Platform, patches: PatchState, config: Config, deps: CrawlDeps, deadline: number): Promise<CrawlReport> {
   const now = deps.now ?? Date.now;
   const started = now();
-  const { client, store } = deps;
+  const { source, store } = deps;
   const kept = [patches.current, ...(patches.previous ? [patches.previous] : [])];
-  const before = { requests: client.stats.requests, rateLimited: client.stats.rateLimited };
+  const before = { requests: source.stats.requests, rateLimited: source.stats.rateLimited };
 
-  const list = await loadPlayers(client, store, platform, config, now());
+  const list = await loadPlayers(source, store, platform, config, now());
   const tiers = new Map(list.players.map((p) => [p.puuid, p.tiers]));
   const tierOf = (puuid: string, queue: TftQueue) => tiers.get(puuid)?.[queue];
   const oldest = Math.min(...kept.map((p) => patches.firstSeen[p] ?? started));
@@ -149,7 +149,7 @@ export async function crawlPlatform(platform: Platform, patches: PatchState, con
     const since = Math.floor(Math.max(oldest, rotation.previousPassStart) / 1000);
     let ids: string[] | null;
     try {
-      ids = await matchIds(client, platform, puuid, since, config.gamesPerPlayer);
+      ids = await source.matchIds(platform, puuid, since, config.gamesPerPlayer);
     } catch (error) {
       if (error instanceof RiotApiError && (error.status === 401 || error.status === 403) && !error.firewall) throw error;
       skip('error');
@@ -161,7 +161,7 @@ export async function crawlPlatform(platform: Platform, patches: PatchState, con
       ignored.add(id);
       let dto;
       try {
-        dto = await fetchMatch(client, platform, id);
+        dto = await source.match(platform, id);
       } catch (error) {
         if (error instanceof RiotApiError && (error.status === 401 || error.status === 403) && !error.firewall) throw error;
         skip('error');
@@ -216,8 +216,8 @@ export async function crawlPlatform(platform: Platform, patches: PatchState, con
   await flush();
   await flushing;
 
-  report.requests = client.stats.requests - before.requests;
-  report.rateLimited = client.stats.rateLimited - before.rateLimited;
+  report.requests = source.stats.requests - before.requests;
+  report.rateLimited = source.stats.rateLimited - before.rateLimited;
   report.minutes = Math.round((now() - started) / 60_000);
   report.passes = rotation.passes;
   return report;

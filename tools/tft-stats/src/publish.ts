@@ -53,23 +53,25 @@ export async function publish(
   data: SetData,
   config: Config,
   target: PublishTarget,
-  options: { sample?: boolean; now?: Date } = {}
+  options: { now?: Date; outDir?: string; source?: 'fixtures'; synthetic?: boolean } = {}
 ): Promise<TftStatsMeta> {
   const generatedAt = (options.now ?? new Date()).toISOString();
-  const meta: TftStatsMeta = { set: data.set, latest: patches[0]!.patch, patches: [], queues: config.queues, filters: [...RANK_FILTERS], ...(options.sample ? { sample: true } : {}) };
+  const outDir = options.outDir ?? STATS_DIR;
+  const marks = options.source ? { source: options.source, synthetic: !!options.synthetic } : {};
+  const meta: TftStatsMeta = { set: data.set, latest: patches[0]!.patch, patches: [], queues: config.queues, filters: [...RANK_FILTERS], ...marks };
   for (const { patch, releasedAt, records } of patches) {
     const all: BoardRecord[] = [];
     for await (const r of records()) all.push(r);
     const matches: Record<string, number> = {};
     for (const queue of config.queues) {
       for (const file of aggregateQueue(all, patch, queue, data, config, generatedAt)) {
-        if (options.sample) file.sample = true;
+        Object.assign(file, marks);
         const parsed = statsFileSchema.parse(file);
         matches[`${queue}|${file.filter}`] = file.matches;
         const body = JSON.stringify(parsed);
         if (target.publicStore) await target.publicStore.put(`tft/stats/${fileKey(file)}`, Buffer.from(body), { 'content-type': 'application/json', 'cache-control': 'public, max-age=600' });
         if (target.writeAllLocally || file.filter === GIT_FILTER) {
-          const out = join(STATS_DIR, fileKey(file));
+          const out = join(outDir, fileKey(file));
           mkdirSync(dirname(out), { recursive: true });
           writeFileSync(out, body);
         }
@@ -79,11 +81,11 @@ export async function publish(
     meta.patches.push({ patch, updatedAt: generatedAt, ...(releasedAt ? { releasedAt: new Date(releasedAt).toISOString() } : {}), matches });
   }
   const parsedMeta = metaSchema.parse(meta);
-  mkdirSync(STATS_DIR, { recursive: true });
-  writeFileSync(join(STATS_DIR, 'meta.json'), JSON.stringify(parsedMeta, null, 1) + '\n');
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, 'meta.json'), JSON.stringify(parsedMeta, null, 1) + '\n');
   if (target.publicStore) await target.publicStore.put('tft/stats/meta.json', Buffer.from(JSON.stringify(parsedMeta)), { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' });
   // Only the published patches stay on disk.
   const keep = new Set(patches.map((p) => p.patch));
-  for (const dir of existsSync(STATS_DIR) ? readdirSync(STATS_DIR) : []) if (/^\d+\.\d+$/.test(dir) && !keep.has(dir)) rmSync(join(STATS_DIR, dir), { recursive: true, force: true });
+  for (const dir of existsSync(outDir) ? readdirSync(outDir) : []) if (/^\d+\.\d+$/.test(dir) && !keep.has(dir)) rmSync(join(outDir, dir), { recursive: true, force: true });
   return parsedMeta;
 }

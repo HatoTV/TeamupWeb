@@ -9,6 +9,7 @@ import { handleSendEmail } from './send-email.js';
 import { handleTwitchLive } from './twitch-live.js';
 import { serveRange } from './range.js';
 import { handleLol } from './riot/lol.js';
+import { handleTft } from './riot/tft.js';
 import { json, overIpLimit } from './riot/http.js';
 // Written by tools/cloudflare-assets.mjs (npm run build:cloudflare): byte size of each video.
 import assetSizes from './asset-sizes.json';
@@ -58,11 +59,11 @@ export default {
 
     if (pathname === '/api/twitch-live') return handleTwitchLive(request, env, ctx);
     if (pathname === '/api/send-email') return handleSendEmail(request, env);
-    const profileApi = /^\/api\/(lol)\/([a-z-]+)$/.exec(pathname);
+    const profileApi = /^\/api\/(lol|tft)\/([a-z-]+)$/.exec(pathname);
     if (profileApi) {
       if (request.method !== 'GET') return json({ error: 'method' }, 405, { Allow: 'GET' });
       if (await overIpLimit(request, env)) return json({ error: 'rate-limited', retryAfter: 60 }, 429, { 'Retry-After': '60' });
-      return handleLol(request, env, ctx, profileApi[2]);
+      return profileApi[1] === 'lol' ? handleLol(request, env, ctx, profileApi[2]) : handleTft(request, env, ctx, profileApi[2]);
     }
     if (pathname.startsWith('/api/')) return Response.json({ error: 'Not found' }, { status: 404 });
 
@@ -79,11 +80,16 @@ export default {
     if (pathname.startsWith('/__cache/')) return new Response('Not found', { status: 404 });
 
     const key = statsKey(pathname);
+    // TFT statistics: only once public (TFT_STATS_PUBLIC), never test data in production.
+    if (key?.startsWith('tft/') && String(env.TFT_STATS_PUBLIC).toLowerCase() !== 'true') return new Response('Not found', { status: 404 });
     if (key) return serveStats(request, env, key);
 
     if (isPageRequest(request, pathname)) {
       const shell = await env.ASSETS.fetch(new URL(SHELL_PATH, url));
-      return new Response(request.method === 'HEAD' ? null : shell.body, { status: 200, headers: shell.headers });
+      const headers = new Headers(shell.headers);
+      // Player profiles are never indexed (thousands of Riot IDs); the page also sets <meta name="robots">.
+      if (/^\/(fr|en)\/(lol|tft)\/profil\//.test(pathname)) headers.set('X-Robots-Tag', 'noindex');
+      return new Response(request.method === 'HEAD' ? null : shell.body, { status: 200, headers });
     }
     return new Response('Not found', { status: 404 });
   },

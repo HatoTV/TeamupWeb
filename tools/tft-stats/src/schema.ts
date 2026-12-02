@@ -32,7 +32,8 @@ export const statsFileSchema = z.object({
   matches: z.number().int().min(0),
   boards: z.number().int().min(0),
   minCompGames: z.number().int().positive(),
-  sample: z.boolean().optional(),
+  source: z.literal('fixtures').optional(),
+  synthetic: z.boolean().optional(),
   comps: z.array(compSchema),
   champions: z.array(
     z.object({
@@ -61,5 +62,6 @@ export const metaSchema = z.object({
   patches: z.array(z.object({ patch: z.string(), updatedAt: z.string(), releasedAt: z.string().optional(), matches: z.record(z.string(), z.number().int().min(0)) })),
   queues: z.array(z.enum(['ranked', 'double_up'])),
   filters: z.array(z.enum(['platinum_plus', 'emerald_plus', 'diamond_plus', 'master_plus'])),
-  sample: z.boolean().optional(),
+  source: z.literal('fixtures').optional(),
+  synthetic: z.boolean().optional(),
 });

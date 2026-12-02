@@ -1351,7 +1351,9 @@
       "COMPS": "Comps",
       "CHAMPIONS": "Champions",
       "ITEMS": "Items",
-      "BUILDER": "Team builder"
+      "BUILDER": "Team builder",
+      "SOON": "Soon",
+      "PROFILE": "TFT profile"
     },
     "KICKER": "TFT tools · Set {{set}} · Patch {{patch}}",
     "KICKER_SET": "TFT tools · Set {{set}}",
@@ -1455,7 +1457,9 @@
       "NO_HOLDER": "No champion reaches the threshold.",
       "NOT_ENOUGH": "Not enough games with this item for the selection.",
       "BACK": "Back to the list",
-      "UNRANKED": "Fewer than {{min}} games: no statistics."
+      "UNRANKED": "Fewer than {{min}} games: no statistics.",
+      "EFFECT": "Effect",
+      "LEAD_STATIC": "Every item of the set: recipe, effect, and the trait each emblem gives."
     },
     "CHAMPIONS": {
       "TITLE": "Champions",
@@ -1491,7 +1495,8 @@
       "NO_TRIO": "Not enough games with three items together yet.",
       "EMPTY": "No champion matches the filters.",
       "BACK": "Back to the list",
-      "UNRANKED": "No tier"
+      "UNRANKED": "No tier",
+      "LEAD_STATIC": "Every champion of the set: cost, traits and breakpoints, ability, mana and base stats."
     },
     "BUILDER": {
       "TITLE": "Team builder",
@@ -1563,7 +1568,20 @@
       "ITEM_TITLE": "{{name}} TFT Set {{set}}: best holders (patch {{patch}})",
       "ITEM_DESC": "{{name}} in TFT: recipe, average place and the champions that hold it best (Set {{set}}, patch {{patch}}).",
       "BUILDER_TITLE": "TFT Set {{set}} team builder: create and share your comp",
-      "BUILDER_DESC": "Place your TFT champions on the board, add stars and items, watch your traits live and share your comp with a link (Set {{set}})."
+      "BUILDER_DESC": "Place your TFT champions on the board, add stars and items, watch your traits live and share your comp with a link (Set {{set}}).",
+      "CHAMPIONS_TITLE_STATIC": "TFT Set {{set}} champions, patch {{patch}}: abilities, traits and stats",
+      "CHAMPIONS_DESC_STATIC": "Every TFT Set {{set}} champion: cost, traits and breakpoints, ability, mana and base stats (patch {{patch}}).",
+      "CHAMPION_TITLE_STATIC": "{{name}} TFT Set {{set}}: ability, traits and stats (patch {{patch}})",
+      "CHAMPION_DESC_STATIC": "{{name}} in TFT: cost, traits, ability, mana and base stats (Set {{set}}, patch {{patch}}).",
+      "ITEMS_TITLE_STATIC": "TFT Set {{set}} items, patch {{patch}}: recipes, effects and emblems",
+      "ITEMS_DESC_STATIC": "Every TFT Set {{set}} item: completed items, emblems and components, with recipe and effect (patch {{patch}}).",
+      "ITEM_TITLE_STATIC": "{{name}} TFT Set {{set}}: recipe and effect (patch {{patch}})",
+      "ITEM_DESC_STATIC": "{{name}} in TFT: recipe, effect and trait given (Set {{set}}, patch {{patch}})."
+    },
+    "PENDING": {
+      "TITLE": "Statistics awaiting validation by Riot Games",
+      "TEXT": "— they will switch on automatically once approved.",
+      "BUILDER": "Meanwhile, plan your comp in the team builder."
     }
   }
 }

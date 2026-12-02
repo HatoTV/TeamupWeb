@@ -5,6 +5,7 @@ import { PatchSelectComponent } from '../../LeagueOfLegends/builds/patch-select.
 import { RankSelectComponent } from '../../LeagueOfLegends/builds/rank-select.component';
 import { TierTileComponent } from '../../LeagueOfLegends/tier-list/tier-tile.component';
 import { injectPageSeo } from '../../core/seo.service';
+import { PUBLIC_FLAGS } from '../../core/public-flags';
 import { DifficultyBadgeComponent } from '../../shared/ui/difficulty-badge.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { encodeBoard, recommendedPlacement } from '../logic/board';
@@ -13,7 +14,7 @@ import { TftComp, TftCompOverride } from '../logic/tft-types';
 import { TftCatalog, fold } from '../tft-data.service';
 import { TIER_ORDER, TftStatsPage } from '../tft-page';
 import { BoardCell, TftBoardComponent } from '../ui/tft-board.component';
-import { TftChampComponent, TftItemComponent, TftTraitComponent } from '../ui/tft-ui.components';
+import { TftChampComponent, TftItemComponent, TftPendingComponent, TftTraitComponent } from '../ui/tft-ui.components';
 
 type SortKey = 'tier' | 'avg' | 'top4' | 'win';
 const SORTS: readonly SortKey[] = ['tier', 'avg', 'top4', 'win'];
@@ -34,6 +35,7 @@ const SORTS: readonly SortKey[] = ['tier', 'avg', 'top4', 'win'];
     TftItemComponent,
     TftTraitComponent,
     TftBoardComponent,
+    TftPendingComponent,
   ],
   templateUrl: './tft-comps.component.html',
   styleUrls: ['../tft-page.scss', './tft-comps.component.scss'],
@@ -80,7 +82,8 @@ export class TftCompsComponent extends TftStatsPage {
 
   constructor() {
     super();
-    injectPageSeo(() => ({ titleKey: 'TFTDATA.SEO.COMPS_TITLE', descriptionKey: 'TFTDATA.SEO.COMPS_DESC', params: { set: this.set() ?? '', patch: this.patch() ?? '' }, image: '/assets/img/site/bkgContent_Tft.webp' }));
+    // Not indexed while the statistics wait for Riot's approval (TFT_STATS_PUBLIC and TFT_RIOT_API_ENABLED).
+    injectPageSeo(() => ({ titleKey: 'TFTDATA.SEO.COMPS_TITLE', descriptionKey: 'TFTDATA.SEO.COMPS_DESC', params: { set: this.set() ?? '', patch: this.shownPatch() ?? '' }, image: '/assets/img/site/bkgContent_Tft.webp', noindex: !PUBLIC_FLAGS.tftIndexable }));
     void this.data.overrides().then((o) => this.overrides.set(o));
     // Bring the comp opened from a link into view once the list is rendered.
     effect(() => {

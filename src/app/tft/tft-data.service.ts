@@ -2,8 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Lang } from '../core/site.config';
+import { PUBLIC_FLAGS } from '../core/public-flags';
 import { SynergyLookup, synergyLookup } from './logic/synergies';
 import {
+  TftAugment,
   TftChampion,
   TftCompOverride,
   TftItem,
@@ -100,11 +102,18 @@ export class TftDataService {
   }
 
   meta(): Promise<TftStatsMeta | null> {
-    return this.get<TftStatsMeta>('data/tft/stats/meta.json');
+    return this.get<TftStatsMeta>(`${PUBLIC_FLAGS.tftStatsBase}/meta.json`);
   }
 
   stats(patch: string, queue: TftQueue, filter: TftRankFilter): Promise<TftStatsFile | null> {
-    return this.get<TftStatsFile>(`data/tft/stats/${patch}/${queue}/${filter}.json`);
+    return this.get<TftStatsFile>(`${PUBLIC_FLAGS.tftStatsBase}/${patch}/${queue}/${filter}.json`);
+  }
+
+  /** Augments of the set (TFT profile): names and icons (null when CommunityDragon only has a placeholder). */
+  async augments(lang: Lang): Promise<Map<string, TftAugment>> {
+    const current = await this.get<{ set: number }>('data/tft/static/current.json');
+    const list = current ? await this.get<TftAugment[]>(`data/tft/static/set${current.set}/augments-${lang}.json`) : null;
+    return new Map((list ?? []).map((a) => [a.id, a]));
   }
 
   async overrides(): Promise<Record<string, TftCompOverride>> {

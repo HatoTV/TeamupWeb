@@ -7,6 +7,9 @@
     <app-hub-sidebar class="shell__sidebar" />
   }
   <main id="main" class="shell__main" tabindex="-1">
+    @if (ctx.section() === 'tft') {
+      <app-test-data-banner />
+    }
     <router-outlet />
   </main>
 </div>

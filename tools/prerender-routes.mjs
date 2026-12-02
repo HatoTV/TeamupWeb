@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { readFlags, tftIndexable } from './flags.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SITE = 'https://www.teamupp.eu';
@@ -81,8 +82,13 @@ const paths = [
 const routes = LANGS.flatMap((lang) => paths.map((p) => `/${lang}${p}`));
 writeFileSync(join(ROOT, 'routes.txt'), routes.join('\n') + '\n');
 
+// Pages waiting for Riot's approval (TFT flags off): prerendered with noindex, left out of the sitemap.
+const indexable = tftIndexable(readFlags());
+const NOT_INDEXED = indexable ? [] : ['/tft/compositions'];
+const sitemapPaths = paths.filter((p) => !NOT_INDEXED.includes(p));
+
 const today = new Date().toISOString().slice(0, 10);
-const urls = paths
+const urls = sitemapPaths
   .flatMap((p) =>
     LANGS.map(
       (lang) => `  <url>
@@ -103,4 +109,4 @@ ${urls}
 `
 );
 writeFileSync(join(ROOT, 'public/robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`${routes.length} prerendered routes, sitemap with ${routes.length} URLs`);
+console.log(`${routes.length} prerendered routes, sitemap with ${sitemapPaths.length * LANGS.length} URLs`);

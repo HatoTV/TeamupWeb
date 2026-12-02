@@ -88,7 +88,7 @@ export class SeoService {
  * Sets the page SEO from translation keys and keeps it in sync with the language.
  * Must be called in an injection context (component constructor / field initializer).
  */
-export function injectPageSeo(page: () => { titleKey: string; descriptionKey: string; params?: object; image?: string } | null): void {
+export function injectPageSeo(page: () => { titleKey: string; descriptionKey: string; params?: object; image?: string; noindex?: boolean } | null): void {
   const seo = inject(SeoService);
   const translate = inject(TranslateService);
   const ctx = inject(RouteContextService);
@@ -99,7 +99,9 @@ export function injectPageSeo(page: () => { titleKey: string; descriptionKey: st
     untracked(() =>
       translate
         .get([p.titleKey, p.descriptionKey], p.params)
-        .subscribe((t: Record<string, string>) => seo.setPage({ title: t[p.titleKey], description: t[p.descriptionKey], image: p.image }))
+        .subscribe((t: Record<string, string>) =>
+          seo.setPage({ title: t[p.titleKey], description: t[p.descriptionKey], image: p.image, noindex: p.noindex })
+        )
     );
   });
 }

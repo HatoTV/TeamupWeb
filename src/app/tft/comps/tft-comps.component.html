@@ -3,7 +3,7 @@
   <div class="hero__shade" aria-hidden="true"></div>
   <div class="hero__body">
     <div class="hero__text">
-      <p class="hero__kicker">{{ 'TFTDATA.KICKER' | translate: { set: set() ?? '…', patch: patch() ?? '…' } }}</p>
+      <p class="hero__kicker">{{ 'TFTDATA.KICKER' | translate: { set: set() ?? '…', patch: shownPatch() ?? '…' } }}</p>
       <h1 class="hero__title">{{ 'TFTDATA.COMPS.TITLE' | translate }}</h1>
       <p class="hero__lead">{{ 'TFTDATA.COMPS.LEAD' | translate }}</p>
       @if (sample()) {
@@ -27,6 +27,13 @@
   </div>
 </header>
 
+@if (!statsPublic) {
+  <div class="wrap">
+    <app-tft-pending>
+      <a class="pending__link" [routerLink]="ctx.link('/tft/team-builder')">{{ 'TFTDATA.PENDING.BUILDER' | translate }}</a>
+    </app-tft-pending>
+  </div>
+} @else {
 <div class="bar" role="search" [attr.aria-label]="'TFTDATA.FILTERS' | translate">
   <app-rank-select [filters]="ranks" [value]="rank()" labelPrefix="TFTDATA.RANKS." [exactFilters]="[]" (valueChange)="setQuery({ rank: $event })" />
   <div class="seg" role="group" [attr.aria-label]="'TFTDATA.QUEUE' | translate">
@@ -196,3 +203,4 @@
     <p class="note">{{ 'TFTDATA.COMPS.THRESHOLD' | translate: { min: fmtInt(stats()!.minCompGames) } }}</p>
   }
 </div>
+}

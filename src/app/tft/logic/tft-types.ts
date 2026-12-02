@@ -47,6 +47,8 @@ export interface TftItem {
   name: string;
   kind: TftItemKind;
   icon: string | null;
+  /** Effect text (CommunityDragon, values filled in); empty when the data has none. */
+  desc?: string;
   /** Two components (complete items and emblems). */
   recipe?: string[];
   /** Trait given by an emblem. */
@@ -64,6 +66,9 @@ export interface TftStatic {
   traits: TftTrait[];
   items: TftItem[];
 }
+
+/** `static/set{N}/augments-{lang}.json`; `icon` null when CommunityDragon only has a generic placeholder (name shown alone). */
+export type TftAugment = { id: string; name: string; icon: string | null };
 
 // ---------- statistics (tools/tft-stats) ----------
 

@@ -1,8 +1,10 @@
 import type { LolGuideGroup, LolTool } from './lol-nav';
+import { PUBLIC_FLAGS } from '../public-flags';
 
 /** TFT tools (the « TFT » tab of the top bar opens the first one). */
 export const TFT_TOOLS: readonly LolTool[] = [
-  { id: 'comps', labelKey: 'TFTDATA.NAV.COMPS', path: '/tft/compositions', icon: 'list' },
+  // « Soon » until the statistics are public (TFT_STATS_PUBLIC).
+  { id: 'comps', labelKey: 'TFTDATA.NAV.COMPS', path: '/tft/compositions', icon: 'list', ...(PUBLIC_FLAGS.tftStats ? {} : { badgeKey: 'TFTDATA.NAV.SOON' }) },
   { id: 'champions', labelKey: 'TFTDATA.NAV.CHAMPIONS', path: '/tft/champions', icon: 'star-line' },
   { id: 'items', labelKey: 'TFTDATA.NAV.ITEMS', path: '/tft/objets', icon: 'sword' },
   { id: 'builder', labelKey: 'TFTDATA.NAV.BUILDER', path: '/tft/team-builder', icon: 'hexagon' },

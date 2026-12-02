@@ -514,3 +514,15 @@ app-tier-tile {
     transition: none !important;
   }
 }
+
+// Notice that replaces the statistics while TFT_STATS_PUBLIC is off.
+.panel__pending {
+  margin-top: 14px;
+}
+
+.pending__link {
+  margin-left: 4px;
+  font-weight: 700;
+  color: var(--game-accent);
+  text-decoration: underline;
+}

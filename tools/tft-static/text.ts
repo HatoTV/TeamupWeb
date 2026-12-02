@@ -74,3 +74,19 @@ export function cleanDescription(desc: string | null | undefined, variables: rea
     .join('\n')
     .trim();
 }
+
+/**
+ * Item effect text: `@Name@` and `@Name*100@` are replaced by the item's effect values (CommunityDragon `effects`,
+ * multiplier applied); unknown variables fall back to the bracketed labels of cleanDescription.
+ */
+export function cleanItemDescription(desc: string | null | undefined, effects: Record<string, number> | null | undefined, lang: Lang): string {
+  if (!desc) return '';
+  const byName = new Map(Object.entries(effects ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
+  const filled = desc.replace(/@([A-Za-z0-9_]+)(?:\*([0-9.]+))?@/g, (whole, name: string, factor?: string) => {
+    const v = byName.get(name.toLowerCase());
+    if (typeof v !== 'number') return whole;
+    const n = Math.round(v * (factor ? Number(factor) : 1) * 100) / 100;
+    return lang === 'fr' ? String(n).replace('.', ',') : String(n);
+  });
+  return cleanDescription(filled, [], lang);
+}

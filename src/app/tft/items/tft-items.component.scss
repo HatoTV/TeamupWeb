@@ -212,3 +212,14 @@ app-tier-tile.tier-badge {
     font-size: 19px;
   }
 }
+
+// Item effect (same text style as the champion ability).
+.effect {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--color-text-guide);
+
+  p + p {
+    margin-top: 8px;
+  }
+}

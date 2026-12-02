@@ -3,9 +3,9 @@
   <div class="hero__shade" aria-hidden="true"></div>
   <div class="hero__body">
     <div class="hero__text">
-      <p class="hero__kicker">{{ 'TFTDATA.KICKER' | translate: { set: set() ?? '…', patch: patch() ?? '…' } }}</p>
+      <p class="hero__kicker">{{ 'TFTDATA.KICKER' | translate: { set: set() ?? '…', patch: shownPatch() ?? '…' } }}</p>
       <h1 class="hero__title">{{ 'TFTDATA.CHAMPIONS.TITLE' | translate }}</h1>
-      <p class="hero__lead">{{ 'TFTDATA.CHAMPIONS.LEAD' | translate }}</p>
+      <p class="hero__lead">{{ (statsPublic ? 'TFTDATA.CHAMPIONS.LEAD' : 'TFTDATA.CHAMPIONS.LEAD_STATIC') | translate }}</p>
       @if (sample()) {
         <p class="hero__sample" role="note">{{ 'TFTDATA.SAMPLE' | translate }}</p>
       }
@@ -13,12 +13,14 @@
   </div>
 </header>
 
-<div class="bar" [attr.aria-label]="'TFTDATA.FILTERS' | translate" role="group">
-  <app-rank-select [filters]="ranks" [value]="rank()" labelPrefix="TFTDATA.RANKS." [exactFilters]="[]" (valueChange)="setQuery({ rank: $event })" />
-  @if (patch(); as p) {
-    <app-patch-select [patches]="patchOptions()" [value]="p" [lang]="ctx.lang()" (valueChange)="setQuery({ patch: $event })" />
-  }
-</div>
+@if (statsPublic) {
+  <div class="bar" [attr.aria-label]="'TFTDATA.FILTERS' | translate" role="group">
+    <app-rank-select [filters]="ranks" [value]="rank()" labelPrefix="TFTDATA.RANKS." [exactFilters]="[]" (valueChange)="setQuery({ rank: $event })" />
+    @if (patch(); as p) {
+      <app-patch-select [patches]="patchOptions()" [value]="p" [lang]="ctx.lang()" (valueChange)="setQuery({ patch: $event })" />
+    }
+  </div>
+}
 
 <div class="wrap" [attr.aria-busy]="loading()">
   <div class="split">
@@ -73,7 +75,7 @@
                 @if (r.stats; as s) {
                   <span class="champ__avg" [class]="'champ__avg tone--' + tone(s.avg)">{{ fmtPlace(s.avg) }}</span>
                   <span class="sr-only">{{ 'TFTDATA.TIER_LABEL' | translate: { tier: s.tier } }}, {{ 'TFTDATA.AVG_LONG' | translate }} {{ fmtPlace(s.avg) }}</span>
-                } @else {
+                } @else if (statsPublic) {
                   <span class="champ__avg">—</span>
                 }
               </a>
@@ -83,7 +85,9 @@
       } @empty {
         <p class="empty">{{ (catalog() ? 'TFTDATA.CHAMPIONS.EMPTY' : 'TFTDATA.LOADING') | translate }}</p>
       }
-      <p class="note">{{ 'TFTDATA.CHAMPIONS.LEGEND' | translate }}</p>
+      @if (statsPublic) {
+        <p class="note">{{ 'TFTDATA.CHAMPIONS.LEGEND' | translate }}</p>
+      }
     </section>
 
     <aside #panel class="panel" [attr.aria-label]="'TFTDATA.CHAMPIONS.DETAIL' | translate" aria-live="polite">
@@ -120,6 +124,8 @@
               <div class="stat"><dt>{{ 'TFTDATA.WIN' | translate }}</dt><dd>{{ fmtRate(s.win) }}</dd></div>
               <div class="stat"><dt>{{ 'TFTDATA.PLAYED' | translate }}</dt><dd>{{ fmtRate(s.playRate) }}</dd></div>
             </dl>
+          } @else if (!statsPublic) {
+            <app-tft-pending class="panel__pending" />
           } @else if (!loading()) {
             <p class="empty">{{ 'TFTDATA.CHAMPIONS.NO_STATS' | translate }}</p>
           }
@@ -156,6 +162,7 @@
           </p>
         </section>
 
+        @if (statsPublic) {
         <section class="panel__section" aria-labelledby="trios-title">
           <h3 class="box__title" id="trios-title">{{ 'TFTDATA.CHAMPIONS.TRIOS' | translate }}</h3>
           @if (sel.stats?.trios?.length) {
@@ -210,6 +217,9 @@
           }
           <button type="button" class="back" (click)="scrollToList()">↑ {{ 'TFTDATA.CHAMPIONS.BACK' | translate }}</button>
         </section>
+        } @else {
+          <button type="button" class="back" (click)="scrollToList()">↑ {{ 'TFTDATA.CHAMPIONS.BACK' | translate }}</button>
+        }
       } @else {
         <p class="empty panel__empty">{{ 'TFTDATA.CHAMPIONS.PICK' | translate }}</p>
       }

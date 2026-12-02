@@ -10,7 +10,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { TftChampion, TftChampionStats } from '../logic/tft-types';
 import { fold } from '../tft-data.service';
 import { TftStatsPage } from '../tft-page';
-import { TftChampComponent, TftItemComponent, costColor } from '../ui/tft-ui.components';
+import { TftChampComponent, TftItemComponent, costColor, TftPendingComponent } from '../ui/tft-ui.components';
 
 const COSTS = [1, 2, 3, 4, 5] as const;
 /** Base statistics shown, in order. */
@@ -20,7 +20,7 @@ const STAT_KEYS = ['hp', 'damage', 'armor', 'magicResist', 'attackSpeed', 'range
 @Component({
   selector: 'app-tft-champions',
   standalone: true,
-  imports: [TranslateModule, RouterLink, RankSelectComponent, PatchSelectComponent, TierTileComponent, IconComponent, TftChampComponent, TftItemComponent],
+  imports: [TranslateModule, RouterLink, RankSelectComponent, PatchSelectComponent, TierTileComponent, IconComponent, TftChampComponent, TftItemComponent, TftPendingComponent],
   templateUrl: './tft-champions.component.html',
   styleUrls: ['../tft-page.scss', './tft-champions.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -89,10 +89,10 @@ export class TftChampionsComponent extends TftStatsPage {
     super();
     injectPageSeo(() => {
       const champion = this.slug() ? this.selected()?.champion : null;
-      const params = { set: this.set() ?? '', patch: this.patch() ?? '', name: champion?.name ?? '' };
+      const params = { set: this.set() ?? '', patch: this.shownPatch() ?? '', name: champion?.name ?? '' };
       return champion
-        ? { titleKey: 'TFTDATA.SEO.CHAMPION_TITLE', descriptionKey: 'TFTDATA.SEO.CHAMPION_DESC', params, image: champion.icon ?? undefined }
-        : { titleKey: 'TFTDATA.SEO.CHAMPIONS_TITLE', descriptionKey: 'TFTDATA.SEO.CHAMPIONS_DESC', params, image: '/assets/img/site/bkgContent_Tft.webp' };
+        ? { titleKey: `TFTDATA.SEO.CHAMPION_TITLE${this.statsPublic ? '' : '_STATIC'}`, descriptionKey: `TFTDATA.SEO.CHAMPION_DESC${this.statsPublic ? '' : '_STATIC'}`, params, image: champion.icon ?? undefined }
+        : { titleKey: `TFTDATA.SEO.CHAMPIONS_TITLE${this.statsPublic ? '' : '_STATIC'}`, descriptionKey: `TFTDATA.SEO.CHAMPIONS_DESC${this.statsPublic ? '' : '_STATIC'}`, params, image: '/assets/img/site/bkgContent_Tft.webp' };
     });
   }
 

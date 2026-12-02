@@ -3,9 +3,9 @@
   <div class="hero__shade" aria-hidden="true"></div>
   <div class="hero__body">
     <div class="hero__text">
-      <p class="hero__kicker">{{ 'TFTDATA.KICKER' | translate: { set: set() ?? '…', patch: patch() ?? '…' } }}</p>
+      <p class="hero__kicker">{{ 'TFTDATA.KICKER' | translate: { set: set() ?? '…', patch: shownPatch() ?? '…' } }}</p>
       <h1 class="hero__title">{{ 'TFTDATA.ITEMS.TITLE' | translate }}</h1>
-      <p class="hero__lead">{{ 'TFTDATA.ITEMS.LEAD' | translate }}</p>
+      <p class="hero__lead">{{ (statsPublic ? 'TFTDATA.ITEMS.LEAD' : 'TFTDATA.ITEMS.LEAD_STATIC') | translate }}</p>
       @if (sample()) {
         <p class="hero__sample" role="note">{{ 'TFTDATA.SAMPLE' | translate }}</p>
       }
@@ -21,9 +21,11 @@
       </button>
     }
   </div>
-  <app-rank-select [filters]="ranks" [value]="rank()" labelPrefix="TFTDATA.RANKS." [exactFilters]="[]" (valueChange)="setQuery({ rank: $event })" />
-  @if (patch(); as p) {
-    <app-patch-select [patches]="patchOptions()" [value]="p" [lang]="ctx.lang()" (valueChange)="setQuery({ patch: $event })" />
+  @if (statsPublic) {
+    <app-rank-select [filters]="ranks" [value]="rank()" labelPrefix="TFTDATA.RANKS." [exactFilters]="[]" (valueChange)="setQuery({ rank: $event })" />
+    @if (patch(); as p) {
+      <app-patch-select [patches]="patchOptions()" [value]="p" [lang]="ctx.lang()" (valueChange)="setQuery({ patch: $event })" />
+    }
   }
   <label class="search search--end">
     <app-icon name="search" [size]="16" />
@@ -43,11 +45,13 @@
           <thead>
             <tr>
               <th scope="col">{{ 'TFTDATA.ITEMS.COLUMN' | translate }}</th>
-              <th scope="col" class="c-tier">{{ 'TFTDATA.TIER' | translate }}</th>
-              <th scope="col" class="c-num">{{ 'TFTDATA.AVG' | translate }}</th>
-              <th scope="col" class="c-num c-hide-sm">{{ 'TFTDATA.TOP4' | translate }}</th>
-              <th scope="col" class="c-num">{{ 'TFTDATA.WIN' | translate }}</th>
-              <th scope="col" class="c-holders">{{ 'TFTDATA.ITEMS.HOLDERS' | translate }}</th>
+              @if (statsPublic) {
+                <th scope="col" class="c-tier">{{ 'TFTDATA.TIER' | translate }}</th>
+                <th scope="col" class="c-num">{{ 'TFTDATA.AVG' | translate }}</th>
+                <th scope="col" class="c-num c-hide-sm">{{ 'TFTDATA.TOP4' | translate }}</th>
+                <th scope="col" class="c-num">{{ 'TFTDATA.WIN' | translate }}</th>
+                <th scope="col" class="c-holders">{{ 'TFTDATA.ITEMS.HOLDERS' | translate }}</th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -81,7 +85,7 @@
                       }
                     </span>
                   </td>
-                } @else {
+                } @else if (statsPublic) {
                   <td class="c-none" colspan="5">{{ 'TFTDATA.ITEMS.NOT_ENOUGH' | translate }}</td>
                 }
               </tr>
@@ -122,9 +126,25 @@
               <div class="stat"><dt>{{ 'TFTDATA.WIN' | translate }}</dt><dd>{{ fmtRate(s.win) }}</dd></div>
               <div class="stat"><dt>{{ 'TFTDATA.PLAYED' | translate }}</dt><dd>{{ fmtRate(s.playRate) }}</dd></div>
             </dl>
+          } @else if (!statsPublic) {
+            <app-tft-pending class="panel__pending" />
           }
         </div>
 
+        @if (sel.item.desc) {
+          <section class="panel__section" aria-labelledby="effect-title">
+            <h3 class="box__title" id="effect-title">{{ 'TFTDATA.ITEMS.EFFECT' | translate }}</h3>
+            <div class="effect">
+              @for (para of sel.item.desc.split('
+
+'); track $index) {
+                <p>{{ para }}</p>
+              }
+            </div>
+          </section>
+        }
+
+        @if (statsPublic) {
         <section class="panel__section" aria-labelledby="holders-title">
           <h3 class="box__title" id="holders-title">{{ 'TFTDATA.ITEMS.BEST_HOLDERS' | translate }}</h3>
           @if (sel.stats?.holders?.length) {
@@ -169,6 +189,9 @@
           }
           <button type="button" class="back" (click)="scrollToList()">↑ {{ 'TFTDATA.ITEMS.BACK' | translate }}</button>
         </section>
+        } @else {
+          <button type="button" class="back" (click)="scrollToList()">↑ {{ 'TFTDATA.ITEMS.BACK' | translate }}</button>
+        }
       } @else {
         <p class="empty panel__empty">{{ 'TFTDATA.ITEMS.PICK' | translate }}</p>
       }

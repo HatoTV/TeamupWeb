@@ -10,7 +10,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { TftItem, TftItemKind, TftItemStats } from '../logic/tft-types';
 import { fold } from '../tft-data.service';
 import { TftStatsPage } from '../tft-page';
-import { TftChampComponent, TftItemComponent } from '../ui/tft-ui.components';
+import { TftChampComponent, TftItemComponent, TftPendingComponent } from '../ui/tft-ui.components';
 
 type Tab = Extract<TftItemKind, 'complete' | 'emblem' | 'component'>;
 const TABS: readonly Tab[] = ['complete', 'emblem', 'component'];
@@ -26,7 +26,7 @@ interface ItemRow {
 @Component({
   selector: 'app-tft-items',
   standalone: true,
-  imports: [TranslateModule, RouterLink, RankSelectComponent, PatchSelectComponent, TierTileComponent, IconComponent, TftItemComponent, TftChampComponent],
+  imports: [TranslateModule, RouterLink, RankSelectComponent, PatchSelectComponent, TierTileComponent, IconComponent, TftItemComponent, TftChampComponent, TftPendingComponent],
   templateUrl: './tft-items.component.html',
   styleUrls: ['../tft-page.scss', './tft-items.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,8 +81,8 @@ export class TftItemsComponent extends TftStatsPage {
     super();
     injectPageSeo(() => {
       const item = this.slug() ? this.selected()?.item : null;
-      const params = { set: this.set() ?? '', patch: this.patch() ?? '', name: item?.name ?? '' };
-      return item ? { titleKey: 'TFTDATA.SEO.ITEM_TITLE', descriptionKey: 'TFTDATA.SEO.ITEM_DESC', params, image: item.icon ?? undefined } : { titleKey: 'TFTDATA.SEO.ITEMS_TITLE', descriptionKey: 'TFTDATA.SEO.ITEMS_DESC', params, image: '/assets/img/site/bkgContent_Tft.webp' };
+      const params = { set: this.set() ?? '', patch: this.shownPatch() ?? '', name: item?.name ?? '' };
+      return item ? { titleKey: `TFTDATA.SEO.ITEM_TITLE${this.statsPublic ? '' : '_STATIC'}`, descriptionKey: `TFTDATA.SEO.ITEM_DESC${this.statsPublic ? '' : '_STATIC'}`, params, image: item.icon ?? undefined } : { titleKey: `TFTDATA.SEO.ITEMS_TITLE${this.statsPublic ? '' : '_STATIC'}`, descriptionKey: `TFTDATA.SEO.ITEMS_DESC${this.statsPublic ? '' : '_STATIC'}`, params, image: '/assets/img/site/bkgContent_Tft.webp' };
     });
   }
 

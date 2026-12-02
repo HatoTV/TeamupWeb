@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { TestDataBannerComponent } from './tft/ui/tft-ui.components';
 import { RouterOutlet } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouteContextService } from './core/route-context.service';
@@ -13,7 +14,7 @@ import { ConsentService } from './core/ads/consent.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, TranslateModule, TopbarComponent, HubSidebarComponent, FooterComponent, MobileTabbarComponent],
+  imports: [RouterOutlet, TranslateModule, TopbarComponent, HubSidebarComponent, FooterComponent, MobileTabbarComponent, TestDataBannerComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

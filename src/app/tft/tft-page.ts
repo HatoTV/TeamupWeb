@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { formatInt, formatRate, type PatchOption } from '../LeagueOfLegends/builds/build-utils';
 import { RouteContextService } from '../core/route-context.service';
+import { PUBLIC_FLAGS } from '../core/public-flags';
 import { Lang } from '../core/site.config';
 import { TftQueue, TftRankFilter, TftStatsFile, TftStatsMeta, TftTier } from './logic/tft-types';
 import { DEFAULT_RANK, TFT_RANKS, TftCatalog, TftDataService, defaultTftPatch, isTftQueue, isTftRank, resolveTftPatch } from './tft-data.service';
@@ -24,6 +25,12 @@ export function placementTone(avg: number): 'good' | 'neutral' | 'bad' {
   return avg <= 4.2 ? 'good' : avg >= 4.6 ? 'bad' : 'neutral';
 }
 
+/** `16.23.8406595+branch…` → `16.23`. */
+export function staticPatch(version: string | null | undefined): string | null {
+  const m = /^(\d+)\.(\d+)/.exec(version ?? '');
+  return m ? `${m[1]}.${m[2]}` : null;
+}
+
 export const TIER_ORDER: readonly TftTier[] = ['S', 'A', 'B', 'C'];
 
 /**
@@ -38,6 +45,8 @@ export abstract class TftStatsPage {
   protected readonly router = inject(Router);
 
   protected readonly ranks = TFT_RANKS;
+  /** TFT_STATS_PUBLIC: false until Riot approves the TFT API and the collection reaches its thresholds. */
+  protected readonly statsPublic = PUBLIC_FLAGS.tftStats;
   protected readonly query = toSignal(this.route.queryParamMap);
   protected readonly rank = computed<TftRankFilter>(() => {
     const r = this.query()?.get('rank');
@@ -67,6 +76,8 @@ export abstract class TftStatsPage {
     }));
   });
   protected readonly sample = computed(() => !!this.meta()?.sample);
+  /** Patch shown in titles: the statistics' patch, else the patch of the static data (`16.23.…` → `16.23`). */
+  protected readonly shownPatch = computed(() => this.patch() ?? staticPatch(this.catalog()?.data.version));
   protected readonly set = computed(() => this.catalog()?.data.set ?? this.meta()?.set ?? null);
 
   protected readonly fmtInt = (v: number) => formatInt(v, this.ctx.lang());
@@ -80,7 +91,12 @@ export abstract class TftStatsPage {
       const lang = this.ctx.lang();
       untracked(() => void this.data.catalog(lang).then((c) => this.catalog.set(c)));
     });
-    void this.data.meta().then((m) => this.meta.set(m));
+    // Statistics waiting for Riot's approval: nothing is requested, the pages show their static data and one notice.
+    if (this.statsPublic) void this.data.meta().then((m) => this.meta.set(m));
+    else {
+      this.meta.set(null);
+      this.loading.set(false);
+    }
     effect(() => {
       const patch = this.patch();
       const queue = this.queue();
@@ -92,7 +108,7 @@ export abstract class TftStatsPage {
 
   private seq = 0;
   private async loadStats(meta: TftStatsMeta | null | undefined, patch: string | null, queue: TftQueue, rank: TftRankFilter): Promise<void> {
-    if (meta === undefined) return;
+    if (meta === undefined || !this.statsPublic) return;
     const seq = ++this.seq;
     this.loading.set(true);
     const file = patch ? await this.data.stats(patch, queue, rank) : null;

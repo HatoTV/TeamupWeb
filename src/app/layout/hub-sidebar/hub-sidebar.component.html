@@ -27,6 +27,9 @@
           >
             <span class="tool__icon"><app-icon [name]="tool.icon" [size]="16" /></span>
             {{ tool.labelKey | translate }}
+            @if (tool.badgeKey) {
+              <span class="tool__badge">{{ tool.badgeKey | translate }}</span>
+            }
           </a>
         </li>
       }

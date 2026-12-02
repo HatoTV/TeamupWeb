@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { cleanDescription, shortId, slugify, type AbilityVariable, type Lang } from './text.ts';
+import { cleanDescription, cleanItemDescription, shortId, slugify, type AbilityVariable, type Lang } from './text.ts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CACHE = fileURLToPath(new URL('./.cache/', import.meta.url));
@@ -43,12 +43,13 @@ interface CdItem {
   name: string;
   icon: string;
   desc: string | null;
+  effects?: Record<string, number>;
   composition: string[];
   associatedTraits: string[];
 }
 interface CdFile {
   items: CdItem[];
-  setData: Array<{ mutator: string; number: number; champions: CdChampion[]; traits: CdTrait[]; items: string[] }>;
+  setData: Array<{ mutator: string; number: number; champions: CdChampion[]; traits: CdTrait[]; items: string[]; augments?: string[] }>;
 }
 
 /** CommunityDragon trait styles → tier name. 4 = unique trait (one unit). */
@@ -258,11 +259,22 @@ for (const lang of ['fr', 'en'] as const) {
         name: local.name,
         kind,
         icon: itemIcons.get(item.apiName) ?? null,
+        // Effect: from the kept id or, when CommunityDragon leaves it empty, from an alias (`TFT_Item_*` copy).
+        desc: (() => {
+          const src = [item.apiName, ...aliases].map((id) => itemsById[lang].get(id)).find((x) => x?.desc);
+          return src ? cleanItemDescription(src.desc, src.effects, lang) : '';
+        })(),
         ...(kind === 'complete' || kind === 'emblem' ? (item.composition.length === 2 ? { recipe: item.composition } : {}) : {}),
         ...(kind === 'emblem' ? { trait: emblemTrait(item) } : {}),
         ...(aliases.length ? { aliases } : {}),
       };
     }),
+    // Augments of the set (match history of the profiles): name, and the CommunityDragon icon unless it is one of the
+    // generic placeholders (`…/hexcore/missing-t1.tex`) that many Set 18 augments use — then the name alone is shown.
+    augments: (S.augments ?? [])
+      .map((id) => itemsById[lang].get(id) ?? itemsById.en.get(id))
+      .filter((a): a is CdItem => !!a && !!a.name)
+      .map((a) => ({ id: a.apiName, name: a.name, icon: a.icon && !/\/missing-t\d/i.test(a.icon) ? texUrl(a.icon) : null })),
   };
   // Recipes may use components kept under another id (alias): point them to the kept one.
   const keptId = new Map<string, string>();
@@ -272,11 +284,15 @@ for (const lang of ['fr', 'en'] as const) {
   if (missing.length) throw new Error(`Recipe components missing: ${[...new Set(missing)].join(', ')}`);
 
   mkdirSync(OUT_DATA, { recursive: true });
-  writeFileSync(join(OUT_DATA, `${lang}.json`), JSON.stringify(data));
+  // Augments in their own file: only the TFT profile needs them (the tool pages stay light).
+  const { augments, ...pageData } = data;
+  writeFileSync(join(OUT_DATA, `${lang}.json`), JSON.stringify(pageData));
+  writeFileSync(join(OUT_DATA, `augments-${lang}.json`), JSON.stringify(augments));
   const count = (k: ItemKind) => data.items.filter((i) => i.kind === k).length;
   console.log(
     `${lang}: ${data.champions.length} champions (${data.champions.filter((c) => !('variantOf' in c)).length} without forms), ${data.traits.length} traits, ` +
-      `items: ${count('complete')} complete, ${count('emblem')} emblems, ${count('component')} components, ${count('radiant')} radiant, ${count('artifact')} artifacts`
+      `items: ${count('complete')} complete, ${count('emblem')} emblems, ${count('component')} components, ${count('radiant')} radiant, ${count('artifact')} artifacts, ` +
+      `${data.augments.length} augments (${data.augments.filter((a) => !a.icon).length} without their own icon)`
   );
 }
 

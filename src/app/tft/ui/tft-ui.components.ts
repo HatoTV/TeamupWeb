@@ -1,5 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+import { TEST_DATA_BANNER } from '../../core/public-flags';
+import { RouteContextService } from '../../core/route-context.service';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { TftChampion, TftItem, TftTrait, TraitStyle } from '../logic/tft-types';
 
 /** CSS colour of a champion cost (1 to 5). */
@@ -234,4 +237,73 @@ export class TftTraitComponent {
   readonly count = input(0);
   readonly style = input<TraitStyle | null>(null);
   readonly showCount = input(true);
+}
+
+/**
+ * Single notice that replaces every statistics block while TFT_STATS_PUBLIC is off (same look as the notices of the
+ * champion pages). Projected content: optional link (e.g. to the team builder).
+ */
+@Component({
+  selector: 'app-tft-pending',
+  standalone: true,
+  imports: [TranslateModule, IconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <app-icon name="clock" [size]="18" class="pending__icon" />
+    <p class="pending__text">
+      <strong>{{ 'TFTDATA.PENDING.TITLE' | translate }}</strong>
+      {{ 'TFTDATA.PENDING.TEXT' | translate }}
+      <ng-content />
+    </p>
+  `,
+  host: { class: 'pending', role: 'note' },
+  styles: `
+    :host {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      background: var(--color-surface);
+      border: 1px solid var(--color-line-strong);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--color-text-secondary);
+    }
+    .pending__icon {
+      flex: none;
+      margin-top: 2px;
+      color: var(--game-accent);
+    }
+    strong {
+      color: var(--color-text);
+    }
+  `,
+})
+export class TftPendingComponent {}
+
+/** Discreet « test data » banner (TFT_DATA_SOURCE=fixtures: local and previews only, never in production). */
+@Component({
+  selector: 'app-test-data-banner',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `@if (text(); as t) {
+    <p class="test-data" role="note">{{ t }}</p>
+  }`,
+  styles: `
+    .test-data {
+      margin: 0;
+      padding: 6px var(--container-gutter);
+      background: var(--diff-3-bg);
+      border-bottom: 1px solid var(--diff-3);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--diff-3-text);
+      text-align: center;
+    }
+  `,
+})
+export class TestDataBannerComponent {
+  private readonly ctx = inject(RouteContextService);
+  protected readonly text = computed(() => (TEST_DATA_BANNER ? TEST_DATA_BANNER[this.ctx.lang()] : null));
 }

@@ -51,6 +51,12 @@ export const DEFAULT_APP_LIMITS: Window[] = [
 const SAFETY = 0.9;
 
 /**
+ * Share of the application limit the collector uses: the key is shared with the site's player profiles (Worker queue
+ * worker/riot-gate, which stops at 96 % of the key's counters), so the collector leaves them about 16 % of each window.
+ */
+export const APP_SHARE = Number(process.env.LOL_STATS_APP_SHARE ?? 0.8);
+
+/**
  * Sliding-window limiter for one bucket (one app limit or one method limit).
  * `acquire()` resolves when a request may be sent and records it.
  */
@@ -59,10 +65,13 @@ export class Bucket {
   private sent: number[] = [];
   private blockedUntil = 0;
   private readonly clock: Clock;
+  private readonly share: number;
 
-  constructor(windows: Window[], clock: Clock = realClock) {
+  /** `share`: fraction of each limit this bucket may use (safety margin by default). */
+  constructor(windows: Window[], clock: Clock = realClock, share = SAFETY) {
     this.windows = windows;
     this.clock = clock;
+    this.share = share;
   }
 
   get limits(): readonly Window[] {
@@ -73,7 +82,7 @@ export class Bucket {
   waitTime(now = this.clock.now()): number {
     let wait = Math.max(0, this.blockedUntil - now);
     for (const w of this.windows) {
-      const allowed = Math.max(1, Math.floor(w.limit * SAFETY));
+      const allowed = Math.max(1, Math.floor(w.limit * this.share));
       const since = now - w.seconds * 1000;
       const inWindow = this.sent.filter((t) => t > since);
       if (inWindow.length >= allowed) {
@@ -130,7 +139,7 @@ export class RateLimiter {
 
   appBucket(routing: string): Bucket {
     let bucket = this.app.get(routing);
-    if (!bucket) this.app.set(routing, (bucket = new Bucket(DEFAULT_APP_LIMITS, this.clock)));
+    if (!bucket) this.app.set(routing, (bucket = new Bucket(DEFAULT_APP_LIMITS, this.clock, Math.min(SAFETY, APP_SHARE))));
     return bucket;
   }
 

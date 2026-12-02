@@ -5,7 +5,8 @@ const DEFAULT_LIMITS = [
   { limit: 20, seconds: 1 },
   { limit: 100, seconds: 120 },
 ];
-const MARGIN = 0.9;
+/** Share of each window the site may fill (the collector stops at 80 %: tools/lol-stats APP_SHARE). */
+const MARGIN = 0.96;
 const MIN_WAIT_MS = 100;
 
 /** "500:10,30000:600" → [{ limit: 500, seconds: 10 }, …]. */

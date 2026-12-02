@@ -28,7 +28,8 @@ La clé Riot est lue dans `tools/lol-stats/.env` (`RIOT_API_KEY=RGAPI-…`, igno
 |---|---|---|
 | `LOL_STATS_PLATFORMS` | plateformes activées dans `PLATFORMS` (`src/config.ts`) : `EUW1,KR,NA1` | Plateformes collectées, séparées par des virgules. Chaque région a ses propres limites et est collectée en parallèle. |
 | `LOL_STATS_BUDGET_MINUTES` | `50` (workflow : 330 ou 240) | Durée maximale d'une collecte. |
-| `LOL_STATS_PLAYER_CONCURRENCY` | `16` | Joueurs parcourus en même temps (4 parties en parallèle par joueur) ; le limiteur garde le rythme (45 appels/s par région). |
+| `LOL_STATS_PLAYER_CONCURRENCY` | `16` | Joueurs parcourus en même temps (4 parties en parallèle par joueur) ; le limiteur garde le rythme (40 appels/s par région avec une clé de production). |
+| `LOL_STATS_APP_SHARE` | `0.8` | Part de la limite d'application de la clé utilisée par la collecte : le reste est laissé aux profils joueurs du site (file `worker/riot-gate`, qui s'arrête à 96 %). |
 | `LOL_STATS_FLUSH_GAMES`, `LOL_STATS_FLUSH_MINUTES` | `1000`, `5` | Sauvegarde de l'état (R2) toutes les 1 000 nouvelles parties ou toutes les 5 min. |
 | `LOL_STATS_MAX_GAMES` | `0` | Plafond de nouvelles parties par collecte (0 = budget seul). |
 | `LOL_STATS_PAGES_PER_DIVISION` | `0` | Pages de 205 joueurs par division Diamant / Émeraude (0 = toutes : collecte complète). |
@@ -51,7 +52,7 @@ La clé Riot est lue dans `tools/lol-stats/.env` (`RIOT_API_KEY=RGAPI-…`, igno
 
 ## Limites Riot
 
-Le client lit les limites dans les en-têtes de chaque réponse (`X-App-Rate-Limit`, `X-App-Rate-Limit-Count`, `X-Method-Rate-Limit`, `X-Method-Rate-Limit-Count`). Il garde une marge de 10 % et respecte `Retry-After` sur les erreurs 429. Il fonctionne donc avec n'importe quelle clé : développement (20 req/s, 100 req/2 min, expire en 24 h), personnelle ou production. Il y a un limiteur par région et par méthode.
+Le client lit les limites dans les en-têtes de chaque réponse (`X-App-Rate-Limit`, `X-App-Rate-Limit-Count`, `X-Method-Rate-Limit`, `X-Method-Rate-Limit-Count`). Il garde une marge de 10 % sur les limites de méthode, n'utilise que 80 % de la limite d'application (`LOL_STATS_APP_SHARE`, la clé est partagée avec les profils joueurs du site) et respecte `Retry-After` sur les erreurs 429. Il fonctionne donc avec n'importe quelle clé : développement (20 req/s, 100 req/2 min, expire en 24 h), personnelle ou production. Il y a un limiteur par région et par méthode.
 
 ## Données
 

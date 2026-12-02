@@ -5,7 +5,7 @@
 //
 // The production key is shared with the statistics collector (GitHub Actions), so the gate does not only count its
 // own calls: each Riot response reports the application counters of the key (`X-App-Rate-Limit-Count`), which the
-// gate adds to the calls granted since. A call is granted while every window stays under 90 % of its limit; a 429
+// gate adds to the calls granted since. A call is granted while every window stays under 96 % of its limit (the collector stops at 80 %); a 429
 // blocks the host (or the method) until `Retry-After`.
 
 import { DurableObject } from 'cloudflare:workers';

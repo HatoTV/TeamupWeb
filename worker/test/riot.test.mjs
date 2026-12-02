@@ -10,26 +10,26 @@ import { handleLol } from '../riot/lol.js';
 
 const KEY = 'RGAPI-test-key-never-printed';
 
-test('limiter: parses the Riot headers and keeps a 10 % margin', () => {
+test('limiter: parses the Riot headers and keeps a margin', () => {
   assert.deepEqual(parseLimits('500:10,30000:600'), [
     { limit: 500, seconds: 10 },
     { limit: 30000, seconds: 600 },
   ]);
   assert.equal(parseLimits(''), null);
   const l = new RiotLimiter();
-  l.report({ appLimit: '10:1,100:120', appCount: '0:1,0:120', status: 200 }, 0);
-  for (let i = 0; i < 9; i++) assert.equal(l.acquire(1, 'm', 10).ok, true);
+  l.report({ appLimit: '25:1,1000:120', appCount: '0:1,0:120', status: 200 }, 0);
+  for (let i = 0; i < 24; i++) assert.equal(l.acquire(1, 'm', 10).ok, true);
   const tenth = l.acquire(1, 'm', 10);
-  assert.equal(tenth.ok, false, '90 % of 10 per second reached');
+  assert.equal(tenth.ok, false, '96 % of 25 per second reached');
   assert.ok(tenth.waitMs > 0 && tenth.waitMs <= 1000);
   assert.equal(l.acquire(1, 'm', 1100).ok, true, 'next second');
 });
 
 test('limiter: counts the calls of the other users of the key (collector)', () => {
   const l = new RiotLimiter();
-  l.report({ appLimit: '500:10,30000:600', appCount: '449:10,1000:600', status: 200 }, 0);
-  assert.equal(l.acquire(1, 'm', 5).ok, true); // 450 ≤ 450
-  assert.equal(l.acquire(1, 'm', 6).ok, false); // 451 > 90 % of 500
+  l.report({ appLimit: '500:10,30000:600', appCount: '479:10,1000:600', status: 200 }, 0);
+  assert.equal(l.acquire(1, 'm', 5).ok, true); // 480 ≤ 96 % of 500
+  assert.equal(l.acquire(1, 'm', 6).ok, false); // 481
 });
 
 test('limiter: a 429 blocks until Retry-After (application) or only the method', () => {

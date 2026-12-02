@@ -20,6 +20,8 @@ export interface PatchState {
   current: string;
   previous: string | null;
   firstSeen: Record<string, number>;
+  /** Set of the collected games (states written before 2026-12-02: absent, Set 18). */
+  set?: number;
 }
 
 /** Players of a platform: tier in each queue's ladder. */

@@ -63,7 +63,7 @@ async function patchesFor(store: StateStore, source: TftDataSource): Promise<Pat
     const now = Date.now();
     return { current: meta.patch, previous: meta.previousPatch, firstSeen: { [meta.patch]: now - 10 * 86_400_000, ...(meta.previousPatch ? { [meta.previousPatch]: now - 24 * 86_400_000 } : {}) } };
   }
-  return resolvePatches(store);
+  return resolvePatches(store, config.set);
 }
 
 async function crawl(source: TftDataSource, budgetMinutes = config.budgetMinutes) {

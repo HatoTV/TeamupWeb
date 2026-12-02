@@ -35,11 +35,11 @@
 <p class="sr-only" role="status" aria-live="polite">{{ announce() }}</p>
 
 <div class="wrap">
-  @if (saved().length) {
+  @if (savedOfSet().length) {
     <section class="box saved" aria-labelledby="saved-title">
       <h2 class="label" id="saved-title">{{ 'TFTDATA.BUILDER.SAVED_LIST' | translate }}</h2>
       <ul class="saved__list">
-        @for (s of saved(); track s.code) {
+        @for (s of savedOfSet(); track s.code) {
           <li class="saved__item">
             <span class="saved__icons" aria-hidden="true">
               @for (c of savedPreview(s); track $index) {

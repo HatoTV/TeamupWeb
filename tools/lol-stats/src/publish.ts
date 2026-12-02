@@ -7,6 +7,7 @@ import { NormsCounter } from './aggregate/norms.ts';
 import type { Names } from './aggregate/summary.ts';
 import { TIER_FILTERS, type Config } from './config.ts';
 import { gamesPrefix, resolvePatches, type PatchMeta } from './crawl.ts';
+import { patchOf } from './patch.ts';
 import { COMMUNITY_DRAGON_PERKS, DataDragon, type Lang } from './ddragon.ts';
 import type { GameRecord } from './extract/game.ts';
 import { exclusiveGroups } from './extract/items.ts';
@@ -163,6 +164,35 @@ export function writeTierLists(config: Config, patch: string, files: TierListJso
   for (const file of files) writeJson(join(config.tierListDir, patch, `${file.band}.json`), tierListSchema.parse(file));
 }
 
+/**
+ * Private state: only the current and previous patches are kept (same rule as the published files). The games, seen
+ * ids, metadata and publication manifests of older patches are deleted (the `PATCHES_TO_SCAN` patches before the
+ * oldest kept one, newest first: enough for every patch the collection may have stored).
+ */
+export async function pruneStatePatches(store: StateStore, keep: ReadonlySet<string>, versions: readonly string[]): Promise<number> {
+  const older: string[] = [];
+  for (const v of versions) {
+    let p: string;
+    try {
+      p = patchOf(v);
+    } catch {
+      continue;
+    }
+    if (!keep.has(p) && !older.includes(p)) older.push(p);
+    if (older.length >= PATCHES_TO_SCAN) break;
+  }
+  let deleted = 0;
+  for (const p of older) {
+    const keys = [...(await store.list(`${p}/`)), ...(await store.list(`published/${p}.`))];
+    for (const key of keys) await store.delete(key);
+    deleted += keys.length;
+    if (keys.length) console.log(`State: patch ${p} deleted (${keys.length} objects, not current nor previous).`);
+  }
+  return deleted;
+}
+
+const PATCHES_TO_SCAN = 12;
+
 /** Writes `{normsDir}/{patch}.json` when the patch has games with performance data (records from 2026-12-02). */
 export function writeNorms(config: Config, patch: string, norms: NormsCounter): void {
   const file = norms.file(patch, NORMS_MIN_GAMES);
@@ -274,6 +304,7 @@ export async function publish(config: Config, store: StateStore, publicStore: St
   }
 
   const keep = new Set(metas.map((m) => m.patch));
+  await pruneStatePatches(store, keep, await ddragon.versions());
   for (const root of [config.outputDir, config.tierListDir]) {
     for (const dir of existsSync(root) ? readdirSync(root) : []) {
       if (/^\d+\.\d+$/.test(dir) && !keep.has(dir)) rmSync(join(root, dir), { recursive: true, force: true });

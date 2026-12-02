@@ -15,19 +15,37 @@ export const STATS_DIR = join(REPO_DIR, 'public/data/tft/stats');
 /** Files kept in Git (prerendering of the default view); the others are served from the public R2 bucket. */
 export const GIT_FILTER = 'platinum_plus';
 
-/** Current patch (Data Dragon, same numbering as TFT) and the previous one; a new patch is recorded when first seen. */
-export async function resolvePatches(store: StateStore, now = Date.now(), ddragon = new DataDragon()): Promise<PatchState> {
+/**
+ * Current patch (Data Dragon, same numbering as TFT) and the previous one, like the LoL statistics; a new patch is
+ * recorded when first seen. A NEW SET starts from scratch: the previous patch belongs to the old set (other champions,
+ * traits and items), so it is dropped and only the new set's patch is kept. The games of patches no longer kept are
+ * deleted from the private state.
+ */
+export async function resolvePatches(store: StateStore, set: number, now = Date.now(), ddragon: Pick<DataDragon, 'versions'> = new DataDragon()): Promise<PatchState> {
   const versions = await ddragon.versions();
   const { patch } = currentPatch(versions);
-  const state = (await getJson<PatchState>(store, PATCHES_KEY)) ?? { current: patch, previous: null, firstSeen: {} };
-  if (state.current !== patch) {
+  const saved = await getJson<PatchState>(store, PATCHES_KEY);
+  const newSet = !!saved && (saved.set ?? 18) !== set;
+  const sameSet = !newSet;
+  const state: PatchState = saved && sameSet ? saved : { current: patch, previous: null, firstSeen: {}, set };
+  if (sameSet && state.current !== patch) {
     state.previous = state.current;
     state.current = patch;
   }
-  state.previous ??= previousPatch(versions, patch);
+  // Previous patch from Data Dragon only within the same set (never on the first patch of a new set).
+  if (sameSet) state.previous ??= previousPatch(versions, patch);
+  state.set = set;
   state.firstSeen[patch] ??= now;
   if (state.previous) state.firstSeen[state.previous] ??= now - 14 * 86_400_000;
+  for (const p of Object.keys(state.firstSeen)) if (p !== state.current && p !== state.previous) delete state.firstSeen[p];
   await putJson(store, PATCHES_KEY, state);
+  // Private state of the patches no longer kept (games, seen ids).
+  const kept = new Set([state.current, ...(state.previous ? [state.previous] : [])]);
+  for (const key of await store.list('')) {
+    const p = /^(\d+\.\d+)\//.exec(key)?.[1];
+    if (p && !kept.has(p)) await store.delete(key);
+  }
+  if (newSet) console.log(`New set ${set} (was ${saved.set ?? 18}): previous patch dropped, only ${patch} is kept.`);
   return state;
 }
 
@@ -83,7 +101,14 @@ export async function publish(
   const parsedMeta = metaSchema.parse(meta);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'meta.json'), JSON.stringify(parsedMeta, null, 1) + '\n');
-  if (target.publicStore) await target.publicStore.put('tft/stats/meta.json', Buffer.from(JSON.stringify(parsedMeta)), { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' });
+  if (target.publicStore) {
+    await target.publicStore.put('tft/stats/meta.json', Buffer.from(JSON.stringify(parsedMeta)), { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' });
+    // Patches no longer published (older patch, previous set) leave the public bucket too.
+    for (const key of await target.publicStore.list('tft/stats/')) {
+      const p = key.split('/')[2] ?? '';
+      if (/^\d+\.\d+$/.test(p) && !patches.some((x) => x.patch === p)) await target.publicStore.delete(key);
+    }
+  }
   // Only the published patches stay on disk.
   const keep = new Set(patches.map((p) => p.patch));
   for (const dir of existsSync(outDir) ? readdirSync(outDir) : []) if (/^\d+\.\d+$/.test(dir) && !keep.has(dir)) rmSync(join(outDir, dir), { recursive: true, force: true });

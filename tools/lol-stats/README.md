@@ -65,7 +65,7 @@ Le client lit les limites dans les en-têtes de chaque réponse (`X-App-Rate-Lim
    - ordre d'achat reconstruit depuis la timeline (annulations, reventes et composants gérés), puis phases d'objets : départ (< 1:30), premiers achats, objets majeurs, bottes de niveau 2 ;
    - ordre des compétences ;
    - écart d'or avec l'adversaire de lane à 15:00 (`goldDiff15`, `totalGold` des `participantFrames` de la minute 15), seulement quand la timeline est téléchargée (enregistrements à partir du 2026-11-17).
-4. **État** (bucket R2 privé `R2_BUCKET`, hors Git : il contient les identifiants des joueurs et n'est jamais public) : enregistrements de parties en JSONL compressé et IDs déjà traités, par patch, liste des joueurs, rotation, manifestes de publication.
+4. **État** (bucket R2 privé `R2_BUCKET`, hors Git : il contient les identifiants des joueurs et n'est jamais public) : enregistrements de parties en JSONL compressé et IDs déjà traités, par patch, liste des joueurs, rotation, manifestes de publication. Comme les fichiers publiés, l'état ne garde que le patch courant et le précédent : à chaque publication, les parties, IDs, métadonnées et manifestes des patchs plus anciens sont supprimés (`pruneStatePatches`).
 
 ## Calculs
 

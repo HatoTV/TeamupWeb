@@ -49,6 +49,15 @@ export interface ParticipantDto {
   summoner2Id: number;
   perks: { statPerks: { offense: number; flex: number; defense: number }; styles: PerkStyleDto[] };
   gameEndedInEarlySurrender?: boolean;
+  kills?: number;
+  deaths?: number;
+  assists?: number;
+  totalMinionsKilled?: number;
+  neutralMinionsKilled?: number;
+  totalDamageDealtToChampions?: number;
+  visionScore?: number;
+  goldEarned?: number;
+  damageDealtToObjectives?: number;
 }
 
 export interface MatchDto {

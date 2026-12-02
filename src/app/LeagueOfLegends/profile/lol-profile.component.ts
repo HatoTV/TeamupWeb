@@ -1,0 +1,464 @@
+import { DecimalPipe, isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { BuildDataService, StaticCore } from '../../core/data/build-data.service';
+import { RouteContextService } from '../../core/route-context.service';
+import { ProfileHistoryService } from '../../core/riot/profile-history.service';
+import { RIOT_PLATFORMS, parseRiotIdInput, parseRiotIdSlug, platformBySlug, riotIdSlug } from '../../core/riot/riot-id';
+import { SeoService } from '../../core/seo.service';
+import { MatchRowComponent } from './match-row.component';
+import { ProfileError, LolProfileApi } from './profile-api.service';
+import {
+  AXIS_METRIC,
+  RADAR_AXES,
+  Radar,
+  RadarAxis,
+  meanMetric,
+  playedWith,
+  playerTags,
+  radar,
+  rowOf,
+  seasonDeltas,
+  strengthAndWeakness,
+  summarize,
+  tierMean,
+  gameMetrics,
+} from './profile-metrics';
+import { APEX_TIERS, LiveGame, LolMatch, LolProfile, LolQueueFilter, Mastery, NormsFile, ProfileErrorCode, SeasonRow, Tier } from './profile-types';
+import { ProfileUi, QUEUE_KEYS, queueKey } from './profile-ui';
+import { RadarChartComponent, RadarPoint, WinRingComponent } from './profile-charts.component';
+
+export type ProfileTab = 'apercu' | 'champions' | 'maitrises' | 'en-direct';
+const TABS: readonly ProfileTab[] = ['apercu', 'champions', 'maitrises', 'en-direct'];
+const QUEUES: readonly LolQueueFilter[] = ['all', 'solo', 'flex', 'aram'];
+const PAGE = 20;
+const INDICATORS = ['csPerMin', 'dmgPerMin', 'visionPerMin', 'goldPerMin'] as const;
+type ChampionSort = 'games' | 'winRate' | 'kda' | 'csPerMin';
+
+/** `/:lang/lol/profil/:region/:id` — LoL player profile (data: worker/riot/lol.js). */
+@Component({
+  selector: 'app-lol-profile',
+  standalone: true,
+  imports: [TranslateModule, RouterLink, DecimalPipe, MatchRowComponent, RadarChartComponent, WinRingComponent],
+  templateUrl: './lol-profile.component.html',
+  styleUrl: './lol-profile.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { 'data-game': 'lol' },
+})
+export class LolProfileComponent {
+  protected readonly ctx = inject(RouteContextService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly api = inject(LolProfileApi);
+  private readonly builds = inject(BuildDataService);
+  private readonly translate = inject(TranslateService);
+  private readonly seo = inject(SeoService);
+  protected readonly history = inject(ProfileHistoryService);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  protected readonly ui = new ProfileUi(this.builds, () => this.core(), () => this.version(), () => this.ctx.lang());
+
+  protected readonly platforms = RIOT_PLATFORMS;
+  protected readonly tabs = TABS;
+  protected readonly queues = QUEUES;
+  protected readonly queueKeys = QUEUE_KEYS;
+  protected readonly axes = RADAR_AXES;
+  protected readonly indicators = INDICATORS;
+
+  private readonly params = toSignal(this.route.paramMap, { requireSync: true });
+  private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
+  protected readonly region = computed(() => platformBySlug(this.params().get('region')));
+  protected readonly riotId = computed(() => parseRiotIdSlug(this.params().get('id') ?? ''));
+  protected readonly tab = computed<ProfileTab>(() => {
+    const t = this.query().get('onglet') as ProfileTab;
+    return TABS.includes(t) ? t : 'apercu';
+  });
+
+  protected readonly profile = signal<LolProfile | null>(null);
+  protected readonly error = signal<{ code: ProfileErrorCode; retryAfter: number | null } | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly core = signal<StaticCore | null>(null);
+  protected readonly version = signal<string | null>(null);
+  protected readonly norms = signal<NormsFile | null>(null);
+
+  protected readonly queue = signal<LolQueueFilter>('all');
+  protected readonly championFilter = signal('');
+  protected readonly matchIds = signal<string[]>([]);
+  protected readonly matches = signal<LolMatch[]>([]);
+  protected readonly matchesLoading = signal(false);
+  protected readonly pending = signal<{ retryAfter: number } | null>(null);
+  protected readonly hasMore = signal(true);
+  protected readonly expanded = signal<string | null>(null);
+  protected readonly season = signal<SeasonRow[]>([]);
+  protected readonly positions = signal<{ solo: number | null; flex: number | null }>({ solo: null, flex: null });
+  protected readonly masteries = signal<Mastery[] | null>(null);
+  protected readonly live = signal<LiveGame | null>(null);
+  protected readonly liveError = signal<ProfileErrorCode | null>(null);
+  protected readonly championSort = signal<{ key: ChampionSort; desc: boolean }>({ key: 'games', desc: true });
+  protected readonly copied = signal(false);
+  protected readonly now = signal(Date.now());
+
+  protected readonly puuid = computed(() => this.profile()?.account.puuid ?? '');
+  protected readonly savedProfile = computed(() => {
+    const p = this.profile();
+    return p ? { gameName: p.account.gameName, tagLine: p.account.tagLine, region: p.region, game: 'lol' as const } : null;
+  });
+  protected readonly favorite = computed(() => {
+    const s = this.savedProfile();
+    return !!s && this.history.favorites().some((f) => f.game === 'lol' && f.region === s.region && f.gameName === s.gameName && f.tagLine === s.tagLine);
+  });
+
+  /** Tier used for the reference values: solo/duo, else flex. */
+  protected readonly tier = computed<Tier | null>(() => this.profile()?.ranked.solo?.tier ?? this.profile()?.ranked.flex?.tier ?? null);
+
+  /** Rows of the loaded matches (newest first), filtered by champion. */
+  protected readonly visibleMatches = computed(() => {
+    const f = this.championFilter().trim().toLowerCase();
+    const core = this.core();
+    const list = this.matches();
+    if (!f || !core) return list;
+    return list.filter((m) => {
+      const me = m.players.find((p) => p.puuid === this.puuid());
+      return !!me && (core.champions[me.champ]?.name ?? '').toLowerCase().includes(f);
+    });
+  });
+  protected readonly recentRows = computed(() =>
+    this.visibleMatches()
+      .slice(0, PAGE)
+      .map((m) => rowOf(m, this.puuid()))
+      .filter((r): r is SeasonRow => !!r)
+  );
+  protected readonly recent = computed(() => summarize(this.recentRows()));
+  protected readonly seasonSummary = computed(() => summarize(this.seasonRowsFor(this.queue())));
+  protected readonly deltas = computed(() => seasonDeltas(this.recent(), this.seasonSummary()));
+  protected readonly radar = computed(() => radar(this.recentRows(), this.norms(), this.tier()));
+  protected readonly radarExtremes = computed(() => {
+    const r = this.radar();
+    return r ? strengthAndWeakness(r) : null;
+  });
+  protected readonly tags = computed(() => playerTags(this.recentRows(), this.season(), this.radar()?.scores.vision ?? null));
+  protected readonly mates = computed(() => playedWith(this.matches().slice(0, PAGE), this.puuid()));
+  protected readonly seasonAll = computed(() => summarize(this.season()));
+  protected readonly seasonSolo = computed(() => summarize(this.season().filter((r) => r.q === 420)));
+
+  protected readonly sortedChampions = computed(() => {
+    const { key, desc } = this.championSort();
+    const list = [...this.seasonAll().champions];
+    return list.sort((a, b) => (desc ? b[key] - a[key] : a[key] - b[key]) || b.games - a.games);
+  });
+
+  /** Per indicator: values of the recent games (oldest first, for the bars), mean and the tier's mean. */
+  protected readonly indicatorData = computed(() => {
+    const rows = this.recentRows().filter((r) => r.w !== 2);
+    return INDICATORS.map((metric) => {
+      const values = [...rows].reverse().map((r) => ({ value: gameMetrics(r)[metric], win: r.w === 1 }));
+      const max = Math.max(...values.map((v) => v.value), 0.0001);
+      return { metric, values, max, mean: meanMetric(rows, metric), tierMean: tierMean(rows, this.norms(), this.tier(), metric) };
+    });
+  });
+
+  protected readonly liveMinutes = computed(() => {
+    const start = this.profile()?.live?.start;
+    return start ? Math.max(0, Math.floor((this.now() - start) / 60000)) : null;
+  });
+  protected readonly refreshIn = computed(() => {
+    const at = this.profile()?.refreshAvailableAt ?? 0;
+    return Math.max(0, Math.ceil((at - this.now()) / 1000));
+  });
+
+  private loadToken = 0;
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    if (this.browser) {
+      const timer = setInterval(() => this.now.set(Date.now()), 1000);
+      destroyRef.onDestroy(() => clearInterval(timer));
+    }
+
+    // Profile (route change).
+    effect(() => {
+      const region = this.region();
+      const id = this.riotId();
+      untracked(() => void this.load(region?.slug ?? null, id ? riotIdSlug(id) : null));
+    });
+
+    // Static data in the page language.
+    effect(() => {
+      const lang = this.ctx.lang();
+      untracked(async () => {
+        const meta = await this.builds.meta();
+        const version = meta?.patches?.[0]?.ddragonVersion ?? null;
+        this.version.set(version);
+        if (version) this.core.set(await this.builds.core(version, lang));
+      });
+    });
+
+    // Tabs loaded on demand.
+    effect(() => {
+      const tab = this.tab();
+      const puuid = this.puuid();
+      if (!puuid || !this.browser) return;
+      untracked(() => {
+        if (tab === 'maitrises' && !this.masteries()) void this.loadMasteries();
+        if (tab === 'en-direct' && !this.live()) void this.loadLive();
+      });
+    });
+
+    // SEO: noindex, title « Pseudo#TAG — Profil LoL ».
+    effect(() => {
+      this.ctx.lang();
+      const p = this.profile();
+      const id = this.riotId();
+      const name = p ? `${p.account.gameName}#${p.account.tagLine}` : id ? `${id.gameName}#${id.tagLine}` : '';
+      untracked(() =>
+        this.translate.get(['PROFILE.SEO_TITLE', 'PROFILE.SEO_DESCRIPTION'], { name }).subscribe((t: Record<string, string>) =>
+          this.seo.setPage({ title: t['PROFILE.SEO_TITLE'], description: t['PROFILE.SEO_DESCRIPTION'], noindex: true })
+        )
+      );
+    });
+  }
+
+  private async load(region: string | null, slug: string | null): Promise<void> {
+    const token = ++this.loadToken;
+    this.profile.set(null);
+    this.matches.set([]);
+    this.matchIds.set([]);
+    this.season.set([]);
+    this.masteries.set(null);
+    this.live.set(null);
+    this.expanded.set(null);
+    this.error.set(null);
+    this.loading.set(true);
+    if (!region || !slug) {
+      this.error.set({ code: 'bad-request', retryAfter: null });
+      this.loading.set(false);
+      return;
+    }
+    if (!this.browser) return; // client-side page (not prerendered)
+    try {
+      const [profile, norms] = await Promise.all([this.api.profile(region, slug), this.api.norms()]);
+      if (token !== this.loadToken) return;
+      this.profile.set(profile);
+      this.norms.set(norms);
+      this.history.addRecent({ gameName: profile.account.gameName, tagLine: profile.account.tagLine, region: profile.region, game: 'lol' });
+      // Riot's own case in the URL (`hato-tupp` → `Hato-TUPP`).
+      const canonical = riotIdSlug(profile.account);
+      if (canonical !== slug) {
+        void this.router.navigate([this.ctx.link(`/lol/profil/${profile.region}/${canonical}`)], { queryParamsHandling: 'preserve', replaceUrl: true });
+      }
+      void this.loadPositions(profile);
+      await this.loadMatches(true);
+      if (token === this.loadToken) void this.loadSeason();
+    } catch (e) {
+      if (token !== this.loadToken) return;
+      const err = e instanceof ProfileError ? e : new ProfileError('unavailable');
+      this.error.set({ code: err.code, retryAfter: err.retryAfter });
+      if (err.code === 'busy' && err.retryAfter) setTimeout(() => token === this.loadToken && this.load(region, slug), err.retryAfter * 1000);
+    } finally {
+      if (token === this.loadToken) this.loading.set(false);
+    }
+  }
+
+  private async loadPositions(profile: LolProfile): Promise<void> {
+    const out = { solo: null as number | null, flex: null as number | null };
+    for (const q of ['solo', 'flex'] as const) {
+      const tier = profile.ranked[q]?.tier;
+      if (tier && APEX_TIERS.includes(tier)) out[q] = await this.api.ladder(profile.region, q, tier, profile.account.puuid).catch(() => null);
+    }
+    this.positions.set(out);
+  }
+
+  /** First page (reset) or the next 20 matches of the queue filter. */
+  protected async loadMatches(reset = false): Promise<void> {
+    const p = this.profile();
+    if (!p) return;
+    const token = this.loadToken;
+    this.matchesLoading.set(true);
+    try {
+      const start = reset ? 0 : this.matchIds().length;
+      const ids = await this.api.matchIds(p.region, p.account.puuid, this.queue(), start);
+      if (token !== this.loadToken) return;
+      const all = reset ? ids : [...this.matchIds(), ...ids];
+      this.matchIds.set(all);
+      this.hasMore.set(ids.length === PAGE);
+      await this.fetchMatches(all, token);
+    } catch (e) {
+      if (e instanceof ProfileError && e.code === 'busy') this.pending.set({ retryAfter: e.retryAfter ?? 5 });
+    } finally {
+      if (token === this.loadToken) this.matchesLoading.set(false);
+    }
+  }
+
+  private async fetchMatches(ids: string[], token: number): Promise<void> {
+    const p = this.profile()!;
+    const res = await this.api.matches(p.region, p.account.puuid, ids);
+    if (token !== this.loadToken) return;
+    this.matches.set(res.matches);
+    if (res.missing.length && res.retryAfter) {
+      // Riot's limits reached: « update in progress », then the missing matches.
+      this.pending.set({ retryAfter: res.retryAfter });
+      setTimeout(() => {
+        if (token !== this.loadToken) return;
+        this.pending.set(null);
+        void this.fetchMatches(this.matchIds(), token);
+      }, res.retryAfter * 1000);
+    } else {
+      this.pending.set(null);
+    }
+  }
+
+  private async loadSeason(): Promise<void> {
+    const p = this.profile();
+    if (!p) return;
+    const res = await this.api.season(p.region, p.account.puuid).catch(() => null);
+    // The rows of the matches just loaded are written in the background: merge them in.
+    const rows = new Map((res?.rows ?? []).map((r) => [r.id, r]));
+    const major = (v: string) => Number(v.split('.')[0]);
+    const latest = Math.max(0, ...this.matches().map((m) => major(m.version)), ...[...rows.values()].map((r) => major(r.v)));
+    for (const m of this.matches()) {
+      const r = rowOf(m, p.account.puuid);
+      if (r && major(r.v) === latest) rows.set(r.id, r);
+    }
+    this.season.set([...rows.values()].sort((a, b) => b.t - a.t));
+  }
+
+  private seasonRowsFor(queue: LolQueueFilter): SeasonRow[] {
+    const q = { all: null, solo: 420, flex: 440, aram: 450 }[queue];
+    return q === null ? this.season() : this.season().filter((r) => r.q === q);
+  }
+
+  private async loadMasteries(): Promise<void> {
+    const p = this.profile();
+    if (!p) return;
+    this.masteries.set(await this.api.masteries(p.region, p.account.puuid).catch(() => []));
+  }
+
+  private async loadLive(): Promise<void> {
+    const p = this.profile();
+    if (!p) return;
+    this.liveError.set(null);
+    try {
+      this.live.set(await this.api.live(p.region, p.account.puuid));
+    } catch (e) {
+      this.liveError.set(e instanceof ProfileError ? e.code : 'unavailable');
+    }
+  }
+
+  // ---------- Actions ----------
+
+  protected setQueue(q: LolQueueFilter): void {
+    if (q === this.queue()) return;
+    this.queue.set(q);
+    this.expanded.set(null);
+    this.matches.set([]);
+    void this.loadMatches(true);
+  }
+
+  protected async refresh(): Promise<void> {
+    const p = this.profile();
+    if (!p || this.refreshIn() > 0) return;
+    const token = ++this.loadToken;
+    this.loading.set(true);
+    try {
+      const fresh = await this.api.profile(p.region, riotIdSlug(p.account), true);
+      if (token !== this.loadToken) return;
+      this.profile.set(fresh);
+      this.live.set(null);
+      void this.loadPositions(fresh);
+      await this.loadMatches(true);
+      void this.loadSeason();
+    } catch (e) {
+      const err = e instanceof ProfileError ? e : new ProfileError('unavailable');
+      if (err.code === 'too-soon' && err.retryAfter) this.profile.set({ ...p, refreshAvailableAt: Date.now() + err.retryAfter * 1000 });
+      else if (err.code === 'busy') this.pending.set({ retryAfter: err.retryAfter ?? 5 });
+    } finally {
+      if (token === this.loadToken) this.loading.set(false);
+    }
+  }
+
+  protected toggleFavorite(): void {
+    const s = this.savedProfile();
+    if (s) this.history.toggleFavorite(s);
+  }
+
+  protected async copyLink(): Promise<void> {
+    if (!this.browser) return;
+    try {
+      await navigator.clipboard.writeText(location.href.split('?')[0]!);
+      this.copied.set(true);
+      setTimeout(() => this.copied.set(false), 2000);
+    } catch {
+      // clipboard refused: nothing to do
+    }
+  }
+
+  protected toggle(id: string): void {
+    this.expanded.set(this.expanded() === id ? null : id);
+  }
+
+  protected sortChampions(key: ChampionSort): void {
+    const cur = this.championSort();
+    this.championSort.set({ key, desc: cur.key === key ? !cur.desc : true });
+  }
+
+  protected profileLink(gameName: string, tagLine: string, region = this.profile()?.region ?? 'euw'): string {
+    return this.ctx.link(`/lol/profil/${region}/${encodeURIComponent(riotIdSlug({ gameName, tagLine }))}`);
+  }
+
+  protected otherRegions(): string[] {
+    const current = this.region()?.slug;
+    return RIOT_PLATFORMS.map((p) => p.slug).filter((s) => s !== current);
+  }
+
+  protected slug(): string {
+    const id = this.riotId();
+    return id ? riotIdSlug(id) : '';
+  }
+
+  protected axisPoints(r: Radar): RadarPoint[] {
+    return RADAR_AXES.map((axis) => ({ label: this.translate.instant(`PROFILE.AXES.${axis}`), value: r.scores[axis] }));
+  }
+
+  /**
+   * « Strength » / « To work on » sentence with the real value: the axis' metric (mean of the games) and the share of
+   * the tier's players below (strength) or above (weakness) the player. Consistency: share of games at the median.
+   */
+  protected verdict(axis: RadarAxis, r: Radar, strength: boolean): string {
+    const tier = this.translate.instant(`PROFILE.TIERS.${r.tier}`);
+    const name = this.translate.instant(`PROFILE.AXES.${axis}`);
+    const metric = AXIS_METRIC[axis];
+    const score = Math.round(r.scores[axis]);
+    if (!metric) {
+      return this.translate.instant('PROFILE.VERDICT_CONSISTENCY', { axis: name, pct: this.ui.pct(r.scores.consistency / 100), tier });
+    }
+    const v = meanMetric(this.recentRows(), metric);
+    const value = metric === 'dmgPerMin' || metric === 'objPerMin' || metric === 'goldPerMin' ? this.ui.int(v) : this.ui.num(v, metric === 'deathsPerMin' ? 2 : 1);
+    const unit = this.translate.instant(`PROFILE.UNITS.${metric}`);
+    return this.translate.instant(strength ? 'PROFILE.VERDICT_ABOVE' : 'PROFILE.VERDICT_BELOW', {
+      axis: name,
+      value,
+      unit,
+      pct: strength ? score : 100 - score,
+      tier,
+    });
+  }
+
+  protected queueLabel(queue: number | null | undefined): string {
+    return queueKey(queue);
+  }
+
+  protected liveMinutesOf(start: number): number {
+    return Math.max(0, Math.floor((this.now() - start) / 60000));
+  }
+
+  protected livePlayers(g: LiveGame, team: number): NonNullable<LiveGame['players']> {
+    return (g.players ?? []).filter((p) => p.team === team);
+  }
+
+  /** Profile link of a live game player (`riotId` "Pseudo#TAG"). */
+  protected liveLink(riotId: string | null): string | null {
+    const id = riotId ? parseRiotIdInput(riotId) : null;
+    return id ? this.profileLink(id.gameName, id.tagLine) : null;
+  }
+}

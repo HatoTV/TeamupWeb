@@ -1,6 +1,6 @@
 // Cloudflare Worker of teamupp.eu. Existing static files are served by Workers static assets (free, unlimited,
 // the Worker does not run). This script only runs for (free plan: 100,000 invocations per day):
-//   - /api/*: Twitch live status and the matchup update e-mail (wrangler.jsonc run_worker_first);
+//   - /api/*: Twitch live status, the matchup update e-mail and the player profiles (/api/lol/*, worker/riot/);
 //   - videos: static assets ignore Range headers, which Safari needs to play a video (run_worker_first);
 //   - requests matching no static file (not_found_handling "none"): stats JSON missing from the Git subset are
 //     read from the public R2 bucket (binding STATS); pages that are not prerendered get the client-side shell.
@@ -8,6 +8,8 @@
 import { handleSendEmail } from './send-email.js';
 import { handleTwitchLive } from './twitch-live.js';
 import { serveRange } from './range.js';
+import { handleLol } from './riot/lol.js';
+import { json, overIpLimit } from './riot/http.js';
 // Written by tools/cloudflare-assets.mjs (npm run build:cloudflare): byte size of each video.
 import assetSizes from './asset-sizes.json';
 
@@ -56,6 +58,12 @@ export default {
 
     if (pathname === '/api/twitch-live') return handleTwitchLive(request, env, ctx);
     if (pathname === '/api/send-email') return handleSendEmail(request, env);
+    const profileApi = /^\/api\/(lol)\/([a-z-]+)$/.exec(pathname);
+    if (profileApi) {
+      if (request.method !== 'GET') return json({ error: 'method' }, 405, { Allow: 'GET' });
+      if (await overIpLimit(request, env)) return json({ error: 'rate-limited', retryAfter: 60 }, 429, { 'Retry-After': '60' });
+      return handleLol(request, env, ctx, profileApi[2]);
+    }
     if (pathname.startsWith('/api/')) return Response.json({ error: 'Not found' }, { status: 404 });
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -66,6 +74,9 @@ export default {
       const asset = await env.ASSETS.fetch(new Request(url, { headers: request.headers }));
       return serveRange(request, asset, assetSizes[pathname]);
     }
+
+    // Keys of the Worker's short-lived cache (worker/riot/http.js), never served.
+    if (pathname.startsWith('/__cache/')) return new Response('Not found', { status: 404 });
 
     const key = statsKey(pathname);
     if (key) return serveStats(request, env, key);

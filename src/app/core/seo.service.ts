@@ -17,6 +17,8 @@ export interface PageSeo {
   image?: string;
   /** Path without language prefix; defaults to the current route. */
   path?: string;
+  /** `<meta name="robots" content="noindex">` (player profiles, pages waiting for their data). */
+  noindex?: boolean;
 }
 
 /** Title, meta description, Open Graph / Twitter cards, canonical and hreflang alternates. */
@@ -48,6 +50,7 @@ export class SeoService {
     this.setName('twitter:description', page.description);
     this.setName('twitter:image', image);
 
+    this.setName('robots', page.noindex ? 'noindex, follow' : 'index, follow');
     this.setLink('canonical', url);
     for (const alt of SUPPORTED_LANGS) {
       this.setLink('alternate', `${SITE_URL}/${alt}${path}`, alt);

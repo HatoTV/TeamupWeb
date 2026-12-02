@@ -1,0 +1,493 @@
+@let u = ui;
+@let p = profile();
+@if (error(); as err) {
+  <section class="empty empty--page" role="alert">
+    <h1 class="empty__title">{{ 'PROFILE.ERRORS.' + err.code + '_TITLE' | translate }}</h1>
+    <p>{{ 'PROFILE.ERRORS.' + err.code | translate: { name: riotId() ? riotId()!.gameName + '#' + riotId()!.tagLine : '', seconds: err.retryAfter ?? '' } }}</p>
+    @if (err.code === 'not-found' && slug()) {
+      <p class="empty__hint">{{ 'PROFILE.OTHER_REGIONS' | translate }}</p>
+      <ul class="region-links">
+        @for (r of otherRegions(); track r) {
+          <li><a [routerLink]="ctx.link('/lol/profil/' + r + '/' + slug())">{{ r.toUpperCase() }}</a></li>
+        }
+      </ul>
+    }
+  </section>
+} @else if (p) {
+  <header class="hero">
+    <div class="hero__body">
+      <div class="avatar">
+        <img [src]="u.profileIcon(p.summoner.icon)" alt="" width="96" height="96" />
+        <span class="avatar__level" [attr.aria-label]="'PROFILE.SUMMONER_LEVEL' | translate: { level: p.summoner.level }">{{ p.summoner.level }}</span>
+      </div>
+      <div class="hero__main">
+        <h1 class="hero__name">
+          {{ p.account.gameName }}<span class="hero__tag">#{{ p.account.tagLine }}</span>
+          <span class="region-badge">{{ p.region.toUpperCase() }}</span>
+        </h1>
+        @if (tags().length) {
+          <ul class="tags" [attr.aria-label]="'PROFILE.TAGS_LABEL' | translate">
+            @for (t of tags(); track $index) {
+              <li class="tag" [class]="'tag tag--' + t.kind">
+                @switch (t.kind) {
+                  @case ('main-role') {
+                    {{ 'PROFILE.TAGS.MAIN' | translate: { role: ('PROFILE.ROLES.' + t.role | translate) } }}
+                  }
+                  @case ('win-streak') {
+                    {{ 'PROFILE.TAGS.WIN_STREAK' | translate: { count: t.count } }}
+                  }
+                  @case ('loss-streak') {
+                    {{ 'PROFILE.TAGS.LOSS_STREAK' | translate: { count: t.count } }}
+                  }
+                  @case ('expert') {
+                    {{ 'PROFILE.TAGS.EXPERT' | translate: { champion: u.championName(t.champ) } }}
+                  }
+                  @case ('vision') {
+                    {{ 'PROFILE.TAGS.VISION' | translate }}
+                  }
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      <div class="hero__actions">
+        <div class="actions">
+          <button type="button" class="btn btn--primary" [disabled]="refreshIn() > 0 || loading()" (click)="refresh()">
+            @if (loading()) {
+              {{ 'PROFILE.UPDATING' | translate }}
+            } @else if (refreshIn() > 0) {
+              {{ 'PROFILE.UPDATE_IN' | translate: { time: u.duration(refreshIn()) } }}
+            } @else {
+              {{ 'PROFILE.UPDATE' | translate }}
+            }
+          </button>
+          <button
+            type="button"
+            class="btn btn--icon"
+            [attr.aria-pressed]="favorite()"
+            [attr.aria-label]="(favorite() ? 'PROFILE.UNFAVORITE' : 'PROFILE.FAVORITE') | translate"
+            (click)="toggleFavorite()"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" [class.is-on]="favorite()">
+              <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" />
+            </svg>
+          </button>
+          <button type="button" class="btn btn--icon" [attr.aria-label]="'PROFILE.COPY_LINK' | translate" (click)="copyLink()">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg>
+          </button>
+        </div>
+        <p class="hero__updated" aria-live="polite">
+          @if (copied()) {
+            {{ 'PROFILE.LINK_COPIED' | translate }}
+          } @else {
+            {{ 'PROFILE.UPDATED' | translate: { ago: u.ago(p.updatedAt, now()) } }}
+          }
+        </p>
+        @if (liveMinutes() !== null) {
+          <a class="live-pill" [routerLink]="[]" [queryParams]="{ onglet: 'en-direct' }">
+            <span class="live-pill__dot" aria-hidden="true"></span>{{ 'PROFILE.IN_GAME' | translate: { minutes: liveMinutes() } }}
+          </a>
+        }
+      </div>
+    </div>
+
+    <nav class="tabs" [attr.aria-label]="'PROFILE.SECTIONS' | translate">
+      @for (t of tabs; track t) {
+        <a
+          class="tabs__tab"
+          [class.is-active]="tab() === t"
+          [attr.aria-current]="tab() === t ? 'page' : null"
+          [routerLink]="[]"
+          [queryParams]="{ onglet: t === 'apercu' ? null : t }"
+          queryParamsHandling="merge"
+          >{{ 'PROFILE.TABS.' + t | translate }}</a
+        >
+      }
+    </nav>
+  </header>
+
+  @if (pending(); as pend) {
+    <p class="notice" role="status">{{ 'PROFILE.PENDING' | translate: { seconds: pend.retryAfter } }}</p>
+  }
+
+  @switch (tab()) {
+    @case ('apercu') {
+      <div class="layout">
+        <aside class="side" [attr.aria-label]="'PROFILE.SIDE_LABEL' | translate">
+          <!-- Ranked solo/duo -->
+          <section class="card rank-card">
+            <h2 class="card__eyebrow">{{ 'PROFILE.RANKED_SOLO' | translate }}</h2>
+            @if (p.ranked.solo; as r) {
+              <div class="rank">
+                <img [src]="u.emblem(r.tier)" alt="" width="84" height="84" />
+                <div class="rank__text">
+                  <p class="rank__tier">{{ 'PROFILE.TIERS.' + r.tier | translate }} {{ r.rank && !positions().solo && !['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(r.tier ?? '') ? r.rank : '' }}</p>
+                  <p class="rank__lp">{{ r.lp }} LP @if (positions().solo; as pos) {<span class="rank__pos">· #{{ u.int(pos) }}</span>}</p>
+                </div>
+                <app-win-ring [value]="r.wins / (r.wins + r.losses || 1)" [text]="u.pct(r.wins / (r.wins + r.losses || 1))" [label]="'PROFILE.WIN_RING_LABEL' | translate: { rate: u.pct(r.wins / (r.wins + r.losses || 1)), games: r.wins + r.losses }" [size]="64" />
+              </div>
+              <p class="rank__record"><span class="win">{{ r.wins }} {{ 'PROFILE.W' | translate }}</span> · <span class="loss">{{ r.losses }} {{ 'PROFILE.L' | translate }}</span> · {{ 'PROFILE.GAMES_COUNT' | translate: { count: r.wins + r.losses } }}</p>
+            } @else {
+              <p class="card__empty">{{ 'PROFILE.UNRANKED' | translate }}</p>
+            }
+          </section>
+
+          <!-- Ranked flex -->
+          <section class="card rank-card rank-card--small">
+            <h2 class="card__eyebrow">{{ 'PROFILE.RANKED_FLEX' | translate }}</h2>
+            @if (p.ranked.flex; as r) {
+              <div class="rank rank--small">
+                <img [src]="u.emblem(r.tier)" alt="" width="52" height="52" />
+                <p class="rank__tier rank__tier--small">{{ 'PROFILE.TIERS.' + r.tier | translate }} {{ !['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(r.tier ?? '') ? r.rank : '' }} · {{ r.lp }} LP @if (positions().flex; as pos) {<span class="rank__pos">#{{ u.int(pos) }}</span>}</p>
+                <p class="rank__mini">{{ u.pct(r.wins / (r.wins + r.losses || 1)) }}<br /><span class="muted">{{ r.wins }} {{ 'PROFILE.W' | translate }} · {{ r.losses }} {{ 'PROFILE.L' | translate }}</span></p>
+              </div>
+            } @else {
+              <p class="card__empty">{{ 'PROFILE.UNRANKED' | translate }}</p>
+            }
+          </section>
+
+          <!-- Roles of the season -->
+          <section class="card">
+            <div class="card__head">
+              <h2 class="card__title">{{ 'PROFILE.ROLES_PLAYED' | translate }}</h2>
+              <span class="card__hint">{{ 'PROFILE.SEASON_CACHED' | translate: { count: seasonAll().games } }}</span>
+            </div>
+            @if (seasonAll().games) {
+              <ul class="roles" role="img" [attr.aria-label]="'PROFILE.ROLES_LABEL' | translate">
+                @for (r of seasonAll().roles; track r.role) {
+                  <li class="roles__item">
+                    <span class="roles__bar"><span [style.height.%]="r.share * 100"></span></span>
+                    <img [src]="'assets/img/site/' + ({ TOP: 'top', JUNGLE: 'jungle', MIDDLE: 'mid', BOTTOM: 'adc', UTILITY: 'support' })[r.role] + '.webp'" [alt]="'PROFILE.ROLES.' + r.role | translate" width="20" height="20" />
+                    <span class="roles__pct">{{ u.pct(r.share) }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="card__empty">{{ 'PROFILE.NO_SEASON_DATA' | translate }}</p>
+            }
+          </section>
+
+          <!-- Champions of the season -->
+          <section class="card">
+            <div class="card__head">
+              <h2 class="card__title">{{ 'PROFILE.SEASON_CHAMPIONS' | translate }}</h2>
+              <span class="card__hint">{{ 'PROFILE.QUEUES.SOLO' | translate }}</span>
+            </div>
+            @if (seasonSolo().champions.length) {
+              <ul class="champ-list">
+                @for (c of seasonSolo().champions.slice(0, 7); track c.champ) {
+                  <li class="champ-line">
+                    <img [src]="u.championIcon(c.champ)" alt="" width="32" height="32" loading="lazy" />
+                    <span class="champ-line__name">{{ u.championName(c.champ) }}<span class="muted">{{ 'PROFILE.CS' | translate }} {{ u.num(c.csPerMin) }}/min</span></span>
+                    <span class="champ-line__kda"><b [class]="u.kdaClass(c.kda)">{{ u.kda(c.kda) }}</b><span class="muted">{{ u.num(c.k) }} / {{ u.num(c.d) }} / {{ u.num(c.a) }}</span></span>
+                    <span class="champ-line__wr"><b [class.is-good]="c.winRate >= 0.5" [class.is-low]="c.winRate < 0.5">{{ u.pct(c.winRate, 1) }}</b><span class="muted">{{ 'PROFILE.GAMES_COUNT' | translate: { count: c.games } }}</span></span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="card__empty">{{ 'PROFILE.NO_SEASON_DATA' | translate }}</p>
+            }
+            <a class="card__more" [routerLink]="[]" [queryParams]="{ onglet: 'champions' }">{{ 'PROFILE.ALL_CHAMPIONS' | translate }}</a>
+          </section>
+
+          <!-- Played with -->
+          <section class="card">
+            <div class="card__head">
+              <h2 class="card__title">{{ 'PROFILE.PLAYED_WITH' | translate }}</h2>
+              <span class="card__hint">{{ 'PROFILE.LAST_GAMES' | translate: { count: 20 } }}</span>
+            </div>
+            @if (mates().length) {
+              <ul class="mates">
+                @for (m of mates(); track m.puuid) {
+                  <li class="mate">
+                    <a [routerLink]="profileLink(m.name, m.tag)">{{ m.name }}<span class="muted">#{{ m.tag }}</span></a>
+                    <span class="muted">{{ 'PROFILE.GAMES_COUNT' | translate: { count: m.games } }}</span>
+                    <b [class.is-good]="m.wins / m.games >= 0.5" [class.is-low]="m.wins / m.games < 0.5">{{ u.pct(m.wins / m.games) }}</b>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="card__empty">{{ 'PROFILE.NO_MATES' | translate }}</p>
+            }
+          </section>
+        </aside>
+
+        <div class="main">
+          <div class="filters">
+            <div class="segmented" role="group" [attr.aria-label]="'PROFILE.QUEUE_FILTER' | translate">
+              @for (q of queues; track q) {
+                <button type="button" class="segmented__btn" [class.is-on]="queue() === q" [attr.aria-pressed]="queue() === q" (click)="setQueue(q)">
+                  {{ 'PROFILE.QUEUE_FILTERS.' + q | translate }}
+                </button>
+              }
+            </div>
+            <label class="search">
+              <span class="sr-only">{{ 'PROFILE.CHAMPION_FILTER' | translate }}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+              <input type="search" [placeholder]="'PROFILE.CHAMPION_FILTER' | translate" [value]="championFilter()" (input)="championFilter.set($any($event.target).value)" />
+            </label>
+          </div>
+
+          @if (recent().games) {
+            <!-- Summary of the last 20 games -->
+            <section class="card summary">
+              <app-win-ring class="summary__ring" [value]="recent().winRate" [text]="u.pct(recent().winRate)" [size]="96" [label]="'PROFILE.WIN_RING_LABEL' | translate: { rate: u.pct(recent().winRate), games: recent().games }" />
+              <div class="summary__totals">
+                <p class="card__eyebrow">{{ 'PROFILE.LAST_GAMES' | translate: { count: recent().games } }}</p>
+                <p class="summary__wl"><span class="win">{{ recent().wins }} {{ 'PROFILE.W' | translate }}</span> <span class="loss">{{ recent().losses }} {{ 'PROFILE.L' | translate }}</span></p>
+                <p class="muted">{{ u.num(recent().k) }} / {{ u.num(recent().d) }} / {{ u.num(recent().a) }}</p>
+                <p class="summary__kda" [class]="u.kdaClass(recent().kda)">{{ u.kda(recent().kda) }}</p>
+                <p class="muted">{{ 'PROFILE.KP_SHORT' | translate }} {{ u.pct(recent().kp) }}</p>
+              </div>
+              <ul class="summary__champs">
+                @for (c of recent().champions.slice(0, 3); track c.champ) {
+                  <li>
+                    <img [src]="u.championIcon(c.champ)" [alt]="u.championName(c.champ)" width="32" height="32" />
+                    <span><b [class.is-good]="c.winRate >= 0.5" [class.is-low]="c.winRate < 0.5">{{ u.pct(c.winRate) }}</b> ({{ c.wins }}{{ 'PROFILE.W' | translate }} {{ c.games - c.wins }}{{ 'PROFILE.L' | translate }})<br /><span class="muted">{{ u.kda(c.kda) }} KDA</span></span>
+                  </li>
+                }
+              </ul>
+              <div class="summary__season">
+                <p class="card__eyebrow">{{ 'PROFILE.VS_SEASON' | translate }}</p>
+                @if (deltas(); as d) {
+                  <dl class="deltas">
+                    <div class="delta-box">
+                      <dt>{{ 'PROFILE.WIN_RATE' | translate }}</dt>
+                      <dd>{{ u.pct(recent().winRate) }} <span class="delta" [class.delta--up]="d.winRate >= 0">{{ u.signed(d.winRate * 100) }}</span></dd>
+                    </div>
+                    <div class="delta-box">
+                      <dt>KDA</dt>
+                      <dd>{{ u.num(recent().kda, 2) }} <span class="delta" [class.delta--up]="d.kda >= 0">{{ u.signed(d.kda, 2) }}</span></dd>
+                    </div>
+                    <div class="delta-box">
+                      <dt>{{ 'PROFILE.KP_SHORT' | translate }}</dt>
+                      <dd>{{ u.pct(recent().kp) }} <span class="delta" [class.delta--up]="d.kp >= 0">{{ u.signed(d.kp * 100) }}</span></dd>
+                    </div>
+                    <div class="delta-box">
+                      <dt>{{ 'PROFILE.AVG_DURATION' | translate }}</dt>
+                      <dd>{{ u.duration(recent().duration) }} <span class="delta delta--neutral">{{ u.signedDuration(d.duration) }}</span></dd>
+                    </div>
+                  </dl>
+                } @else {
+                  <p class="card__empty">{{ 'PROFILE.NO_SEASON_DATA' | translate }}</p>
+                }
+              </div>
+            </section>
+
+            <!-- Gameplay statistics -->
+            <section class="card gameplay">
+              <div class="card__head">
+                <h2 class="card__title">{{ 'PROFILE.GAMEPLAY' | translate }}</h2>
+                @if (tier(); as t) {
+                  <span class="card__hint">{{ 'PROFILE.GAMEPLAY_HINT' | translate: { count: recent().games, tier: ('PROFILE.TIERS.' + t | translate) } }}</span>
+                }
+              </div>
+              @if (radar(); as r) {
+                <div class="gameplay__body">
+                  <app-radar-chart
+                    class="gameplay__radar"
+                    [points]="axisPoints(r)"
+                    [label]="'PROFILE.RADAR_LABEL' | translate: { tier: ('PROFILE.TIERS.' + r.tier | translate), games: r.games }"
+                  />
+                  <div class="indicators">
+                    @for (ind of indicatorData(); track ind.metric) {
+                      <div class="indicator">
+                        <p class="indicator__label">{{ 'PROFILE.METRICS.' + ind.metric | translate }}</p>
+                        <p class="indicator__value">
+                          {{ ind.metric === 'dmgPerMin' || ind.metric === 'goldPerMin' ? u.int(ind.mean) : u.num(ind.mean) }}
+                          @if (ind.tierMean !== null) {
+                            <span class="muted">{{ 'PROFILE.TIER_AVG' | translate: { tier: ('PROFILE.TIERS.' + r.tier | translate), value: ind.metric === 'dmgPerMin' || ind.metric === 'goldPerMin' ? u.int(ind.tierMean) : u.num(ind.tierMean) } }}</span>
+                          }
+                        </p>
+                        <span class="bars" role="img" [attr.aria-label]="'PROFILE.BARS_LABEL' | translate: { metric: ('PROFILE.METRICS.' + ind.metric | translate), count: ind.values.length }">
+                          @for (v of ind.values; track $index) {
+                            <span class="bars__bar" [class.is-win]="v.win" [style.height.%]="8 + (v.value / ind.max) * 92"></span>
+                          }
+                        </span>
+                      </div>
+                    }
+                  </div>
+                </div>
+                @if (radarExtremes(); as x) {
+                  <div class="verdicts">
+                    <p class="verdict verdict--good">
+                      <b>{{ 'PROFILE.STRENGTH' | translate }}</b>
+                      {{ verdict(x.strength, r, true) }}
+                    </p>
+                    <p class="verdict verdict--bad">
+                      <b>{{ 'PROFILE.WEAKNESS' | translate }}</b>
+                      {{ verdict(x.weakness, r, false) }}
+                    </p>
+                  </div>
+                }
+              } @else {
+                <p class="card__empty">{{ (tier() ? 'PROFILE.NO_NORMS' : 'PROFILE.NO_TIER') | translate }}</p>
+              }
+            </section>
+          }
+
+          <!-- History -->
+          <section class="history" [attr.aria-busy]="matchesLoading()">
+            <h2 class="section-title">{{ 'PROFILE.HISTORY' | translate }}</h2>
+            @for (m of visibleMatches(); track m.id) {
+              <app-match-row [match]="m" [puuid]="puuid()" [region]="p.region" [ui]="u" [now]="now()" [expanded]="expanded() === m.id" (toggle)="toggle(m.id)" />
+            } @empty {
+              @if (matchesLoading()) {
+                <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+                <p class="sr-only" role="status">{{ 'PROFILE.LOADING' | translate }}</p>
+              } @else {
+                <div class="empty">
+                  <p class="empty__title">{{ 'PROFILE.NO_GAMES_TITLE' | translate }}</p>
+                  <p>{{ (championFilter() ? 'PROFILE.NO_GAMES_FILTER' : 'PROFILE.NO_GAMES') | translate }}</p>
+                </div>
+              }
+            }
+            @if (hasMore() && matches().length && !championFilter()) {
+              <button type="button" class="more" [disabled]="matchesLoading()" (click)="loadMatches()">
+                {{ (matchesLoading() ? 'PROFILE.LOADING' : 'PROFILE.MORE_GAMES') | translate }}
+              </button>
+            }
+          </section>
+        </div>
+      </div>
+    }
+
+    @case ('champions') {
+      <section class="panel">
+        <div class="card__head">
+          <h2 class="card__title">{{ 'PROFILE.TABS.champions' | translate }}</h2>
+          <span class="card__hint">{{ 'PROFILE.SEASON_CACHED' | translate: { count: seasonAll().games } }}</span>
+        </div>
+        @if (sortedChampions().length) {
+          <div class="table-scroll">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'PROFILE.CHAMPION' | translate }}</th>
+                  @for (col of [{ k: 'games', l: 'PROFILE.GAMES' }, { k: 'winRate', l: 'PROFILE.WIN_RATE' }, { k: 'kda', l: 'KDA' }, { k: 'csPerMin', l: 'PROFILE.METRICS.csPerMin' }]; track col.k) {
+                    <th scope="col" class="num" [attr.aria-sort]="championSort().key === col.k ? (championSort().desc ? 'descending' : 'ascending') : 'none'">
+                      <button type="button" class="sort" (click)="sortChampions($any(col.k))">{{ col.l | translate }}</button>
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of sortedChampions(); track c.champ) {
+                  <tr>
+                    <th scope="row"><span class="who"><img [src]="u.championIcon(c.champ)" alt="" width="28" height="28" loading="lazy" />{{ u.championName(c.champ) }}</span></th>
+                    <td class="num">{{ c.games }}</td>
+                    <td class="num"><b [class.is-good]="c.winRate >= 0.5" [class.is-low]="c.winRate < 0.5">{{ u.pct(c.winRate, 1) }}</b> <span class="muted">{{ c.wins }}{{ 'PROFILE.W' | translate }} {{ c.games - c.wins }}{{ 'PROFILE.L' | translate }}</span></td>
+                    <td class="num"><b [class]="u.kdaClass(c.kda)">{{ u.kda(c.kda) }}</b> <span class="muted">{{ u.num(c.k) }}/{{ u.num(c.d) }}/{{ u.num(c.a) }}</span></td>
+                    <td class="num">{{ u.num(c.csPerMin) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="card__empty">{{ 'PROFILE.NO_SEASON_DATA' | translate }}</p>
+        }
+        <p class="panel__note">{{ 'PROFILE.SEASON_NOTE' | translate }}</p>
+      </section>
+    }
+
+    @case ('maitrises') {
+      <section class="panel">
+        <div class="card__head">
+          <h2 class="card__title">{{ 'PROFILE.TABS.maitrises' | translate }}</h2>
+        </div>
+        @if (masteries(); as list) {
+          @if (list.length) {
+            <ul class="masteries">
+              @for (m of list; track m.champ) {
+                <li class="mastery">
+                  <img [src]="u.championIcon(m.champ)" alt="" width="56" height="56" loading="lazy" />
+                  <span class="mastery__level">{{ 'PROFILE.MASTERY_LEVEL' | translate: { level: m.level } }}</span>
+                  <span class="mastery__name">{{ u.championName(m.champ) }}</span>
+                  <span class="mastery__points">{{ 'PROFILE.POINTS' | translate: { points: u.int(m.points) } }}</span>
+                  <span class="muted">{{ u.ago(m.last, now()) }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="card__empty">{{ 'PROFILE.NO_MASTERY' | translate }}</p>
+          }
+        } @else {
+          <div class="skeleton" aria-hidden="true"><span></span><span></span></div>
+        }
+      </section>
+    }
+
+    @case ('en-direct') {
+      <section class="panel">
+        <div class="card__head">
+          <h2 class="card__title">{{ 'PROFILE.TABS.en-direct' | translate }}</h2>
+        </div>
+        @let g = live();
+        @if (liveError(); as code) {
+          <p class="card__empty">{{ 'PROFILE.ERRORS.' + code | translate: { seconds: '', name: '' } }}</p>
+        } @else if (g) {
+          @if (g.inGame) {
+            <p class="live-head">
+              {{ queueLabel(g.queue) | translate }}
+              @if (g.start) {
+                · {{ 'PROFILE.IN_GAME' | translate: { minutes: liveMinutesOf(g.start) } }}
+              }
+            </p>
+            <div class="live-teams">
+              @for (team of [100, 200]; track team) {
+                <section class="live-team">
+                  <h3 class="live-team__title">{{ (team === 100 ? 'PROFILE.BLUE_TEAM' : 'PROFILE.RED_TEAM') | translate }}</h3>
+                  <ul>
+                    @for (pl of livePlayers(g, team); track $index) {
+                      <li class="live-player" [class.is-me]="pl.puuid === puuid()">
+                        <img [src]="u.championIcon(pl.champ)" [alt]="u.championName(pl.champ)" width="40" height="40" />
+                        <span class="loadout-row" aria-hidden="true">
+                          @for (s of pl.spells; track $index) {
+                            <img [src]="u.spellIcon(s)" alt="" width="20" height="20" />
+                          }
+                          @if (pl.perks; as perks) {
+                            @if (u.rune(perks.ids[0]); as r) {
+                              <img class="rune" [src]="r.icon" [title]="r.name" alt="" width="20" height="20" />
+                            }
+                            @if (u.rune(perks.sub); as r) {
+                              <img class="rune" [src]="r.icon" [title]="r.name" alt="" width="20" height="20" />
+                            }
+                          }
+                        </span>
+                        <span class="live-player__name">
+                          @if (liveLink(pl.riotId); as href) {
+                            <a [routerLink]="href">{{ pl.riotId }}</a>
+                          } @else {
+                            {{ pl.riotId || ('PROFILE.HIDDEN_PLAYER' | translate) }}
+                          }
+                          <span class="muted">{{ u.championName(pl.champ) }}</span>
+                        </span>
+                        <span class="live-player__rank">
+                          @if (pl.rank; as r) {
+                            <img [src]="u.emblem(r.tier)" alt="" width="24" height="24" />
+                            {{ 'PROFILE.TIERS.' + r.tier | translate }} {{ r.rank }} · {{ r.lp }} LP
+                          } @else {
+                            <span class="muted">{{ 'PROFILE.UNRANKED' | translate }}</span>
+                          }
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+            </div>
+          } @else {
+            <p class="card__empty">{{ 'PROFILE.NOT_IN_GAME' | translate: { name: p.account.gameName } }}</p>
+          }
+        } @else {
+          <div class="skeleton" aria-hidden="true"><span></span><span></span></div>
+        }
+      </section>
+    }
+  }
+} @else {
+  <div class="skeleton skeleton--page" aria-hidden="true"><span></span><span></span><span></span></div>
+  <p class="sr-only" role="status">{{ 'PROFILE.LOADING' | translate }}</p>
+}

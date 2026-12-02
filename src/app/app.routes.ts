@@ -36,6 +36,11 @@ export const routes: Routes = [
     loadComponent: () => import('./LeagueOfLegends/builds/build-page.component').then((m) => m.BuildPageComponent),
   },
   {
+    // Player profile: `/:lang/lol/profil/:region/:pseudo-:tag`, tabs `?onglet=` (client-side page, never prerendered).
+    path: ':lang/lol/profil/:region/:id',
+    loadComponent: () => import('./LeagueOfLegends/profile/lol-profile.component').then((m) => m.LolProfileComponent),
+  },
+  {
     path: ':lang/lol/picker',
     loadComponent: () => import('./LeagueOfLegends/picker/picker.component').then((m) => m.PickerComponent),
   },

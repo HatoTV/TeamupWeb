@@ -1,0 +1,242 @@
+@let m = match();
+@let p = me();
+@let u = ui();
+<article class="match" [class]="'match--' + result()" [class.is-open]="expanded()">
+  <div class="match__row" (click)="onToggle()">
+    <div class="match__meta">
+      <span class="match__queue">{{ queueKey(m.queue) | translate }}</span>
+      <span class="match__ago">{{ u.ago(m.start + m.duration * 1000, now()) }}</span>
+      <span class="match__result">
+        <strong>{{ 'PROFILE.RESULT.' + result() | translate }}</strong>
+        <span class="match__duration">{{ u.duration(m.duration) }}</span>
+      </span>
+    </div>
+
+    <div class="match__champ">
+      <span class="champ">
+        <img [src]="u.championIcon(p.champ)" [alt]="u.championName(p.champ)" width="48" height="48" />
+        <span class="champ__level" [attr.aria-label]="'PROFILE.LEVEL' | translate: { level: p.level }">{{ p.level }}</span>
+      </span>
+      <span class="loadout" aria-hidden="true">
+        @for (s of p.spells; track $index) {
+          <img [src]="u.spellIcon(s)" [title]="u.spellName(s)" alt="" width="22" height="22" />
+        }
+      </span>
+      <span class="loadout" aria-hidden="true">
+        @if (u.rune(keystone(p)); as r) {
+          <img class="rune" [src]="r.icon" [title]="r.name" alt="" width="22" height="22" />
+        }
+        @if (u.rune(p.runes.sub); as r) {
+          <img class="rune rune--sub" [src]="r.icon" [title]="r.name" alt="" width="22" height="22" />
+        }
+      </span>
+    </div>
+
+    <div class="match__kda">
+      <span class="kda">{{ p.k }} / <span class="kda__deaths">{{ p.d }}</span> / {{ p.a }}</span>
+      <span class="ratio" [class]="u.kdaClass(kdaRatio(p.k, p.d, p.a))">{{ u.kda(kdaRatio(p.k, p.d, p.a)) }} KDA</span>
+      <span class="muted">{{ 'PROFILE.KP_SHORT' | translate }} {{ u.pct(kp()) }}</span>
+    </div>
+
+    <div class="match__stats">
+      <span>{{ 'PROFILE.CS' | translate }} {{ p.cs }} ({{ u.num(p.cs / minutes()) }})</span>
+      <span>{{ 'PROFILE.VISION' | translate }} {{ p.vision }}</span>
+      <span>{{ 'PROFILE.DAMAGE' | translate }} {{ u.short(p.dmg) }}</span>
+    </div>
+
+    <div class="match__items">
+      <ul class="items" [attr.aria-label]="'PROFILE.ITEMS' | translate">
+        @for (item of p.items; track $index) {
+          <li class="item">
+            @if (item) {
+              <img [src]="u.itemIcon(item)" [alt]="u.itemName(item)" [title]="u.itemName(item)" width="28" height="28" loading="lazy" />
+            }
+          </li>
+        }
+        <li class="item item--trinket">
+          @if (p.trinket) {
+            <img [src]="u.itemIcon(p.trinket)" [alt]="u.itemName(p.trinket)" [title]="u.itemName(p.trinket)" width="28" height="28" loading="lazy" />
+          }
+        </li>
+      </ul>
+      @if (badges().length) {
+        <span class="badges">
+          @for (b of badges(); track b) {
+            <span class="badge" [class.badge--mvp]="b === 'mvp'" [title]="b === 'mvp' ? ('PROFILE.MVP_RULE' | translate) : ''">{{ 'PROFILE.BADGES.' + b | translate }}</span>
+          }
+        </span>
+      }
+    </div>
+
+    <div class="match__players">
+      @for (team of teams(); track team.id) {
+        <ul class="players" [attr.aria-label]="(team.id === 100 ? 'PROFILE.BLUE_TEAM' : 'PROFILE.RED_TEAM') | translate">
+          @for (pl of team.players; track pl.puuid + $index) {
+            <li class="players__item" [class.is-me]="pl.puuid === puuid()">
+              @if (link(pl); as href) {
+                <a [routerLink]="href" [title]="pl.name + ' · ' + u.championName(pl.champ)" (click)="$event.stopPropagation()">
+                  <img [src]="u.championIcon(pl.champ)" [alt]="pl.name + ' (' + u.championName(pl.champ) + ')'" width="22" height="22" loading="lazy" />
+                </a>
+              } @else {
+                <img [src]="u.championIcon(pl.champ)" [alt]="u.championName(pl.champ)" width="22" height="22" loading="lazy" />
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="match__toggle"
+      [attr.aria-expanded]="expanded()"
+      [attr.aria-controls]="'match-' + m.id"
+      [attr.aria-label]="'PROFILE.MATCH_DETAILS' | translate"
+      (click)="$event.stopPropagation(); onToggle()"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
+  </div>
+
+  @if (expanded()) {
+    <div class="detail" [id]="'match-' + m.id">
+      <div class="segmented" role="tablist" [attr.aria-label]="'PROFILE.MATCH_DETAILS' | translate">
+        @for (t of ['score', 'build', 'gold']; track t) {
+          <button type="button" role="tab" class="segmented__btn" [class.is-on]="tab() === t" [attr.aria-selected]="tab() === t" (click)="selectTab($any(t))">
+            {{ 'PROFILE.DETAIL_TABS.' + t | translate }}
+          </button>
+        }
+      </div>
+
+      @if (tab() === 'score') {
+        @for (team of teams(); track team.id) {
+          <section class="team" [class.team--win]="team.win && !m.remake" [class.team--loss]="!team.win && !m.remake">
+            <header class="team__head">
+              <h4>
+                {{ (m.remake ? 'PROFILE.RESULT.remake' : team.win ? 'PROFILE.RESULT.win' : 'PROFILE.RESULT.loss') | translate }} ·
+                {{ (team.id === 100 ? 'PROFILE.BLUE_TEAM' : 'PROFILE.RED_TEAM') | translate }}
+              </h4>
+              @if (team.info; as info) {
+                <span class="team__objectives">
+                  {{ 'PROFILE.OBJ.KILLS' | translate }} <b>{{ info.kills }}</b> · {{ 'PROFILE.OBJ.TOWERS' | translate }} <b>{{ info.towers }}</b> ·
+                  {{ 'PROFILE.OBJ.DRAGONS' | translate }} <b>{{ info.dragons }}</b> · {{ 'PROFILE.OBJ.BARONS' | translate }} <b>{{ info.barons }}</b>
+                </span>
+              }
+            </header>
+            <div class="table-scroll">
+              <table class="board">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'PROFILE.PLAYER' | translate }}</th>
+                    <th scope="col">KDA</th>
+                    <th scope="col">{{ 'PROFILE.DAMAGE' | translate }}</th>
+                    <th scope="col" class="num">{{ 'PROFILE.GOLD' | translate }}</th>
+                    <th scope="col" class="num">{{ 'PROFILE.CS' | translate }}</th>
+                    <th scope="col" class="num">{{ 'PROFILE.VISION' | translate }}</th>
+                    <th scope="col">{{ 'PROFILE.ITEMS' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (pl of team.players; track pl.puuid + $index) {
+                    <tr [class.is-me]="pl.puuid === puuid()">
+                      <th scope="row">
+                        <span class="who">
+                          <span class="champ champ--sm">
+                            <img [src]="u.championIcon(pl.champ)" [alt]="u.championName(pl.champ)" width="32" height="32" loading="lazy" />
+                            <span class="champ__level">{{ pl.level }}</span>
+                          </span>
+                          @if (link(pl); as href) {
+                            <a [routerLink]="href">{{ pl.name }}</a>
+                          } @else {
+                            <span>{{ pl.name || ('PROFILE.HIDDEN_PLAYER' | translate) }}</span>
+                          }
+                        </span>
+                      </th>
+                      <td>
+                        <span class="kda kda--sm">{{ pl.k }}/{{ pl.d }}/{{ pl.a }}</span>
+                        <span class="ratio ratio--sm" [class]="u.kdaClass(kdaRatio(pl.k, pl.d, pl.a))">{{ u.kda(kdaRatio(pl.k, pl.d, pl.a)) }}</span>
+                      </td>
+                      <td>
+                        <span class="dmg">
+                          <span class="dmg__value">{{ u.short(pl.dmg) }}</span>
+                          <span class="dmg__bar" aria-hidden="true"><span [style.width.%]="(pl.dmg / maxDamage()) * 100"></span></span>
+                        </span>
+                      </td>
+                      <td class="num gold">{{ u.short(pl.gold) }}</td>
+                      <td class="num">{{ pl.cs }}</td>
+                      <td class="num">{{ pl.vision }}</td>
+                      <td>
+                        <span class="items items--sm">
+                          @for (item of pl.items; track $index) {
+                            <span class="item">
+                              @if (item) {
+                                <img [src]="u.itemIcon(item)" [alt]="u.itemName(item)" [title]="u.itemName(item)" width="22" height="22" loading="lazy" />
+                              }
+                            </span>
+                          }
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      } @else if (timelineState() === 'loading') {
+        <p class="detail__state" role="status">{{ 'PROFILE.TIMELINE_LOADING' | translate }}</p>
+      } @else if (timelineState() === 'error') {
+        <p class="detail__state" role="status">{{ 'PROFILE.TIMELINE_ERROR' | translate }}</p>
+      } @else if (tab() === 'build') {
+        @if (build(); as b) {
+          <h4 class="detail__title">{{ 'PROFILE.BUILD_ORDER' | translate }}</h4>
+          <ol class="purchases">
+            @for (g of b.order; track $index) {
+              <li class="purchase">
+                <span class="purchase__items">
+                  @for (item of g.items; track $index) {
+                    <img [src]="u.itemIcon(item)" [alt]="u.itemName(item)" [title]="u.itemName(item)" width="30" height="30" loading="lazy" />
+                  }
+                </span>
+                <span class="purchase__time">{{ g.minute }} min</span>
+              </li>
+            }
+          </ol>
+          <h4 class="detail__title">{{ 'PROFILE.SKILL_ORDER' | translate }}</h4>
+          <ol class="skills" [attr.aria-label]="'PROFILE.SKILL_ORDER' | translate">
+            @for (s of b.skills; track $index) {
+              <li class="skill" [class]="'skill--' + skillKeys[s]"><span class="skill__lvl">{{ $index + 1 }}</span>{{ skillKeys[s] }}</li>
+            }
+          </ol>
+          <h4 class="detail__title">{{ 'PROFILE.RUNES' | translate }}</h4>
+          <ul class="runes">
+            @for (id of p.runes.perks; track $index) {
+              @if (u.rune(id); as r) {
+                <li><img [src]="r.icon" [alt]="r.name" [title]="r.name" width="28" height="28" loading="lazy" /><span>{{ r.name }}</span></li>
+              }
+            }
+          </ul>
+        }
+      } @else if (tab() === 'gold') {
+        @if (gold(); as g) {
+          <figure class="gold-curve">
+            <svg
+              [attr.viewBox]="'0 0 ' + g.w + ' ' + g.h"
+              preserveAspectRatio="none"
+              role="img"
+              [attr.aria-label]="'PROFILE.GOLD_CURVE_LABEL' | translate: { gold: u.int(g.final) }"
+            >
+              <line class="gold-curve__zero" x1="0" [attr.x2]="g.w" [attr.y1]="g.h / 2" [attr.y2]="g.h / 2" />
+              <polygon class="gold-curve__area" [attr.points]="g.area" />
+              <polyline class="gold-curve__line" [attr.points]="g.line" />
+            </svg>
+            <figcaption>
+              <span>{{ 'PROFILE.GOLD_AHEAD' | translate }} +{{ u.short(g.max) }}</span>
+              <span>{{ 'PROFILE.GOLD_BEHIND' | translate }} −{{ u.short(g.max) }}</span>
+            </figcaption>
+          </figure>
+        }
+      }
+    </div>
+  }
+</article>

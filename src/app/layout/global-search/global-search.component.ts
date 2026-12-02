@@ -2,18 +2,22 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  PLATFORM_ID,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouteContextService } from '../../core/route-context.service';
 import { ProfileHistoryService, SavedProfile } from '../../core/riot/profile-history.service';
-import { RIOT_PLATFORMS, parseRiotIdInput, riotIdSlug } from '../../core/riot/riot-id';
+import { RIOT_PLATFORMS, RiotId, parseRiotIdInput, riotIdSlug } from '../../core/riot/riot-id';
 import { PUBLIC_FLAGS } from '../../core/public-flags';
 import { normalizeForSearch } from '../../core/slug';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
@@ -51,6 +55,8 @@ export class GlobalSearchComponent {
   private readonly ctx = inject(RouteContextService);
   protected readonly history = inject(ProfileHistoryService);
   protected readonly platforms = RIOT_PLATFORMS;
+  private readonly http = inject(HttpClient);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('field');
 
   protected readonly uid = `search-${nextId++}`;
@@ -61,11 +67,23 @@ export class GlobalSearchComponent {
   /** A Riot ID being typed (`Pseudo#TAG`): profile links and the region select. */
   protected readonly riotId = computed(() => parseRiotIdInput(this.query()));
   protected readonly typingRiotId = computed(() => this.query().includes('#'));
+  /** Name typed without its tag (3 to 16 characters): verified suggestions with the region's default tag. */
+  private readonly partialName = computed(() => {
+    const q = this.query().trim().replace(/\s+/g, ' ');
+    return !q.includes('#') && q.length >= 3 && q.length <= 16 ? q : null;
+  });
+  /** Region select: while a Riot ID or a player name may be typed. */
+  protected readonly showRegion = computed(() => this.typingRiotId() || !!this.partialName());
+  /** Accounts found for `key` (name|region) by /api/lol/suggest. */
+  private readonly suggestions = signal<{ key: string; players: RiotId[] }>({ key: '', players: [] });
 
+  /** Champions first, then player profiles, then guides and mechanics. */
   protected readonly groups = computed(() => {
     this.ctx.lang(); // re-translate guide labels when the language changes
     const profiles = this.profileGroup();
-    return [...(profiles ? [profiles] : []), ...this.index.search(this.query())];
+    const rest = this.index.search(this.query());
+    const champions = rest.filter((g) => g.id === 'champions');
+    return [...champions, ...(profiles ? [profiles] : []), ...rest.filter((g) => g.id !== 'champions')];
   });
 
   /**
@@ -76,13 +94,17 @@ export class GlobalSearchComponent {
     const id = this.riotId();
     const region = this.history.region();
     const entries: SearchEntry[] = [];
-    if (id) {
-      const label = `${id.gameName}#${id.tagLine}`;
-      const slug = encodeURIComponent(riotIdSlug(id));
+    const found: RiotId[] = id ? [id] : [];
+    const partial = this.partialName();
+    const sug = this.suggestions();
+    if (!id && partial && sug.key === `${partial.toLowerCase()}|${region}`) found.push(...sug.players);
+    for (const [i, p] of found.entries()) {
+      const label = `${p.gameName}#${p.tagLine}`;
+      const slug = encodeURIComponent(riotIdSlug(p));
       const detail = region.toUpperCase();
-      entries.push({ id: 'profile-lol', group: 'profiles', label, detail, labelKey: 'SEARCH.VIEW_LOL_PROFILE', path: `/lol/profil/${region}/${slug}` });
+      entries.push({ id: `profile-lol-${i}`, group: 'profiles', label, detail, labelKey: 'SEARCH.VIEW_LOL_PROFILE', path: `/lol/profil/${region}/${slug}` });
       if (PUBLIC_FLAGS.tftProfiles) {
-        entries.push({ id: 'profile-tft', group: 'profiles', label, detail, labelKey: 'SEARCH.VIEW_TFT_PROFILE', path: `/tft/profil/${region}/${slug}` });
+        entries.push({ id: `profile-tft-${i}`, group: 'profiles', label, detail, labelKey: 'SEARCH.VIEW_TFT_PROFILE', path: `/tft/profil/${region}/${slug}` });
       }
     }
     const q = normalizeForSearch(this.query().split('#')[0] ?? '');
@@ -104,6 +126,26 @@ export class GlobalSearchComponent {
     const entry = this.flat()[this.active()];
     return entry && this.expanded() ? this.optionId(entry) : null;
   });
+
+  constructor() {
+    // Player suggestions for a name typed without its tag (debounced; the Worker verifies and caches each name).
+    effect((onCleanup) => {
+      const name = this.partialName();
+      const region = this.history.region();
+      if (!this.browser || !name) return;
+      const key = `${name.toLowerCase()}|${region}`;
+      if (this.suggestions().key === key) return;
+      const timer = setTimeout(() => {
+        this.http
+          .get<{ players: RiotId[] }>('/api/lol/suggest', { params: new HttpParams({ fromObject: { region, q: name } }) })
+          .subscribe({
+            next: (r) => this.suggestions.set({ key, players: r.players ?? [] }),
+            error: () => this.suggestions.set({ key, players: [] }),
+          });
+      }, 300);
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
 
   private savedEntry(p: SavedProfile, favorite: boolean): SearchEntry {
     return {

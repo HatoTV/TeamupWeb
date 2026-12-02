@@ -13,25 +13,27 @@ export interface RiotPlatform {
   account: 'americas' | 'asia' | 'europe';
   /** Regional routing of match-v5 and tft-match-v1. */
   matches: 'americas' | 'asia' | 'europe' | 'sea';
+  /** Tag given by default to the accounts of the region (search suggestions when the tag is not typed). */
+  defaultTag: string;
 }
 
 /** Whitelist of the Riot platforms (list of the Riot developer portal). EUW first: default region. */
 export const RIOT_PLATFORMS: readonly RiotPlatform[] = [
-  { slug: 'euw', id: 'EUW1', label: 'EUW', host: 'euw1', account: 'europe', matches: 'europe' },
-  { slug: 'eune', id: 'EUN1', label: 'EUNE', host: 'eun1', account: 'europe', matches: 'europe' },
-  { slug: 'tr', id: 'TR1', label: 'TR', host: 'tr1', account: 'europe', matches: 'europe' },
-  { slug: 'ru', id: 'RU', label: 'RU', host: 'ru', account: 'europe', matches: 'europe' },
-  { slug: 'me', id: 'ME1', label: 'ME', host: 'me1', account: 'europe', matches: 'europe' },
-  { slug: 'na', id: 'NA1', label: 'NA', host: 'na1', account: 'americas', matches: 'americas' },
-  { slug: 'br', id: 'BR1', label: 'BR', host: 'br1', account: 'americas', matches: 'americas' },
-  { slug: 'lan', id: 'LA1', label: 'LAN', host: 'la1', account: 'americas', matches: 'americas' },
-  { slug: 'las', id: 'LA2', label: 'LAS', host: 'la2', account: 'americas', matches: 'americas' },
-  { slug: 'oce', id: 'OC1', label: 'OCE', host: 'oc1', account: 'americas', matches: 'sea' },
-  { slug: 'kr', id: 'KR', label: 'KR', host: 'kr', account: 'asia', matches: 'asia' },
-  { slug: 'jp', id: 'JP1', label: 'JP', host: 'jp1', account: 'asia', matches: 'asia' },
-  { slug: 'sg', id: 'SG2', label: 'SEA', host: 'sg2', account: 'asia', matches: 'sea' },
-  { slug: 'tw', id: 'TW2', label: 'TW', host: 'tw2', account: 'asia', matches: 'sea' },
-  { slug: 'vn', id: 'VN2', label: 'VN', host: 'vn2', account: 'asia', matches: 'sea' },
+  { slug: 'euw', id: 'EUW1', label: 'EUW', host: 'euw1', account: 'europe', matches: 'europe', defaultTag: 'EUW' },
+  { slug: 'eune', id: 'EUN1', label: 'EUNE', host: 'eun1', account: 'europe', matches: 'europe', defaultTag: 'EUNE' },
+  { slug: 'tr', id: 'TR1', label: 'TR', host: 'tr1', account: 'europe', matches: 'europe', defaultTag: 'TR1' },
+  { slug: 'ru', id: 'RU', label: 'RU', host: 'ru', account: 'europe', matches: 'europe', defaultTag: 'RU1' },
+  { slug: 'me', id: 'ME1', label: 'ME', host: 'me1', account: 'europe', matches: 'europe', defaultTag: 'ME1' },
+  { slug: 'na', id: 'NA1', label: 'NA', host: 'na1', account: 'americas', matches: 'americas', defaultTag: 'NA1' },
+  { slug: 'br', id: 'BR1', label: 'BR', host: 'br1', account: 'americas', matches: 'americas', defaultTag: 'BR1' },
+  { slug: 'lan', id: 'LA1', label: 'LAN', host: 'la1', account: 'americas', matches: 'americas', defaultTag: 'LAN' },
+  { slug: 'las', id: 'LA2', label: 'LAS', host: 'la2', account: 'americas', matches: 'americas', defaultTag: 'LAS' },
+  { slug: 'oce', id: 'OC1', label: 'OCE', host: 'oc1', account: 'americas', matches: 'sea', defaultTag: 'OCE' },
+  { slug: 'kr', id: 'KR', label: 'KR', host: 'kr', account: 'asia', matches: 'asia', defaultTag: 'KR1' },
+  { slug: 'jp', id: 'JP1', label: 'JP', host: 'jp1', account: 'asia', matches: 'asia', defaultTag: 'JP1' },
+  { slug: 'sg', id: 'SG2', label: 'SEA', host: 'sg2', account: 'asia', matches: 'sea', defaultTag: 'SG2' },
+  { slug: 'tw', id: 'TW2', label: 'TW', host: 'tw2', account: 'asia', matches: 'sea', defaultTag: 'TW2' },
+  { slug: 'vn', id: 'VN2', label: 'VN', host: 'vn2', account: 'asia', matches: 'sea', defaultTag: 'VN2' },
 ];
 
 export const DEFAULT_PLATFORM = 'euw';

@@ -6,6 +6,7 @@
 // Retention and deletion are described on the privacy page; the bucket has a lifecycle rule (docs/PROFILS.md).
 
 import {
+  isValidRiotId,
   isValidMatchId,
   isValidPuuid,
   parseRiotIdSlug,
@@ -358,7 +359,40 @@ async function timeline(env, cache, params, ctx) {
   return new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 }
 
+/**
+ * GET /api/lol/suggest?region=euw&q=Pseudo → accounts whose Riot ID is the typed name with the region's default tag
+ * (or the region's code), verified with account-v1 (Riot has no search by partial name). Cached 1 h, misses too.
+ */
+async function suggest(env, cache, params, ctx) {
+  const platform = platformOf(params);
+  const q = (params.get('q') ?? '').trim().replace(/\s+/g, ' ');
+  const tags = [...new Set([platform.defaultTag, platform.slug.toUpperCase()])];
+  const players = [];
+  for (const tagLine of tags) {
+    const id = { gameName: q, tagLine };
+    if (!isValidRiotId(id)) continue;
+    const found = await cache.getOrLoad(
+      `lol/suggest/${platform.account}/${riotIdKey(id)}`,
+      3600,
+      async () => {
+        try {
+          return await accountByRiotId(env, cache, platform, id, ctx);
+        } catch (e) {
+          if (e instanceof RiotError && e.code === 'not-found') return { none: true };
+          throw e;
+        }
+      },
+      ctx
+    );
+    if (found && !found.none && !(await isExcluded({ puuid: found.puuid, riotIdKey: riotIdKey(found) }))) {
+      players.push({ gameName: found.gameName, tagLine: found.tagLine });
+    }
+  }
+  return json({ players });
+}
+
 const ROUTES = {
+  suggest: (env, cache, params, ctx) => suggest(env, cache, params, ctx),
   profile: (env, cache, params, ctx) => profile(env, cache, params, ctx),
   'match-ids': (env, cache, params, ctx) => matchIds(env, cache, params, ctx),
   matches: (env, cache, params, ctx) => matches(env, params, ctx),

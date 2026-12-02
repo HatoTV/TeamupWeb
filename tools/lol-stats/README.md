@@ -47,6 +47,10 @@ La clé Riot est lue dans `tools/lol-stats/.env` (`RIOT_API_KEY=RGAPI-…`, igno
 | `LOL_STATS_MAIN_ROLE_SHARE` | `0.1` | Rôles principaux : un rôle compte s'il représente au moins 10 % des parties du champion sur le patch (le plus joué compte toujours). |
 | `LOL_STATS_TIER_PICK_WEIGHT`, `LOL_STATS_TIER_PICK_CAP` | `0.06`, `10` | Tier list : bonus de pick (coefficient, plafond en %). |
 | `LOL_STATS_TIER_CUTS` | `0.08,0.22,0.45,0.7,0.88` | Tier list : seuils de percentile de S+, S, A, B et C (le reste est D). |
+| `LOL_STATS_BAND_TIMELINE_SHARE` | `0.25` | Part des parties des tranches échantillonnées (Fer → Platine) dont la timeline est quand même téléchargée : stats « chronologie » des références de l'onglet Progression. |
+| `LOL_STATS_CHALLENGER_PLATFORMS` | `EUW1,KR` | Plateformes de la référence « Challenger » de l'onglet Progression. |
+| `LOL_STATS_REFS_MIN_PLAYERS` | `300` | Sous ce nombre de joueurs dans un rôle sur le patch courant, les références de ce rôle reprennent aussi le patch précédent. |
+| `PRO_STATS_ENABLED`, `GRID_API_KEY`, `LOL_STATS_PRO_COMPETITIONS` | `false`, —, `Worlds,LCK,LPL,LEC,LTA` | Références pros (`src/pros.ts`) : seule source autorisée Riot Games Open Access (GRID). Adaptateur pas encore écrit : pros masqués. |
 | `LOL_STATS_STATE_DIR` | `tools/lol-stats/.state` | État local (développement). |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | — | État sur Cloudflare R2 (production). |
 
@@ -113,6 +117,7 @@ Le client lit les limites dans les en-têtes de chaque réponse (`X-App-Rate-Lim
 - `builds/{patch}/{filtre}[/{PLATEFORME}]/{ChampionId}_{rôle}.json` : un fichier par champion et rôle (identifiants seulement, < 30 Ko, validé par `zod`). Filtres « et au-dessus » : `emerald_plus`, `diamond_plus`, `master_plus`, `grandmaster_plus`, `challenger` ; rang exact : `emerald`, `diamond`, `master`, `grandmaster`.
 - `public/data/lol/builds/{patch}/{palier}/index.json` : champions, rôles, tier, taux.
 - `public/data/lol/tierlist/{patch}/{low|mid|elite}.json` : tier list d'une tranche (5 rôles, `championId`, `role`, `tier`, `games`, `wins`, `winRate`, `pickRate`, liste `unranked`, `totalGames`, `minGames`, `generatedAt`), validée par `zod`, gardée dans Git.
+- `public/data/lol/refs/{patch}.json` (+ `index.json`, gardés dans Git) : références de l'onglet Progression (`src/aggregate/role-refs.ts`) — par rôle et par stat de `role-stats.config.ts` : quantiles 0 à 100 des moyennes par joueur (au moins 10 parties dans le rôle, 3 avec timeline pour une stat « chronologie »), moyenne par palier (au moins 20 joueurs), Challenger et quart supérieur des Challenger, tailles d'échantillon par palier et par rôle.
 - `public/data/lol/builds/meta.json` : patchs disponibles, date de mise à jour, parties par palier.
 - `public/data/lol/static/{version}/{fr_FR|en_US}/core.json` et `champions/{Id}.json` : noms, descriptions et icônes Data Dragon dans la langue de la page.
 

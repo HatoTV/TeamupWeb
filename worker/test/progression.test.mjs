@@ -170,7 +170,8 @@ test('two real ranked games (recorded fixtures): formulas against hand-computed 
     const tl = extractTimeline(raw, m.id);
     for (const [puuid, values] of Object.entries(expected)) {
       const s = gameStats(m, tl, puuid).stats;
-      for (const [k, v] of Object.entries(values)) assert.ok(Math.abs(s[k] - v) < 1e-6, `game ${n} ${k}: ${s[k]} ≠ ${v}`);
+      assert.equal(Object.keys(values).length, 16, 'every stat checked');
+      for (const [k, v] of Object.entries(values)) assert.ok(Math.abs(s[k] - v) < 1e-9, `game ${n} ${k}: ${s[k]} ≠ ${v}`);
     }
   }
 });
@@ -267,6 +268,48 @@ test('buildProgression: role counts, default role, indicative sample', () => {
   assert.equal(d.series.length, 2);
 });
 
-// Hand-computed from the raw fields of the recorded games (see the comments next to each value).
-const REAL_1 = {};
-const REAL_2 = {};
+// Hand-computed from the raw fields of the recorded games (tools/profiles/progression-fixtures.mjs, 2026-12-02).
+// Game 1: jungler, participant 7, 34:00 (2040 s). Kills at 4:06, 6:24, 9:41 (no assist), 8:54 (assisted), 12:30
+// (no assist), then later; assists at 11:49, 12:00, 13:45, 13:49; first death at 13:45.
+const REAL_1 = {
+  ['FIXTURE_P1_07'.padEnd(78, 'x')]: {
+    csPerMin: 233 / 34,
+    dmgPerMin: 32606 / 34,
+    dmgShare: 32606 / (18404 + 32606 + 25896 + 51377 + 19171),
+    kp: (14 + 9) / (4 + 14 + 9 + 18 + 7),
+    deaths: 9,
+    buildingsPerMin: 6025 / 34,
+    visionPerMin: 32 / 34,
+    goldPerMin: 18053 / 34,
+    ctrlWards: 1,
+    wardsKilled: 6,
+    epicShare: 5 / (5 + 5),
+    gold15: 7877,
+    cs10: 7 + 72,
+    soloKills: 4,
+    ka15: 5 + 4,
+    deaths15: 1,
+  },
+};
+// Game 2: top laner, participant 6, 27:45 (1665 s). Two kills after 15:00, both assisted; no assist; deaths at 26:23
+// and 27:41.
+const REAL_2 = {
+  ['FIXTURE_P2_06'.padEnd(78, 'x')]: {
+    csPerMin: 193 / 27.75,
+    dmgPerMin: 8167 / 27.75,
+    dmgShare: 8167 / (8167 + 13329 + 15669 + 22410 + 11038),
+    kp: (2 + 0) / (2 + 1 + 8 + 11 + 4),
+    deaths: 2,
+    buildingsPerMin: 2077 / 27.75,
+    visionPerMin: 15 / 27.75,
+    goldPerMin: 8639 / 27.75,
+    ctrlWards: 0,
+    wardsKilled: 0,
+    epicShare: 2 / (7 + 2),
+    gold15: 3939,
+    cs10: 49,
+    soloKills: 0,
+    ka15: 0,
+    deaths15: 0,
+  },
+};

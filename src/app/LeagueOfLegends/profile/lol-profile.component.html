@@ -126,14 +126,25 @@
                 @let rate = r.wins / (r.wins + r.losses || 1);
                 @if (main) {
                   <div class="rank">
-                    <img [src]="u.emblem(r.tier)" alt="" width="84" height="84" />
+                    <img [src]="u.emblem(r.tier)" alt="" width="64" height="64" />
                     <div class="rank__text">
                       <p class="rank__tier">{{ 'PROFILE.TIERS.' + r.tier | translate }} {{ r.rank && !apex ? r.rank : '' }}</p>
                       <p class="rank__lp">{{ r.lp }} LP @if (pos) {<span class="rank__pos">· #{{ u.int(pos) }}</span>}</p>
                     </div>
-                    <app-win-ring [value]="rate" [text]="u.pct(rate)" [label]="'PROFILE.WIN_RING_LABEL' | translate: { rate: u.pct(rate), games: r.wins + r.losses }" [size]="64" />
+                    <app-win-ring
+                      class="rank__ring"
+                      [value]="rate"
+                      [text]="u.pct(rate)"
+                      [sub]="'PROFILE.WINS_WORD' | translate"
+                      [label]="'PROFILE.WIN_RING_LABEL' | translate: { rate: u.pct(rate), wins: r.wins, losses: r.losses }"
+                      [size]="72"
+                    />
                   </div>
-                  <p class="rank__record"><span class="win">{{ r.wins }} {{ 'PROFILE.W' | translate }}</span> · <span class="loss">{{ r.losses }} {{ 'PROFILE.L' | translate }}</span> · {{ 'PROFILE.GAMES_COUNT' | translate: { count: r.wins + r.losses } }}</p>
+                  <p class="rank__record">
+                    <span class="result-key result-key--win" aria-hidden="true"></span> {{ r.wins }} {{ 'PROFILE.W' | translate }} ·
+                    <span class="result-key result-key--loss" aria-hidden="true"></span> {{ r.losses }} {{ 'PROFILE.L' | translate }} ·
+                    {{ 'PROFILE.GAMES_COUNT' | translate: { count: r.wins + r.losses } }}
+                  </p>
                 } @else {
                   <div class="rank rank--small">
                     <img [src]="u.emblem(r.tier)" alt="" width="52" height="52" />
@@ -153,16 +164,31 @@
               <h2 class="card__title">{{ 'PROFILE.ROLES_PLAYED' | translate }}</h2>
               <span class="card__hint">{{ 'PROFILE.SEASON_CACHED' | translate: { count: seasonAll().games } }}</span>
             </div>
-            @if (seasonAll().games) {
-              <ul class="roles" role="img" [attr.aria-label]="'PROFILE.ROLES_LABEL' | translate">
-                @for (r of seasonAll().roles; track r.role) {
-                  <li class="roles__item">
-                    <span class="roles__bar"><span [style.height.%]="r.share * 100"></span></span>
-                    <img [src]="'assets/img/site/' + ({ TOP: 'top', JUNGLE: 'jungle', MIDDLE: 'mid', BOTTOM: 'adc', UTILITY: 'support' })[r.role] + '.webp'" [alt]="'PROFILE.ROLES.' + r.role | translate" width="20" height="20" />
-                    <span class="roles__pct">{{ u.pct(r.share) }}</span>
-                  </li>
-                }
-              </ul>
+            @if (playedRoles().length) {
+              <table class="roles">
+                <caption class="sr-only">{{ 'PROFILE.ROLES_LABEL' | translate }}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'PROFILE.ROLE' | translate }}</th>
+                    <th scope="col"><span class="sr-only">{{ 'PROFILE.ROLE_SHARE' | translate }}</span></th>
+                    <th scope="col" class="num">{{ 'PROFILE.GAMES' | translate }}</th>
+                    <th scope="col" class="num">{{ 'PROFILE.WINS_SHORT' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of playedRoles(); track r.role; let first = $first) {
+                    <tr>
+                      <th scope="row" class="roles__name">
+                        <img [src]="'assets/img/site/' + ({ TOP: 'top', JUNGLE: 'jungle', MIDDLE: 'mid', BOTTOM: 'adc', UTILITY: 'support' })[r.role] + '.webp'" alt="" width="18" height="18" />
+                        {{ 'PROFILE.ROLES.' + r.role | translate }}
+                      </th>
+                      <td class="roles__track" aria-hidden="true"><span class="roles__bar" [class.is-main]="first" [style.width.%]="r.width * 100"></span></td>
+                      <td class="num">{{ u.pct(r.share) }} <span class="muted">· {{ r.games }}</span></td>
+                      <td class="num"><b [class]="winRateClass(r.wins / r.games)">{{ u.pct(r.wins / r.games) }}</b></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
             } @else {
               <p class="card__empty">{{ 'PROFILE.NO_SEASON_DATA' | translate }}</p>
             }
@@ -232,13 +258,45 @@
           @if (recent().games) {
             <!-- Summary of the last 20 games -->
             <section class="card summary">
-              <app-win-ring class="summary__ring" [value]="recent().winRate" [text]="u.pct(recent().winRate)" [size]="96" [label]="'PROFILE.WIN_RING_LABEL' | translate: { rate: u.pct(recent().winRate), games: recent().games }" />
-              <div class="summary__totals">
-                <p class="card__eyebrow">{{ 'PROFILE.LAST_GAMES' | translate: { count: recent().games } }}</p>
-                <p class="summary__wl"><span class="win">{{ recent().wins }} {{ 'PROFILE.W' | translate }}</span> <span class="loss">{{ recent().losses }} {{ 'PROFILE.L' | translate }}</span></p>
-                <p class="muted">{{ u.num(recent().k) }} / {{ u.num(recent().d) }} / {{ u.num(recent().a) }}</p>
-                <p class="summary__kda" [class]="u.kdaClass(recent().kda)">{{ u.kda(recent().kda) }}</p>
-                <p class="muted">{{ 'PROFILE.KP_SHORT' | translate }} {{ u.pct(recent().kp) }}</p>
+              <!-- Recent form: oldest on the left, newest on the right -->
+              <div class="form">
+                <p class="card__eyebrow">{{ 'PROFILE.FORM_TITLE' | translate: { count: form().length } }}</p>
+                <div class="form__head">
+                  <p class="form__wl">
+                    {{ recent().wins }} {{ 'PROFILE.W' | translate }} – {{ recent().losses }} {{ 'PROFILE.L' | translate }}
+                    <span class="form__rate">· {{ u.pct(recent().winRate) }}</span>
+                  </p>
+                  @if (streak(); as s) {
+                    <p class="form__streak">{{ 'PROFILE.STREAK' | translate }} <b>{{ s.count }} {{ (s.win ? 'PROFILE.W' : 'PROFILE.L') | translate }}</b></p>
+                  }
+                </div>
+                <ol class="form__boxes" [attr.aria-label]="'PROFILE.FORM_LABEL' | translate">
+                  @for (g of form(); track g.id; let i = $index) {
+                    @let res = g.w === 1 ? 'win' : g.w === 0 ? 'loss' : 'remake';
+                    @let tip = formTip(g);
+                    <li>
+                      <button
+                        type="button"
+                        class="form__box"
+                        [class]="'form__box--' + res"
+                        [class.form__box--start]="i < 4"
+                        [class.form__box--end]="i >= form().length - 4"
+                        [attr.aria-label]="tip"
+                        (click)="openMatch(g.id)"
+                      >
+                        <span aria-hidden="true">{{ (res === 'win' ? 'PROFILE.W' : res === 'loss' ? 'PROFILE.L' : 'PROFILE.R') | translate }}</span>
+                        <span class="form__tip" aria-hidden="true">{{ tip }}</span>
+                      </button>
+                    </li>
+                  }
+                </ol>
+                <p class="form__axis" aria-hidden="true">
+                  <span>{{ 'PROFILE.FORM_OLDEST' | translate: { count: form().length } }}</span><span>{{ 'PROFILE.FORM_NEWEST' | translate }}</span>
+                </p>
+                <p class="form__kda">
+                  {{ 'PROFILE.KDA_AVG' | translate }} {{ u.num(recent().k) }} / {{ u.num(recent().d) }} / {{ u.num(recent().a) }} ·
+                  <b [class]="u.kdaClass(recent().kda)">{{ u.kda(recent().kda) }}</b>
+                </p>
               </div>
               <ul class="summary__champs">
                 @for (c of recent().champions.slice(0, 3); track c.champ) {
@@ -275,40 +333,72 @@
               </div>
             </section>
 
-            <!-- Gameplay statistics -->
+            <!-- Gameplay statistics: radar of the main role, stat tiles against the rank -->
             <section class="card gameplay">
               <div class="card__head">
                 <h2 class="card__title">{{ 'PROFILE.GAMEPLAY' | translate }}</h2>
-                @if (tier(); as t) {
-                  <span class="card__hint">{{ 'PROFILE.GAMEPLAY_HINT' | translate: { count: recent().games, tier: ('PROFILE.TIERS.' + t | translate) } }}</span>
+                @if (radar(); as r) {
+                  <span class="card__hint">{{ 'PROFILE.GAMEPLAY_HINT' | translate: { role: ('PROFILE.ROLES.' + r.role | translate), count: recent().games } }}</span>
                 }
               </div>
-              @if (radar(); as r) {
-                <div class="gameplay__body">
+              @let tierName = tier() ? ('PROFILE.TIERS.' + tier() | translate) : '';
+              <div class="gameplay__body">
+                @if (radar(); as r) {
                   <app-radar-chart
                     class="gameplay__radar"
-                    [points]="axisPoints(r)"
-                    [label]="'PROFILE.RADAR_LABEL' | translate: { tier: ('PROFILE.TIERS.' + r.tier | translate), games: r.games }"
+                    [axes]="axisViews(r)"
+                    [label]="'PROFILE.RADAR_LABEL' | translate: { role: ('PROFILE.ROLES.' + r.role | translate), tier: tierName, games: r.games }"
+                    [meName]="'PROFILE.ME' | translate"
+                    [refName]="'PROFILE.RANK_AVG' | translate: { tier: tierName }"
+                    refKind="rank"
+                    [medianName]="'PROFILE.MEDIAN_KEY' | translate"
                   />
+                } @else {
+                  <p class="card__empty gameplay__radar">{{ (tier() ? 'PROFILE.NO_NORMS' : 'PROFILE.NO_TIER') | translate }}</p>
+                }
+                <div class="tiles">
                   <div class="indicators">
-                    @for (ind of indicatorData(); track ind.metric) {
+                    @for (t of tiles(); track t.metric) {
+                      @let name = 'PROFILE.METRICS.' + t.metric | translate;
                       <div class="indicator">
-                        <p class="indicator__label">{{ 'PROFILE.METRICS.' + ind.metric | translate }}</p>
+                        <p class="indicator__label">{{ name }}</p>
                         <p class="indicator__value">
-                          {{ ind.metric === 'dmgPerMin' || ind.metric === 'goldPerMin' ? u.int(ind.mean) : u.num(ind.mean) }}
-                          @if (ind.tierMean !== null) {
-                            <span class="muted">{{ 'PROFILE.TIER_AVG' | translate: { tier: ('PROFILE.TIERS.' + r.tier | translate), value: ind.metric === 'dmgPerMin' || ind.metric === 'goldPerMin' ? u.int(ind.tierMean) : u.num(ind.tierMean) } }}</span>
+                          {{ metricValue(t.metric, t.mean) }}
+                          @if (t.ref; as ref) {
+                            @let delta = t.mean - ref.mean;
+                            <span class="delta" [class.delta--up]="isBetter(t.metric, delta)">{{ u.signed(delta, t.metric === 'csPerMin' || t.metric === 'visionPerMin' ? 1 : 0) }}</span>
+                            <span class="indicator__vs">{{ 'PROFILE.VS_TIER' | translate: { tier: tierName, value: metricValue(t.metric, ref.mean) } }}</span>
                           }
                         </p>
-                        <span class="bars" role="img" [attr.aria-label]="'PROFILE.BARS_LABEL' | translate: { metric: ('PROFILE.METRICS.' + ind.metric | translate), count: ind.values.length }">
-                          @for (v of ind.values; track $index) {
-                            <span class="bars__bar" [class.is-win]="v.win" [style.height.%]="8 + (v.value / ind.max) * 92"></span>
-                          }
-                        </span>
+                        <app-stat-trend
+                          [points]="t.points"
+                          [average]="t.average"
+                          [band]="t.band"
+                          [mean]="t.ref?.mean ?? null"
+                          [label]="
+                            'PROFILE.TILE_LABEL'
+                              | translate
+                                : {
+                                    metric: name,
+                                    count: t.points.length,
+                                    value: metricValue(t.metric, t.mean),
+                                    ref: t.ref ? ('PROFILE.TILE_LABEL_REF' | translate: { tier: tierName, value: metricValue(t.metric, t.ref.mean), lo: metricValue(t.metric, t.ref.p25), hi: metricValue(t.metric, t.ref.p75) }) : ''
+                                  }
+                          "
+                        />
                       </div>
                     }
                   </div>
+                  <p class="tiles__legend">
+                    <span><i class="key key--avg"></i>{{ 'PROFILE.LEGEND_AVG' | translate }}</span>
+                    @if (tier()) {
+                      <span><i class="key key--mean"></i>{{ 'PROFILE.RANK_AVG' | translate: { tier: tierName } }}</span>
+                      <span><i class="key key--band"></i>{{ 'PROFILE.LEGEND_BAND' | translate: { tier: tierName } }}</span>
+                    }
+                  </p>
                 </div>
+              </div>
+              @if (radar(); as r) {
                 @if (radarExtremes(); as x) {
                   <div class="verdicts">
                     <p class="verdict verdict--good">
@@ -321,8 +411,6 @@
                     </p>
                   </div>
                 }
-              } @else {
-                <p class="card__empty">{{ (tier() ? 'PROFILE.NO_NORMS' : 'PROFILE.NO_TIER') | translate }}</p>
               }
             </section>
           }
@@ -331,7 +419,7 @@
           <section class="history" [attr.aria-busy]="matchesLoading()">
             <h2 class="section-title">{{ 'PROFILE.HISTORY' | translate }}</h2>
             @for (m of visibleMatches(); track m.id) {
-              <app-match-row [match]="m" [puuid]="puuid()" [region]="p.region" [ui]="u" [now]="now()" [expanded]="expanded() === m.id" (toggle)="toggle(m.id)" />
+              <app-match-row [attr.id]="'match-' + m.id" [match]="m" [puuid]="puuid()" [region]="p.region" [ui]="u" [now]="now()" [expanded]="expanded() === m.id" (toggle)="toggle(m.id)" />
             } @empty {
               @if (matchesLoading()) {
                 <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>

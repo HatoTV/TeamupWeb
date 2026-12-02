@@ -1,4 +1,4 @@
-// Game line of the profile history. Result colours: win --diff-2, loss --diff-5, remake neutral (site tokens).
+// Game line of the profile history. Result colours: --result-win / --result-loss, remake neutral (site tokens).
 :host {
   display: block;
   container-type: inline-size;
@@ -14,13 +14,15 @@
   overflow: hidden;
 
   &--win {
-    --result: var(--diff-2);
-    --result-bg: var(--diff-2-bg);
+    --result: var(--result-win);
+    --result-text: var(--result-win-text);
+    --result-bg: color-mix(in srgb, var(--result-win) 16%, transparent);
   }
 
   &--loss {
-    --result: var(--diff-5);
-    --result-bg: var(--diff-5-bg);
+    --result: var(--result-loss);
+    --result-text: var(--result-loss-text);
+    --result-bg: color-mix(in srgb, var(--result-loss) 16%, transparent);
   }
 }
 
@@ -51,7 +53,7 @@
 
 .match__result strong {
   margin-right: 6px;
-  color: var(--color-text);
+  color: var(--result-text, var(--color-text));
 }
 
 .match__duration,
@@ -350,11 +352,11 @@
   }
 
   .team--win & h4 {
-    color: var(--diff-2-text);
+    color: var(--result-win-text);
   }
 
   .team--loss & h4 {
-    color: var(--diff-5-text);
+    color: var(--result-loss-text);
   }
 }
 

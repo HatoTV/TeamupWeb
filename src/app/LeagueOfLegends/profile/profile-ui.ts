@@ -128,6 +128,20 @@ export class ProfileUi {
     return rtf.format(Math.round(diff / (30 * 86400)), 'month');
   }
 
+  /** « 12 nov. » / « Nov 12 ». */
+  date(ms: number): string {
+    return new Date(ms).toLocaleDateString(this.locale(), { day: 'numeric', month: 'short' });
+  }
+
+  /** Percentile as an ordinal: « 88e », « 1er » / « 88th », « 1st ». */
+  ordinal(n: number): string {
+    const v = Math.round(n);
+    if (this.lang() === 'fr') return v === 1 ? '1er' : `${v}e`;
+    const tens = v % 100;
+    const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[v % 10] ?? 'th';
+    return `${v}${suffix}`;
+  }
+
   /** Signed delta: « +5,4 » / « −1:12 ». */
   signed(n: number, digits = 1): string {
     const sign = n > 0 ? '+' : n < 0 ? '−' : '±';

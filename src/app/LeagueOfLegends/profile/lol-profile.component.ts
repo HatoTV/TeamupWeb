@@ -12,23 +12,28 @@ import { MatchRowComponent } from './match-row.component';
 import { ProfileError, LolProfileApi } from './profile-api.service';
 import {
   AXIS_METRIC,
+  LOWER_IS_BETTER,
   RADAR_AXES,
   Radar,
   RadarAxis,
+  currentStreak,
+  gameMetrics,
+  mainRole,
   meanMetric,
+  movingAverage,
   playedWith,
   playerTags,
   radar,
+  recentForm,
   rowOf,
   seasonDeltas,
   strengthAndWeakness,
   summarize,
-  tierMean,
-  gameMetrics,
+  tierReference,
 } from './profile-metrics';
-import { APEX_TIERS, LiveGame, LolMatch, LolProfile, LolQueueFilter, Mastery, NormsFile, ProfileErrorCode, SeasonRow, Tier } from './profile-types';
+import { APEX_TIERS, LiveGame, LolMatch, LolProfile, LolQueueFilter, Mastery, NormMetric, NormsFile, ProfileErrorCode, SeasonRow, Tier } from './profile-types';
 import { ProfileUi, QUEUE_KEYS, queueKey } from './profile-ui';
-import { RadarChartComponent, RadarPoint, WinRingComponent } from './profile-charts.component';
+import { RadarAxisView, RadarChartComponent, StatTrendComponent, TrendPoint, WinRingComponent } from './profile-charts.component';
 
 export type ProfileTab = 'apercu' | 'champions' | 'maitrises' | 'en-direct';
 const TABS: readonly ProfileTab[] = ['apercu', 'champions', 'maitrises', 'en-direct'];
@@ -41,7 +46,7 @@ type ChampionSort = 'games' | 'winRate' | 'kda' | 'csPerMin';
 @Component({
   selector: 'app-lol-profile',
   standalone: true,
-  imports: [TranslateModule, RouterLink, DecimalPipe, MatchRowComponent, RadarChartComponent, WinRingComponent],
+  imports: [TranslateModule, RouterLink, DecimalPipe, MatchRowComponent, RadarChartComponent, StatTrendComponent, WinRingComponent],
   templateUrl: './lol-profile.component.html',
   styleUrl: './lol-profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -142,7 +147,11 @@ export class LolProfileComponent {
   protected readonly recent = computed(() => summarize(this.recentRows()));
   protected readonly seasonSummary = computed(() => summarize(this.seasonRowsFor(this.queue())));
   protected readonly deltas = computed(() => seasonDeltas(this.recent(), this.seasonSummary()));
-  protected readonly radar = computed(() => radar(this.recentRows(), this.norms(), this.tier()));
+  /** Recent games from the oldest to the newest (remakes grey, not counted) and the current streak. */
+  protected readonly form = computed(() => recentForm(this.recentRows()));
+  protected readonly streak = computed(() => currentStreak(this.recentRows()));
+  /** Radar of the main role of the recent games, against the mean of the tier for that role. */
+  protected readonly radar = computed(() => radar(this.recentRows(), this.norms(), this.tier(), mainRole(this.recentRows())));
   protected readonly radarExtremes = computed(() => {
     const r = this.radar();
     return r ? strengthAndWeakness(r) : null;
@@ -162,13 +171,32 @@ export class LolProfileComponent {
     return list.sort((a, b) => (desc ? b[key] - a[key] : a[key] - b[key]) || b.games - a.games);
   });
 
-  /** Per indicator: values of the recent games (oldest first, for the bars), mean and the tier's mean. */
-  protected readonly indicatorData = computed(() => {
-    const rows = this.recentRows().filter((r) => r.w !== 2);
+  /** Roles of the season with games, the most played first; bars relative to it. */
+  protected readonly playedRoles = computed(() => {
+    const roles = this.seasonAll().roles.filter((r) => r.games > 0).sort((a, b) => b.games - a.games);
+    return roles.map((r) => ({ ...r, width: r.games / roles[0]!.games }));
+  });
+
+  /**
+   * Stat tiles: per indicator, the recent games (oldest first, remakes excluded) with their 5-game moving average,
+   * their mean and the tier's reference (mean, P25–P75) for the roles played.
+   */
+  protected readonly tiles = computed(() => {
+    const rows = this.recentRows().filter((r) => r.w !== 2).reverse();
+    this.ctx.lang();
+    this.core();
     return INDICATORS.map((metric) => {
-      const values = [...rows].reverse().map((r) => ({ value: gameMetrics(r)[metric], win: r.w === 1 }));
-      const max = Math.max(...values.map((v) => v.value), 0.0001);
-      return { metric, values, max, mean: meanMetric(rows, metric), tierMean: tierMean(rows, this.norms(), this.tier(), metric) };
+      const values = rows.map((r) => gameMetrics(r)[metric]);
+      const points: TrendPoint[] = rows.map((r, i) => ({
+        value: values[i]!,
+        tip: this.translate.instant('PROFILE.TILE_TIP', {
+          date: this.ui.date(r.t),
+          champion: this.ui.championName(r.c),
+          value: this.withUnit(metric, values[i]!),
+        }),
+      }));
+      const ref = tierReference(rows, this.norms(), this.tier(), metric);
+      return { metric, points, average: movingAverage(values, 5), mean: meanMetric(rows, metric), ref, band: ref ? { lo: ref.p25, hi: ref.p75 } : null };
     });
   });
 
@@ -430,32 +458,82 @@ export class LolProfileComponent {
     return id ? riotIdSlug(id) : '';
   }
 
-  protected axisPoints(r: Radar): RadarPoint[] {
-    return RADAR_AXES.map((axis) => ({ label: this.translate.instant(`PROFILE.AXES.${axis}`), value: r.scores[axis] }));
+  /** Value of a metric in its format: percentage (KP), integer (damage, gold), else 1 or 2 decimals (deaths). */
+  protected metricValue(metric: NormMetric, v: number): string {
+    if (metric === 'kp') return this.ui.pct(v);
+    if (metric === 'dmgPerMin' || metric === 'objPerMin' || metric === 'goldPerMin') return this.ui.int(v);
+    return this.ui.num(v, metric === 'deathsPerMin' ? 2 : 1);
+  }
+
+  /** « 7,8 CS/min », « 58 % » (no unit for KP). */
+  protected withUnit(metric: NormMetric, v: number): string {
+    const unit = this.translate.instant(`PROFILE.UNITS.${metric}`);
+    return unit ? `${this.metricValue(metric, v)} ${unit}` : this.metricValue(metric, v);
+  }
+
+  /** Better than (or equal to) the reference for this metric (fewer deaths is better). */
+  protected isBetter(metric: NormMetric, delta: number): boolean {
+    return LOWER_IS_BETTER.has(metric) ? delta <= 0 : delta >= 0;
+  }
+
+  protected axisViews(r: Radar): RadarAxisView[] {
+    return RADAR_AXES.map((axis) => ({
+      key: axis,
+      name: this.translate.instant(`PROFILE.AXES.${axis}`),
+      value: this.metricValue(AXIS_METRIC[axis], r.values[axis]),
+      pct: r.scores[axis],
+      pctText: this.ui.ordinal(r.scores[axis]),
+      refValue: this.metricValue(AXIS_METRIC[axis], r.rankValues[axis]),
+      refPct: r.rankScores[axis],
+      refPctText: this.ui.ordinal(r.rankScores[axis]),
+    }));
   }
 
   /**
-   * « Strength » / « To work on » sentence with the real value: the axis' metric (mean of the games) and the share of
-   * the tier's players below (strength) or above (weakness) the player. Consistency: share of games at the median.
+   * « Strength » / « To work on »: facts only. The axis' value (mean of the games) and its percentile among the
+   * players of the tier and role; for the weakness, the tier mean when the player is on the wrong side of it.
    */
   protected verdict(axis: RadarAxis, r: Radar, strength: boolean): string {
-    const tier = this.translate.instant(`PROFILE.TIERS.${r.tier}`);
-    const name = this.translate.instant(`PROFILE.AXES.${axis}`);
     const metric = AXIS_METRIC[axis];
-    const score = Math.round(r.scores[axis]);
-    if (!metric) {
-      return this.translate.instant('PROFILE.VERDICT_CONSISTENCY', { axis: name, pct: this.ui.pct(r.scores.consistency / 100), tier });
+    const params = {
+      axis: this.translate.instant(`PROFILE.AXES.${axis}`),
+      value: this.withUnit(metric, r.values[axis]),
+      pct: this.ui.ordinal(r.scores[axis]),
+      tier: this.translate.instant(`PROFILE.TIERS.${r.tier}`),
+      role: this.translate.instant(`PROFILE.ROLES.${r.role}`),
+      mean: this.metricValue(metric, r.rankValues[axis]),
+    };
+    if (!strength && !this.isBetter(metric, r.values[axis] - r.rankValues[axis])) {
+      return this.translate.instant(LOWER_IS_BETTER.has(metric) ? 'PROFILE.VERDICT_ABOVE_MEAN' : 'PROFILE.VERDICT_BELOW_MEAN', params);
     }
-    const v = meanMetric(this.recentRows(), metric);
-    const value = metric === 'dmgPerMin' || metric === 'objPerMin' || metric === 'goldPerMin' ? this.ui.int(v) : this.ui.num(v, metric === 'deathsPerMin' ? 2 : 1);
-    const unit = this.translate.instant(`PROFILE.UNITS.${metric}`);
-    return this.translate.instant(strength ? 'PROFILE.VERDICT_ABOVE' : 'PROFILE.VERDICT_BELOW', {
-      axis: name,
-      value,
-      unit,
-      pct: strength ? score : 100 - score,
-      tier,
+    return this.translate.instant('PROFILE.VERDICT_PERCENTILE', params);
+  }
+
+  /** Tooltip of a recent form box: result, champion, KDA and duration. */
+  protected formTip(g: SeasonRow): string {
+    return this.translate.instant('PROFILE.FORM_TIP', {
+      result: this.translate.instant(`PROFILE.RESULT.${g.w === 1 ? 'win' : g.w === 0 ? 'loss' : 'remake'}`),
+      champion: this.ui.championName(g.c),
+      kda: `${g.k}/${g.d}/${g.a}`,
+      duration: this.ui.duration(g.dur),
     });
+  }
+
+  /** Opens a game of the recent form in the history and scrolls to it. */
+  protected openMatch(id: string): void {
+    this.expanded.set(id);
+    if (!this.browser) return;
+    setTimeout(() => {
+      const el = document.getElementById(`match-${id}`);
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      el?.querySelector<HTMLElement>('button, a')?.focus({ preventScroll: true });
+    });
+  }
+
+  /** Win rate badge: green above 52 %, pink under 48 %, neutral between. */
+  protected winRateClass(rate: number): string {
+    return rate > 0.52 ? 'is-good' : rate < 0.48 ? 'is-low' : 'is-even';
   }
 
   protected queueLabel(queue: number | null | undefined): string {

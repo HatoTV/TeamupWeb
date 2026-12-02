@@ -1223,7 +1223,7 @@
       "CHALLENGER": "Challenger",
       "null": "Non classé"
     },
-    "WIN_RING_LABEL": "{{rate}} de victoires sur {{games}} parties",
+    "WIN_RING_LABEL": "{{rate}} de victoires, {{wins}} victoires et {{losses}} défaites",
     "W": "V",
     "L": "D",
     "GAMES_COUNT": "{{count}} parties",
@@ -1258,15 +1258,15 @@
     "WIN_RATE": "Victoires",
     "AVG_DURATION": "Durée moy.",
     "GAMEPLAY": "Statistiques de gameplay",
-    "GAMEPLAY_HINT": "{{count}} dernières parties · comparé aux joueurs {{tier}} (pointillés)",
-    "RADAR_LABEL": "Radar de gameplay sur {{games}} parties, en percentiles des joueurs {{tier}} du même rôle",
+    "GAMEPLAY_HINT": "rôle principal : {{role}} · {{count}} dernières parties",
+    "RADAR_LABEL": "Radar {{role}} sur {{games}} parties : tes centiles parmi les joueurs {{tier}} du même rôle, avec la moyenne {{tier}} en pointillés",
     "AXES": {
-      "combat": "Combat",
       "farm": "Farm",
+      "gold": "Or",
+      "damage": "Dégâts",
+      "kp": "P/Kill",
       "vision": "Vision",
-      "objectives": "Objectifs",
-      "survival": "Survie",
-      "consistency": "Régularité"
+      "survival": "Survie"
     },
     "METRICS": {
       "csPerMin": "CS / min",
@@ -1283,13 +1283,8 @@
       "deathsPerMin": "morts/min",
       "objPerMin": "dégâts aux objectifs/min"
     },
-    "TIER_AVG": "moy. {{tier}} {{value}}",
-    "BARS_LABEL": "{{metric}} sur les {{count}} dernières parties, vert pour une victoire, rouge pour une défaite",
     "STRENGTH": "Point fort",
     "WEAKNESS": "À travailler",
-    "VERDICT_ABOVE": "{{axis}} : {{value}} {{unit}}, au-dessus de {{pct}} % des joueurs {{tier}}",
-    "VERDICT_BELOW": "{{axis}} : {{value}} {{unit}}, en dessous de {{pct}} % des joueurs {{tier}}",
-    "VERDICT_CONSISTENCY": "{{axis}} : {{pct}} des parties au niveau de la médiane {{tier}} ou mieux",
     "NO_NORMS": "Les valeurs de référence par rang et par rôle sont en cours de calcul (collecte des parties classées).",
     "NO_TIER": "Sans rang classé, la comparaison aux joueurs du même rang n'est pas disponible.",
     "HISTORY": "Historique des parties",
@@ -1356,7 +1351,31 @@
       "CLASH": "Clash",
       "CUSTOM": "Personnalisée",
       "OTHER": "Autre mode"
-    }
+    },
+    "WINS_WORD": "victoires",
+    "R": "R",
+    "ROLE": "Rôle",
+    "ROLE_SHARE": "Part des parties",
+    "WINS_SHORT": "Vict.",
+    "FORM_TITLE": "{{count}} dernières · forme",
+    "FORM_LABEL": "Résultats des dernières parties, de la plus ancienne à la plus récente",
+    "FORM_TIP": "{{result}} · {{champion}} · {{kda}} · {{duration}}",
+    "FORM_OLDEST": "il y a {{count}} parties",
+    "FORM_NEWEST": "dernière",
+    "STREAK": "série :",
+    "KDA_AVG": "KDA moyen",
+    "ME": "Toi",
+    "RANK_AVG": "Moy. {{tier}}",
+    "MEDIAN_KEY": "anneau pointillé = médiane",
+    "VS_TIER": "vs {{tier}} {{value}}",
+    "TILE_TIP": "Partie du {{date}} · {{champion}} · {{value}}",
+    "TILE_LABEL": "{{metric}} sur les {{count}} dernières parties : moyenne {{value}}{{ref}}. Flèches gauche et droite pour parcourir les parties.",
+    "TILE_LABEL_REF": ", moyenne {{tier}} {{value}}, 50 % des {{tier}} entre {{lo}} et {{hi}}",
+    "LEGEND_AVG": "moyenne glissante (5 parties)",
+    "LEGEND_BAND": "50 % des {{tier}}",
+    "VERDICT_PERCENTILE": "{{axis}} : {{value}}, {{pct}} centile des joueurs {{role}} {{tier}}",
+    "VERDICT_BELOW_MEAN": "{{axis}} : {{value}}, sous la moyenne {{tier}} ({{mean}})",
+    "VERDICT_ABOVE_MEAN": "{{axis}} : {{value}}, au-dessus de la moyenne {{tier}} ({{mean}})"
   },
   "TFTDATA": {
     "NAV": {

@@ -55,6 +55,20 @@
   --color-ally: #4fd18b;
   --color-enemy: #ff4f6d;
 
+  // Player profiles: chart marks (contrast ≥ 3:1 on --color-surface, colour-blind safe) and game results.
+  // Colour only marks points, lines, bars and polygons; values and labels keep the text colours.
+  --chart-me: var(--color-lol);
+  --chart-rank: #c9c9da; // dashed rank mean
+  --chart-rank-band: #8c8ca6; // rank bands and ticks
+  --chart-challenger: #26afc4;
+  --chart-pro: #cc9022;
+  --chart-pro-text: #e5b04a;
+  --result-win: #4c8dff;
+  --result-win-text: #8db6ff;
+  --result-loss: #ff5c7a;
+  --result-loss-text: #ff8fa3;
+  --result-remake: var(--color-text-secondary);
+
   // Difficulty scale: base colour, readable text on dark, 16 % tinted background, 45 % glow
   --diff-1: #39c6d6;
   --diff-1-text: #5fd8e6;

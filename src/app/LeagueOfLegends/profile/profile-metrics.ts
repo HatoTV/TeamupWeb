@@ -95,7 +95,7 @@ export interface Summary {
   /** Mean duration in seconds. */
   duration: number;
   champions: ChampionLine[];
-  roles: Array<{ role: RiotRole; games: number; share: number }>;
+  roles: Array<{ role: RiotRole; games: number; wins: number; share: number }>;
 }
 
 /** Summary of rows (remakes excluded); champions by games played, then win rate. */
@@ -117,8 +117,8 @@ export function summarize(rows: readonly SeasonRow[]): Summary {
   champions.sort((x, y) => y.games - x.games || y.winRate - x.winRate || x.champ - y.champ);
   const sr = played.filter((r) => (RIOT_ROLES as readonly string[]).includes(r.r));
   const roles = RIOT_ROLES.map((role) => {
-    const n = sr.filter((r) => r.r === role).length;
-    return { role, games: n, share: sr.length ? n / sr.length : 0 };
+    const list = sr.filter((r) => r.r === role);
+    return { role, games: list.length, wins: list.filter((r) => r.w === 1).length, share: sr.length ? list.length / sr.length : 0 };
   });
   const k = games ? sum((r) => r.k) / games : 0;
   const d = games ? sum((r) => r.d) / games : 0;
@@ -168,30 +168,45 @@ export function percentileOf(value: number, q: readonly number[], quantiles: rea
   return 100;
 }
 
-export const RADAR_AXES = ['combat', 'farm', 'vision', 'objectives', 'survival', 'consistency'] as const;
+/** Axes of the radar: one reference metric each (survival = fewer deaths per minute). */
+export const RADAR_AXES = ['farm', 'gold', 'damage', 'kp', 'vision', 'survival'] as const;
 export type RadarAxis = (typeof RADAR_AXES)[number];
 
-/**
- * Scores of one game (0–100, percentile against the reference values of the tier and of the game's role):
- *   combat = mean(pct damage/min, pct kill participation) · farm = pct CS/min · vision = pct vision/min
- *   objectives = pct objective damage/min · survival = 100 − pct deaths/min
- */
-export function gameScores(row: SeasonRow, norm: NormEntry, quantiles: readonly number[]): Record<Exclude<RadarAxis, 'consistency'>, number> {
+/** Metric behind each axis (the real value shown next to the percentile). */
+export const AXIS_METRIC: Record<RadarAxis, NormMetric> = {
+  farm: 'csPerMin',
+  gold: 'goldPerMin',
+  damage: 'dmgPerMin',
+  kp: 'kp',
+  vision: 'visionPerMin',
+  survival: 'deathsPerMin',
+};
+
+/** Metrics where a lower value is better. */
+export const LOWER_IS_BETTER: ReadonlySet<NormMetric> = new Set(['deathsPerMin']);
+
+/** Percentile (0–100) of a value on an axis: 100 − percentile when lower is better. */
+function axisScore(metric: NormMetric, value: number, norm: NormEntry, quantiles: readonly number[]): number {
+  const p = percentileOf(value, norm.metrics[metric].q, quantiles);
+  return LOWER_IS_BETTER.has(metric) ? 100 - p : p;
+}
+
+/** Scores of one game (0–100): percentile of each axis' metric against the tier and the game's role. */
+export function gameScores(row: SeasonRow, norm: NormEntry, quantiles: readonly number[]): Record<RadarAxis, number> {
   const m = gameMetrics(row);
-  const pct = (metric: NormMetric) => percentileOf(m[metric], norm.metrics[metric].q, quantiles);
-  return {
-    combat: (pct('dmgPerMin') + pct('kp')) / 2,
-    farm: pct('csPerMin'),
-    vision: pct('visionPerMin'),
-    objectives: pct('objPerMin'),
-    survival: 100 - pct('deathsPerMin'),
-  };
+  return Object.fromEntries(RADAR_AXES.map((axis) => [axis, axisScore(AXIS_METRIC[axis], m[AXIS_METRIC[axis]], norm, quantiles)])) as Record<RadarAxis, number>;
 }
 
 export interface Radar {
   tier: Tier;
+  role: RiotRole;
   games: number;
+  /** Player: mean of each game's percentile, and mean value of the metric. */
   scores: Record<RadarAxis, number>;
+  values: Record<RadarAxis, number>;
+  /** Mean of the tier for the role: its percentile in the same distribution, and its value. */
+  rankScores: Record<RadarAxis, number>;
+  rankValues: Record<RadarAxis, number>;
 }
 
 /** Reference values of a tier and role (null when not published yet). */
@@ -200,24 +215,28 @@ export function normFor(norms: NormsFile | null, tier: Tier | null, role: string
   return norms.tiers[tier]?.[role as RiotRole] ?? null;
 }
 
-/**
- * Radar over Summoner's Rift games with a role: mean of each game's scores. Consistency = share of the games whose
- * mean score (5 axes) reaches 50, the median of the tier (×100). Null without reference values or games.
- */
-export function radar(rows: readonly SeasonRow[], norms: NormsFile | null, tier: Tier | null): Radar | null {
-  if (!norms || !tier) return null;
-  const scored = rows
-    .filter((r) => r.w !== 2 && r.q !== ARAM_QUEUE)
-    .map((r) => ({ r, norm: normFor(norms, tier, r.r) }))
-    .filter((x): x is { r: SeasonRow; norm: NormEntry } => !!x.norm)
-    .map((x) => gameScores(x.r, x.norm, norms.quantiles));
-  if (!scored.length) return null;
-  const mean = (axis: keyof (typeof scored)[number]) => scored.reduce((s, g) => s + g[axis], 0) / scored.length;
-  const consistency = (100 * scored.filter((g) => (g.combat + g.farm + g.vision + g.objectives + g.survival) / 5 >= 50).length) / scored.length;
+/** Most played Summoner's Rift role of the rows (remakes excluded), null without one. */
+export function mainRole(rows: readonly SeasonRow[]): RiotRole | null {
+  const best = [...summarize(rows).roles].sort((a, b) => b.games - a.games)[0];
+  return best && best.games > 0 ? best.role : null;
+}
+
+/** Radar of one role over its Summoner's Rift games. Null without reference values or games. */
+export function radar(rows: readonly SeasonRow[], norms: NormsFile | null, tier: Tier | null, role: RiotRole | null): Radar | null {
+  const norm = role ? normFor(norms, tier, role) : null;
+  if (!norms || !tier || !role || !norm) return null;
+  const games = rows.filter((r) => r.w !== 2 && r.q !== ARAM_QUEUE && r.r === role);
+  if (!games.length) return null;
+  const scored = games.map((r) => gameScores(r, norm, norms.quantiles));
+  const out = (f: (axis: RadarAxis) => number) => Object.fromEntries(RADAR_AXES.map((axis) => [axis, f(axis)])) as Record<RadarAxis, number>;
   return {
     tier,
-    games: scored.length,
-    scores: { combat: mean('combat'), farm: mean('farm'), vision: mean('vision'), objectives: mean('objectives'), survival: mean('survival'), consistency },
+    role,
+    games: games.length,
+    scores: out((axis) => scored.reduce((s, g) => s + g[axis], 0) / scored.length),
+    values: out((axis) => meanMetric(games, AXIS_METRIC[axis])),
+    rankScores: out((axis) => axisScore(AXIS_METRIC[axis], norm.metrics[AXIS_METRIC[axis]].mean, norm, norms.quantiles)),
+    rankValues: out((axis) => norm.metrics[AXIS_METRIC[axis]].mean),
   };
 }
 
@@ -227,29 +246,68 @@ export function strengthAndWeakness(r: Radar): { strength: RadarAxis; weakness: 
   return { strength: sorted[0]!, weakness: sorted[sorted.length - 1]! };
 }
 
-/** Real value shown with an axis: the metric it is built on (mean of the games). */
-export const AXIS_METRIC: Record<RadarAxis, NormMetric | null> = {
-  combat: 'dmgPerMin',
-  farm: 'csPerMin',
-  vision: 'visionPerMin',
-  objectives: 'objPerMin',
-  survival: 'deathsPerMin',
-  consistency: null,
-};
+/**
+ * Point of a radar axis in SVG units: axis `i` of `n` (the first one up, clockwise), `pct` 0–100 from the centre
+ * (clamped) to `radius`.
+ */
+export function radarPoint(i: number, n: number, pct: number, radius = 100): { x: number; y: number } {
+  const angle = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, n);
+  const r = (Math.max(0, Math.min(100, pct)) / 100) * radius;
+  const round = (v: number) => Math.round(v * 100) / 100 || 0; // no -0
+  return { x: round(Math.cos(angle) * r), y: round(Math.sin(angle) * r) };
+}
 
 export function meanMetric(rows: readonly SeasonRow[], metric: NormMetric): number {
   const list = rows.filter((r) => r.w !== 2);
   return list.length ? list.reduce((s, r) => s + gameMetrics(r)[metric], 0) / list.length : 0;
 }
 
-/** Mean of a metric for a tier, weighted by the roles the player played (null without reference values). */
-export function tierMean(rows: readonly SeasonRow[], norms: NormsFile | null, tier: Tier | null, metric: NormMetric): number | null {
-  const values = rows
+/** Reference of a tier for a metric: mean, P25 and P75, averaged over the roles of the games (null without values). */
+export function tierReference(rows: readonly SeasonRow[], norms: NormsFile | null, tier: Tier | null, metric: NormMetric): { mean: number; p25: number; p75: number } | null {
+  if (!norms) return null;
+  const i25 = norms.quantiles.indexOf(25);
+  const i75 = norms.quantiles.indexOf(75);
+  const refs = rows
     .filter((r) => r.w !== 2 && r.q !== ARAM_QUEUE)
-    .map((r) => normFor(norms, tier, r.r)?.metrics[metric].mean)
-    .filter((v): v is number => v !== undefined);
-  return values.length ? values.reduce((s, v) => s + v, 0) / values.length : null;
+    .map((r) => normFor(norms, tier, r.r)?.metrics[metric])
+    .filter((m): m is { mean: number; q: number[] } => !!m && m.q[i25] !== undefined && m.q[i75] !== undefined);
+  if (!refs.length || i25 < 0 || i75 < 0) return null;
+  const avg = (f: (m: { mean: number; q: number[] }) => number) => refs.reduce((s, m) => s + f(m), 0) / refs.length;
+  return { mean: avg((m) => m.mean), p25: avg((m) => m.q[i25]!), p75: avg((m) => m.q[i75]!) };
 }
+
+// ---------- Recent form and stat tiles ----------
+
+/** The last games from the oldest (left) to the newest (right), remakes kept (shown grey, not counted). */
+export function recentForm<T>(rowsNewestFirst: readonly T[], count = 20): T[] {
+  return rowsNewestFirst.slice(0, count).reverse();
+}
+
+/** Trailing moving average: each point is the mean of itself and up to `window − 1` previous values. */
+export function movingAverage(values: readonly number[], window = 5): number[] {
+  return values.map((_, i) => {
+    const slice = values.slice(Math.max(0, i - window + 1), i + 1);
+    return slice.reduce((s, v) => s + v, 0) / slice.length;
+  });
+}
+
+/**
+ * Y range of a stat tile: bounded by the values drawn (games, moving average, rank band and mean), not by 0, with 8 %
+ * of margin; a flat range gets ±10 % (±1 at 0).
+ */
+export function tileScale(values: readonly number[]): { min: number; max: number } {
+  const list = values.filter((v) => Number.isFinite(v));
+  if (!list.length) return { min: 0, max: 1 };
+  const lo = Math.min(...list);
+  const hi = Math.max(...list);
+  if (hi === lo) {
+    const pad = Math.abs(lo) * 0.1 || 1;
+    return { min: lo - pad, max: hi + pad };
+  }
+  const pad = (hi - lo) * 0.08;
+  return { min: lo - pad, max: hi + pad };
+}
+
 
 // ---------- Tags ----------
 

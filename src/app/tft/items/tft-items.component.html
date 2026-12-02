@@ -190,7 +190,7 @@
           <button type="button" class="back" (click)="scrollToList()">↑ {{ 'TFTDATA.ITEMS.BACK' | translate }}</button>
         }
       } @else {
-        <p class="empty panel__empty">{{ 'TFTDATA.ITEMS.PICK' | translate }}</p>
+        <p class="empty panel__empty">{{ (statsPublic ? 'TFTDATA.ITEMS.PICK' : 'TFTDATA.ITEMS.PICK_STATIC') | translate }}</p>
       }
     </aside>
   </div>

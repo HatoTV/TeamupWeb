@@ -1428,7 +1428,8 @@
       "VARIANTS": "Variants",
       "VARIANT": "Replace {{out}} with {{in}} at level {{level}}",
       "OPEN_BUILDER": "Open in the team builder",
-      "THRESHOLD": "Comps with at least {{min}} games for the selection. The board is computed: the Riot API does not give unit positions."
+      "THRESHOLD": "Comps with at least {{min}} games for the selection. The board is computed: the Riot API does not give unit positions.",
+      "LEAD_STATIC": "The winning comps, their carries, their items and a recommended board will appear here as soon as Riot Games approves access to the TFT data."
     },
     "ITEMS": {
       "TITLE": "Items",
@@ -1459,7 +1460,8 @@
       "BACK": "Back to the list",
       "UNRANKED": "Fewer than {{min}} games: no statistics.",
       "EFFECT": "Effect",
-      "LEAD_STATIC": "Every item of the set: recipe, effect, and the trait each emblem gives."
+      "LEAD_STATIC": "Every item of the set: recipe, effect, and the trait each emblem gives.",
+      "PICK_STATIC": "Pick an item to see its recipe and effect."
     },
     "CHAMPIONS": {
       "TITLE": "Champions",
@@ -1567,7 +1569,7 @@
       "ITEMS_DESC": "Every TFT Set {{set}} item: tier, average place, recipes and the champions that hold them best (patch {{patch}}).",
       "ITEM_TITLE": "{{name}} TFT Set {{set}}: best holders (patch {{patch}})",
       "ITEM_DESC": "{{name}} in TFT: recipe, average place and the champions that hold it best (Set {{set}}, patch {{patch}}).",
-      "BUILDER_TITLE": "TFT Set {{set}} team builder: create and share your comp",
+      "BUILDER_TITLE": "TFT Set {{set}}, patch {{patch}} team builder: create and share your comp",
       "BUILDER_DESC": "Place your TFT champions on the board, add stars and items, watch your traits live and share your comp with a link (Set {{set}}).",
       "CHAMPIONS_TITLE_STATIC": "TFT Set {{set}} champions, patch {{patch}}: abilities, traits and stats",
       "CHAMPIONS_DESC_STATIC": "Every TFT Set {{set}} champion: cost, traits and breakpoints, ability, mana and base stats (patch {{patch}}).",

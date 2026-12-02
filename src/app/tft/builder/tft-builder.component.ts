@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { RouteContextService } from '../../core/route-context.service';
 import { injectPageSeo } from '../../core/seo.service';
+import { staticPatch } from '../tft-page';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { CELLS, COLS, MAX_ITEMS, MAX_STARS, ROWS, PlacedUnit, autoCell, boardCost, cellOf, colOf, decodeBoard, encodeBoard, placementRole, rowOf } from '../logic/board';
 import { computeSynergies } from '../logic/synergies';
@@ -123,7 +124,7 @@ export class TftBuilderComponent {
   });
 
   constructor() {
-    injectPageSeo(() => ({ titleKey: 'TFTDATA.SEO.BUILDER_TITLE', descriptionKey: 'TFTDATA.SEO.BUILDER_DESC', params: { set: this.catalog()?.data.set ?? '' }, image: '/assets/img/site/bkgContent_Tft.webp' }));
+    injectPageSeo(() => ({ titleKey: 'TFTDATA.SEO.BUILDER_TITLE', descriptionKey: 'TFTDATA.SEO.BUILDER_DESC', params: { set: this.catalog()?.data.set ?? '', patch: staticPatch(this.catalog()?.data.version) ?? '' }, image: '/assets/img/site/bkgContent_Tft.webp' }));
     effect(() => {
       const lang = this.ctx.lang();
       untracked(() => void this.data.catalog(lang).then((c) => this.catalog.set(c)));

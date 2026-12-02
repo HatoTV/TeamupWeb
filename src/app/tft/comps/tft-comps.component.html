@@ -5,7 +5,7 @@
     <div class="hero__text">
       <p class="hero__kicker">{{ 'TFTDATA.KICKER' | translate: { set: set() ?? '…', patch: shownPatch() ?? '…' } }}</p>
       <h1 class="hero__title">{{ 'TFTDATA.COMPS.TITLE' | translate }}</h1>
-      <p class="hero__lead">{{ 'TFTDATA.COMPS.LEAD' | translate }}</p>
+      <p class="hero__lead">{{ (statsPublic ? 'TFTDATA.COMPS.LEAD' : 'TFTDATA.COMPS.LEAD_STATIC') | translate }}</p>
     </div>
     @if (stats(); as s) {
       <div class="hero__cards">

@@ -1444,7 +1444,8 @@
       "VARIANTS": "Variantes",
       "VARIANT": "Remplace {{out}} par {{in}} au niveau {{level}}",
       "OPEN_BUILDER": "Ouvrir dans le team builder",
-      "THRESHOLD": "Compos avec au moins {{min}} parties sur la sélection. Le placement est calculé : l'API Riot ne donne pas la position des unités."
+      "THRESHOLD": "Compos avec au moins {{min}} parties sur la sélection. Le placement est calculé : l'API Riot ne donne pas la position des unités.",
+      "LEAD_STATIC": "Les compositions qui gagnent, leurs carrys, leurs objets et un placement conseillé arriveront ici dès que Riot Games aura validé l'accès aux données TFT."
     },
     "ITEMS": {
       "TITLE": "Objets",
@@ -1475,7 +1476,8 @@
       "BACK": "Retour à la liste",
       "UNRANKED": "Moins de {{min}} parties : pas de statistiques.",
       "EFFECT": "Effet",
-      "LEAD_STATIC": "Tous les objets du set : recette, effet, et la synergie donnée par chaque emblème."
+      "LEAD_STATIC": "Tous les objets du set : recette, effet, et la synergie donnée par chaque emblème.",
+      "PICK_STATIC": "Choisis un objet pour voir sa recette et son effet."
     },
     "CHAMPIONS": {
       "TITLE": "Champions",
@@ -1583,7 +1585,7 @@
       "ITEMS_DESC": "Tous les objets TFT du Set {{set}} : tier, place moyenne, recettes et champions qui les portent le mieux (patch {{patch}}).",
       "ITEM_TITLE": "{{name}} TFT Set {{set}} : meilleurs porteurs (patch {{patch}})",
       "ITEM_DESC": "{{name}} dans TFT : recette, place moyenne et champions qui le portent le mieux (Set {{set}}, patch {{patch}}).",
-      "BUILDER_TITLE": "Team builder TFT Set {{set}} : crée et partage ta compo",
+      "BUILDER_TITLE": "Team builder TFT Set {{set}}, patch {{patch}} : crée et partage ta compo",
       "BUILDER_DESC": "Pose tes champions TFT sur le plateau, ajoute étoiles et objets, vois tes synergies en direct et partage ta compo par un lien (Set {{set}}).",
       "CHAMPIONS_TITLE_STATIC": "Champions TFT Set {{set}}, patch {{patch}} : compétences, synergies et statistiques",
       "CHAMPIONS_DESC_STATIC": "Tous les champions TFT du Set {{set}} : coût, synergies et paliers, compétence, mana et statistiques de base (patch {{patch}}).",

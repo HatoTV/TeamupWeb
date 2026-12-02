@@ -14,13 +14,17 @@
     "test": "ng test",
     "serve:ssr:TeamupWeb": "node dist/teamup-web/server/server.mjs",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadless",
-    "check": "npm run tips:check && npm run test:worker && ng build && node tools/check-build-secrets.mjs && npm run test:ci",
+    "check": "npm run tips:check && node tools/public-flags.mjs && node tools/check-tft-styles.mjs && npm run test:worker && ng build && node tools/check-build.mjs --production && npm run test:ci",
     "test:worker": "node --test \"worker/test/*.test.mjs\"",
     "tips:check": "node tools/community-tips/src/check.ts && node tools/community-tips/src/check-play.ts",
     "data:lol": "node tools/split-guides.mjs",
     "images": "node tools/optimize-images.mjs",
-    "prebuild": "node tools/split-guides.mjs && node tools/prerender-routes.mjs",
-    "lol-stats:dev": "npm --prefix tools/lol-stats run dev"
+    "prebuild": "node tools/public-flags.mjs && node tools/split-guides.mjs && node tools/prerender-routes.mjs",
+    "lol-stats:dev": "npm --prefix tools/lol-stats run dev",
+    "tft:static": "node tools/tft-static/build.ts",
+    "tft:pipeline": "node tools/tft-stats/src/cli.ts pipeline",
+    "tft:record": "node tools/tft-stats/src/cli.ts record",
+    "tft:coverage": "node tools/tft-stats/src/cli.ts coverage"
   },
   "private": true,
   "dependencies": {

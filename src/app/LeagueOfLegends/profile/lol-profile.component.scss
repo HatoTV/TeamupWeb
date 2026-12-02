@@ -275,6 +275,8 @@
 }
 
 .side {
+  // Containing block of the absolutely positioned descendants (visually hidden labels): the carousel clips them.
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 16px;

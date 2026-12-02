@@ -37,5 +37,12 @@
   "preview_urls": true,
   "workers_dev": false,
   "send_email": [{ "name": "EMAIL" }],
-  "vars": { "MAIL_FROM": "noreply@teamupp.eu" }
+  // TFT flags (docs/ACTIVATION_TFT.md): overridden at each deployment from the GitHub repository variables (--var).
+  "vars": {
+    "MAIL_FROM": "noreply@teamupp.eu",
+    "DEPLOY_ENV": "production",
+    "TFT_RIOT_API_ENABLED": "false",
+    "TFT_STATS_PUBLIC": "false",
+    "TFT_DATA_SOURCE": "riot"
+  }
 }

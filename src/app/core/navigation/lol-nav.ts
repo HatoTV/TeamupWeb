@@ -5,6 +5,8 @@ export interface LolTool {
   labelKey: string;
   path: string;
   icon: IconName;
+  /** Badge after the label (« Soon » on a page waiting for its data). */
+  badgeKey?: string;
 }
 
 export interface LolGuideItem {

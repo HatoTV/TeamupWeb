@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { readFlags, tftIndexable } from './flags.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SITE = 'https://www.teamupp.eu';
@@ -36,6 +37,24 @@ function buildPaths() {
   }
 }
 
+// TFT tools: champion and item pages of the current set (tools/tft-static output).
+function tftPaths() {
+  try {
+    const { set } = JSON.parse(readFileSync(join(ROOT, 'public/data/tft/static/current.json'), 'utf8'));
+    const data = JSON.parse(readFileSync(join(ROOT, `public/data/tft/static/set${set}/en.json`), 'utf8'));
+    return [
+      '/tft/compositions',
+      '/tft/champions',
+      ...data.champions.filter((c) => !c.variantOf).map((c) => `/tft/champions/${c.slug}`),
+      '/tft/objets',
+      ...data.items.filter((i) => ['complete', 'emblem', 'component'].includes(i.kind)).map((i) => `/tft/objets/${i.slug}`),
+      '/tft/team-builder',
+    ];
+  } catch {
+    return []; // no TFT static data yet
+  }
+}
+
 const mechanics = JSON.parse(readFileSync(join(ROOT, 'public/assets/rlmecanics.json'), 'utf8'));
 const paths = [
   '/home',
@@ -51,6 +70,7 @@ const paths = [
   '/lol/wavemanagement',
   '/lol/jungle',
   '/tft',
+  ...tftPaths(),
   '/rocket/mecanics',
   ...mechanics.map((m) => `/rocket/mecanics/${slugify(m.name)}`),
   '/contact',
@@ -62,8 +82,13 @@ const paths = [
 const routes = LANGS.flatMap((lang) => paths.map((p) => `/${lang}${p}`));
 writeFileSync(join(ROOT, 'routes.txt'), routes.join('\n') + '\n');
 
+// Pages waiting for Riot's approval (TFT flags off): prerendered with noindex, left out of the sitemap.
+const indexable = tftIndexable(readFlags());
+const NOT_INDEXED = indexable ? [] : ['/tft/compositions'];
+const sitemapPaths = paths.filter((p) => !NOT_INDEXED.includes(p));
+
 const today = new Date().toISOString().slice(0, 10);
-const urls = paths
+const urls = sitemapPaths
   .flatMap((p) =>
     LANGS.map(
       (lang) => `  <url>
@@ -84,4 +109,4 @@ ${urls}
 `
 );
 writeFileSync(join(ROOT, 'public/robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`${routes.length} prerendered routes, sitemap with ${routes.length} URLs`);
+console.log(`${routes.length} prerendered routes, sitemap with ${sitemapPaths.length * LANGS.length} URLs`);

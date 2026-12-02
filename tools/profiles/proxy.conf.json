@@ -1,4 +1,18 @@
 {
-  "/api/lol": { "target": "http://localhost:8788", "secure": false },
-  "/data/lol/norms": { "target": "http://localhost:8788", "secure": false }
+  "/api/lol": {
+    "target": "http://localhost:8788",
+    "secure": false
+  },
+  "/data/lol/norms": {
+    "target": "http://localhost:8788",
+    "secure": false
+  },
+  "/api/tft": {
+    "target": "http://localhost:8788",
+    "secure": false
+  },
+  "/data/tft/fixtures": {
+    "target": "http://localhost:8788",
+    "secure": false
+  }
 }

@@ -1,0 +1,37 @@
+name: TFT access check
+
+# One tft-league-v1 call (Challenger, EUW) to know whether Riot has granted the TFT APIs to the key
+# (docs/ACTIVATION_TFT.md, step 2). Always ends in success; the job summary says « accès TFT accordé » (200) or
+# « accès TFT pas encore accordé » (401/403). The key is never printed.
+# Secrets: RIOT_API_KEY_TFT (if Riot gave a separate TFT key), otherwise RIOT_API_KEY.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: tft-league-v1 challenger (EUW)
+        env:
+          KEY_TFT: ${{ secrets.RIOT_API_KEY_TFT }}
+          KEY: ${{ secrets.RIOT_API_KEY }}
+        run: |
+          key="${KEY_TFT:-$KEY}"
+          which="RIOT_API_KEY"
+          [ -n "$KEY_TFT" ] && which="RIOT_API_KEY_TFT"
+          if [ -z "$key" ]; then
+            echo "Aucune clé Riot dans les secrets (RIOT_API_KEY_TFT ou RIOT_API_KEY)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          code=$(curl -s -o /dev/null -w "%{http_code}" -H "X-Riot-Token: $key" "https://euw1.api.riotgames.com/tft/league/v1/challenger?queue=RANKED_TFT" || echo 000)
+          case "$code" in
+            200) msg="✅ accès TFT accordé (HTTP 200, clé $which)." ;;
+            401|403) msg="⏳ accès TFT pas encore accordé (HTTP $code, clé $which)." ;;
+            429) msg="Limite Riot atteinte (HTTP 429) : relancer dans une minute." ;;
+            *) msg="Réponse inattendue de Riot (HTTP $code) : relancer plus tard." ;;
+          esac
+          echo "$msg" | tee -a "$GITHUB_STEP_SUMMARY"

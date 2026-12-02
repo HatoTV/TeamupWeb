@@ -1,0 +1,376 @@
+@let u = ui;
+@let p = profile();
+@let err = error();
+@if (!enabled) {
+  <section class="empty empty--page" role="status">
+    <h1 class="empty__title">{{ 'TFTPROFILE.SOON_TITLE' | translate }}</h1>
+    <p>{{ 'TFTPROFILE.SOON_TEXT' | translate }}</p>
+    @if (lolLink(); as href) {
+      <p class="empty__hint">
+        <a class="soon-link" [routerLink]="href">{{ 'TFTPROFILE.SEE_LOL' | translate: { name: riotId()!.gameName + '#' + riotId()!.tagLine } }}</a>
+      </p>
+    }
+  </section>
+} @else if (err) {
+  <section class="empty empty--page" role="alert">
+    <h1 class="empty__title">{{ 'PROFILE.ERRORS.' + err.code + '_TITLE' | translate }}</h1>
+    <p>{{ 'PROFILE.ERRORS.' + err.code | translate: { name: riotId() ? riotId()!.gameName + '#' + riotId()!.tagLine : '', seconds: err.retryAfter ?? '' } }}</p>
+    @if (err.code === 'not-found' && slug()) {
+      <p class="empty__hint">{{ 'PROFILE.OTHER_REGIONS' | translate }}</p>
+      <ul class="region-links">
+        @for (r of otherRegions(); track r) {
+          <li><a [routerLink]="ctx.link('/tft/profil/' + r + '/' + slug())">{{ r.toUpperCase() }}</a></li>
+        }
+      </ul>
+    }
+  </section>
+} @else if (p) {
+  <header class="hero">
+    <div class="hero__body">
+      <div class="avatar">
+        <img [src]="u.profileIcon(p.summoner.icon)" alt="" width="96" height="96" />
+        <span class="avatar__level" [attr.aria-label]="'PROFILE.SUMMONER_LEVEL' | translate: { level: p.summoner.level }">{{ p.summoner.level }}</span>
+      </div>
+      <div class="hero__main">
+        <h1 class="hero__name">
+          {{ p.account.gameName }}<span class="hero__tag">#{{ p.account.tagLine }}</span>
+          <span class="region-badge">{{ p.region.toUpperCase() }}</span>
+        </h1>
+        @if (tags().length) {
+          <ul class="tags" [attr.aria-label]="'PROFILE.TAGS_LABEL' | translate">
+            @for (t of tags(); track $index) {
+              <li class="tag" [class]="'tag tag--' + t.kind">
+                @switch (t.kind) {
+                  @case ('flexible') { {{ 'TFTPROFILE.TAGS.FLEXIBLE' | translate }} }
+                  @case ('forcer') { {{ 'TFTPROFILE.TAGS.FORCER' | translate }} }
+                  @case ('specialist') { {{ 'TFTPROFILE.TAGS.SPECIALIST' | translate: { trait: traitName(t.trait) } }} }
+                  @case ('top4-streak') { {{ 'TFTPROFILE.TAGS.TOP4_STREAK' | translate: { count: t.count } }} }
+                  @case ('level') { {{ 'TFTPROFILE.TAGS.' + t.style.toUpperCase() | translate }} }
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      <div class="hero__actions">
+        <div class="actions">
+          <button type="button" class="btn btn--primary" [disabled]="refreshIn() > 0 || gamesLoading()" (click)="refresh()">
+            {{ refreshIn() > 0 ? ('PROFILE.UPDATE_IN' | translate: { time: u.duration(refreshIn()) }) : ('PROFILE.UPDATE' | translate) }}
+          </button>
+          <button type="button" class="btn btn--icon" [attr.aria-pressed]="favorite()" [attr.aria-label]="(favorite() ? 'PROFILE.UNFAVORITE' : 'PROFILE.FAVORITE') | translate" (click)="toggleFavorite()">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" [class.is-on]="favorite()"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" /></svg>
+          </button>
+          <button type="button" class="btn btn--icon" [attr.aria-label]="'PROFILE.COPY_LINK' | translate" (click)="copyLink()">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg>
+          </button>
+        </div>
+        <p class="hero__updated" aria-live="polite">{{ copied() ? ('PROFILE.LINK_COPIED' | translate) : ('PROFILE.UPDATED' | translate: { ago: u.ago(p.updatedAt, now()) }) }}</p>
+        @if (liveMinutes() !== null) {
+          <span class="live-pill"><span class="live-pill__dot" aria-hidden="true"></span>{{ 'PROFILE.IN_GAME' | translate: { minutes: liveMinutes() } }}</span>
+        }
+      </div>
+    </div>
+    <nav class="tabs" [attr.aria-label]="'PROFILE.SECTIONS' | translate">
+      @for (t of tabs; track t) {
+        <a class="tabs__tab" [class.is-active]="tab() === t" [attr.aria-current]="tab() === t ? 'page' : null" [routerLink]="[]" [queryParams]="{ onglet: t === 'apercu' ? null : t }" queryParamsHandling="merge">{{ 'TFTPROFILE.TABS.' + t | translate }}</a>
+      }
+    </nav>
+  </header>
+
+  @if (pending(); as s) {
+    <p class="notice" role="status">{{ 'PROFILE.PENDING' | translate: { seconds: s } }}</p>
+  }
+
+  <div class="layout" [class.layout--full]="tab() !== 'apercu'">
+    @if (tab() === 'apercu') {
+      <aside class="side" [attr.aria-label]="'PROFILE.SIDE_LABEL' | translate">
+        <section class="card rank-card">
+          <h2 class="card__eyebrow">{{ 'TFTPROFILE.RANKED' | translate: { set: catalog()?.data?.set ?? '' } }}</h2>
+          @if (p.ranked.ranked; as r) {
+            <div class="rank">
+              <img [src]="u.emblem(r.tier)" alt="" width="84" height="84" />
+              <div class="rank__text">
+                <p class="rank__tier">{{ 'PROFILE.TIERS.' + r.tier | translate }} {{ ['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(r.tier ?? '') ? '' : r.rank }}</p>
+                <p class="rank__lp">{{ r.lp }} LP @if (p.position; as pos) {<span class="rank__pos">· #{{ u.int(pos) }}</span>}</p>
+              </div>
+            </div>
+            <dl class="mini-stats">
+              <div><dt>{{ 'TFTPROFILE.AVG_PLACE' | translate }}</dt><dd>{{ summary().games ? place2(summary().avgPlace) : '—' }}</dd></div>
+              <div><dt>{{ 'TFTPROFILE.TOP4' | translate }}</dt><dd>{{ summary().games ? pct(summary().top4) : '—' }}</dd></div>
+              <div><dt>{{ 'TFTPROFILE.WINS' | translate }}</dt><dd>{{ summary().games ? pct(summary().wins) : '—' }}</dd></div>
+            </dl>
+            <p class="rank__record">{{ 'TFTPROFILE.RANKED_GAMES' | translate: { count: r.wins + r.losses } }}</p>
+          } @else {
+            <p class="card__empty">{{ 'PROFILE.UNRANKED' | translate }}</p>
+          }
+        </section>
+
+        @for (q of ['double_up', 'hyper_roll']; track q) {
+          @let r = $any(p.ranked)[q];
+          <section class="card rank-card rank-card--small">
+            <h2 class="card__eyebrow">{{ 'TFTPROFILE.QUEUES.' + q | translate }}</h2>
+            @if (r) {
+              <div class="rank rank--small">
+                @if (r.tier) {
+                  <img [src]="u.emblem(r.tier)" alt="" width="52" height="52" />
+                  <p class="rank__tier rank__tier--small">{{ 'PROFILE.TIERS.' + r.tier | translate }} {{ r.rank }} · {{ r.lp }} LP</p>
+                } @else {
+                  <p class="rank__tier rank__tier--small">{{ 'TFTPROFILE.RATED.' + r.ratedTier | translate }} · {{ r.rating }}</p>
+                }
+                <p class="rank__mini">{{ r.wins }} {{ 'TFTPROFILE.FIRSTS' | translate }}<br /><span class="muted">{{ 'PROFILE.GAMES_COUNT' | translate: { count: r.wins + r.losses } }}</span></p>
+              </div>
+            } @else {
+              <p class="card__empty">{{ 'PROFILE.UNRANKED' | translate }}</p>
+            }
+          </section>
+        }
+
+        <section class="card">
+          <h2 class="card__title card__title--spaced">{{ 'TFTPROFILE.STYLE' | translate }}</h2>
+          @if (style(); as s) {
+            @for (sl of [{ k: 'force', a: 'FLEXIBLE', b: 'FORCE', v: s.force }, { k: 'damage', a: 'FRONTLINE', b: 'DAMAGE', v: s.damage }, { k: 'magic', a: 'PHYSICAL', b: 'MAGICAL', v: s.magic }]; track sl.k) {
+              <div class="slider" role="img" [attr.aria-label]="('TFTPROFILE.SLIDERS.' + sl.a | translate) + ' ↔ ' + ('TFTPROFILE.SLIDERS.' + sl.b | translate) + ' : ' + u.int(sl.v) + ' / 100'">
+                <div class="slider__labels" aria-hidden="true">
+                  <span [class.is-on]="sl.v < 50">{{ 'TFTPROFILE.SLIDERS.' + sl.a | translate }}</span>
+                  <span [class.is-on]="sl.v >= 50">{{ 'TFTPROFILE.SLIDERS.' + sl.b | translate }}</span>
+                </div>
+                <span class="slider__track" aria-hidden="true"><span class="slider__knob" [style.left.%]="sl.v"></span></span>
+              </div>
+            }
+            <p class="note">{{ 'TFTPROFILE.STYLE_RULES' | translate }}</p>
+          } @else {
+            <p class="card__empty">{{ 'TFTPROFILE.NOT_ENOUGH' | translate }}</p>
+          }
+        </section>
+
+        <section class="card">
+          <div class="card__head">
+            <h2 class="card__title">{{ 'TFTPROFILE.FAV_TRAITS' | translate }}</h2>
+            <span class="card__hint">{{ 'TFTPROFILE.AVG_PLACE' | translate }}</span>
+          </div>
+          <ul class="usage">
+            @for (t of favoriteTraits(); track t.id) {
+              <li class="usage__line">
+                <app-tft-trait [trait]="traitIcon(t.id)" [count]="0" [style]="'gold'" />
+                <span class="usage__name">{{ traitName(t.id) }}</span>
+                <span class="usage__num"><b>{{ place2(t.avgPlace) }}</b><span class="muted">{{ 'PROFILE.GAMES_COUNT' | translate: { count: t.games } }}</span></span>
+              </li>
+            } @empty {
+              <li class="card__empty">{{ 'TFTPROFILE.NOT_ENOUGH' | translate }}</li>
+            }
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2 class="card__title card__title--spaced">{{ 'TFTPROFILE.FAV_UNITS' | translate }}</h2>
+          <ul class="units-grid">
+            @for (c of favoriteUnits().slice(0, 6); track c.id) {
+              <li>
+                <app-tft-champ [champion]="champion(c.id)" [size]="48" />
+                <span class="units-grid__name">{{ champion(c.id)?.name }}</span>
+                <b class="num">{{ place2(c.avgPlace) }}</b>
+                <span class="muted">{{ 'PROFILE.GAMES_COUNT' | translate: { count: c.games } }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      </aside>
+    }
+
+    <div class="main">
+      <div class="filters">
+        <div class="segmented" role="group" [attr.aria-label]="'PROFILE.QUEUE_FILTER' | translate">
+          @for (q of queues; track q) {
+            <button type="button" class="segmented__btn" [class.is-on]="queue() === q" [attr.aria-pressed]="queue() === q" (click)="setQueue(q)">{{ 'TFTPROFILE.FILTERS.' + q | translate }}</button>
+          }
+        </div>
+        <span class="set-badge">{{ 'TFTPROFILE.SET' | translate: { set: catalog()?.data?.set ?? '' } }}</span>
+      </div>
+
+      @if (tab() === 'apercu' && summary().games) {
+        <section class="card recent">
+          <div class="recent__left">
+            <div class="card__head">
+              <h2 class="card__title">{{ 'PROFILE.LAST_GAMES' | translate: { count: summary().games } }}</h2>
+              <span class="card__hint">{{ 'TFTPROFILE.NEWEST_FIRST' | translate }}</span>
+            </div>
+            <ol class="strip" [attr.aria-label]="'TFTPROFILE.STRIP_LABEL' | translate">
+              @for (g of recent(); track g.id) {
+                <li class="place" [class]="'place place--' + tone(g, me(g))">{{ place(g, me(g)) }}</li>
+              }
+            </ol>
+            <dl class="mini-stats mini-stats--4">
+              <div><dt>{{ 'TFTPROFILE.AVG_PLACE' | translate }}</dt><dd>{{ place2(summary().avgPlace) }}</dd></div>
+              <div><dt>{{ 'TFTPROFILE.TOP4' | translate }}</dt><dd>{{ pct(summary().top4) }}</dd></div>
+              <div><dt>{{ 'TFTPROFILE.WINS' | translate }}</dt><dd>{{ pct(summary().wins) }}</dd></div>
+              <div><dt>{{ 'TFTPROFILE.AVG_LEVEL' | translate }}</dt><dd>{{ u.num(summary().avgLevel) }}</dd></div>
+            </dl>
+          </div>
+          <figure class="histogram">
+            <figcaption class="card__eyebrow">{{ 'TFTPROFILE.HISTOGRAM' | translate }}</figcaption>
+            <div class="histogram__bars" role="img" [attr.aria-label]="'TFTPROFILE.HISTOGRAM_LABEL' | translate: { avg: place2(summary().avgPlace), games: summary().games }">
+              @for (n of summary().histogram; track $index) {
+                <span class="histogram__col">
+                  <span class="histogram__count">{{ n }}</span>
+                  <span class="histogram__bar" [class]="'histogram__bar place--' + ($index === 0 ? 'first' : $index < 4 ? 'top' : $index < 7 ? 'mid' : 'last')" [style.height.%]="(n / histogramMax()) * 100"></span>
+                  <span class="histogram__label">{{ $index + 1 }}</span>
+                </span>
+              }
+            </div>
+          </figure>
+        </section>
+      }
+
+      @switch (tab()) {
+        @case ('stats') {
+          <section class="card">
+            <h2 class="card__title card__title--spaced">{{ 'TFTPROFILE.TABS.stats' | translate }}</h2>
+            <div class="stats-grid">
+              @for (block of [{ k: 'UNITS', list: favoriteUnits() }, { k: 'TRAITS', list: traitsAll() }, { k: 'ITEMS', list: items() }]; track block.k) {
+                <div class="table-scroll">
+                  <table class="table">
+                    <caption class="card__eyebrow">{{ 'TFTPROFILE.STATS.' + block.k | translate }}</caption>
+                    <thead><tr><th scope="col">{{ 'TFTPROFILE.STATS.NAME' | translate }}</th><th scope="col" class="num">{{ 'PROFILE.GAMES' | translate }}</th><th scope="col" class="num">{{ 'TFTPROFILE.AVG_PLACE' | translate }}</th></tr></thead>
+                    <tbody>
+                      @for (l of block.list.slice(0, 15); track l.id) {
+                        <tr>
+                          <th scope="row">
+                            <span class="who">
+                              @if (block.k === 'UNITS') { <app-tft-champ [champion]="champion(l.id)" [size]="28" [decorative]="true" /> {{ champion(l.id)?.name ?? l.id }} }
+                              @else if (block.k === 'TRAITS') { {{ traitName(l.id) }} }
+                              @else { <app-tft-item [item]="catalog()?.item(l.id)" [size]="24" /> {{ catalog()?.item(l.id)?.name ?? l.id }} }
+                            </span>
+                          </th>
+                          <td class="num">{{ l.games }}</td>
+                          <td class="num">{{ place2(l.avgPlace) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </div>
+            <p class="panel__note">{{ 'TFTPROFILE.LOADED_NOTE' | translate: { count: setGames().length } }}</p>
+          </section>
+        }
+        @case ('compos') {
+          <section class="card">
+            <h2 class="card__title card__title--spaced">{{ 'TFTPROFILE.TABS.compos' | translate }}</h2>
+            <div class="table-scroll">
+              <table class="table">
+                <thead><tr><th scope="col">{{ 'TFTPROFILE.COMP' | translate }}</th><th scope="col" class="num">{{ 'PROFILE.GAMES' | translate }}</th><th scope="col" class="num">{{ 'TFTPROFILE.AVG_PLACE' | translate }}</th><th scope="col" class="num">{{ 'TFTPROFILE.TOP4' | translate }}</th></tr></thead>
+                <tbody>
+                  @for (c of played(); track c.key) {
+                    <tr>
+                      <th scope="row">
+                        <span class="who">
+                          @if (c.carry) { <app-tft-champ [champion]="champion(c.carry)" [size]="28" [decorative]="true" /> }
+                          {{ compName(c) }}
+                        </span>
+                      </th>
+                      <td class="num">{{ c.games }}</td>
+                      <td class="num">{{ place2(c.avgPlace) }}</td>
+                      <td class="num">{{ pct(c.top4) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="panel__note">{{ 'TFTPROFILE.COMPS_RULE' | translate }}</p>
+          </section>
+        }
+        @default {
+          <section class="history" [attr.aria-busy]="gamesLoading()">
+            <h2 class="section-title">{{ 'PROFILE.HISTORY' | translate }}</h2>
+            @for (g of tab() === 'apercu' ? recent() : setGames(); track g.id) {
+              @let me_ = me(g);
+              @let open = expanded() === g.id;
+              <article class="game" [class]="'game game--' + tone(g, me_)" [class.is-open]="open">
+                <div class="game__row" (click)="toggle(g.id)">
+                  <div class="game__place">
+                    <span class="game__rank">{{ ordinal(place(g, me_)) }}</span>
+                    <span class="game__meta">
+                      <strong>{{ queueKey(g.queue) | translate }}</strong>
+                      <span>{{ u.ago(g.start, now()) }}</span>
+                      <span>{{ u.duration(g.duration) }} · {{ round(me_.lastRound) }}</span>
+                      <span class="game__level">{{ 'TFTPROFILE.LEVEL' | translate: { level: me_.level } }}</span>
+                    </span>
+                  </div>
+                  <div class="game__board">
+                    <ul class="traits">
+                      @for (t of activeTraits(me_); track t.id) {
+                        <li><app-tft-trait [trait]="traitIcon(t.id)" [count]="t.count" [style]="t.style" /></li>
+                      }
+                    </ul>
+                    <ul class="units">
+                      @for (un of me_.units; track $index) {
+                        <li><app-tft-champ [champion]="champion(un[0])" [size]="40" [stars]="un[1]" [items]="itemsOf(un[2])" /></li>
+                      }
+                    </ul>
+                    @if (me_.augments.length) {
+                      <ul class="augments" [attr.aria-label]="'TFTPROFILE.AUGMENTS' | translate">
+                        @for (a of me_.augments; track $index) {
+                          @let aug = augment(a);
+                          <li class="augment">
+                            @if (aug.icon) {
+                              <img [src]="aug.icon" alt="" width="20" height="20" loading="lazy" />
+                            }
+                            {{ aug.name }}
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </div>
+                  <button type="button" class="game__toggle" [attr.aria-expanded]="open" [attr.aria-controls]="'game-' + g.id" [attr.aria-label]="'TFTPROFILE.LOBBY' | translate" (click)="$event.stopPropagation(); toggle(g.id)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                  </button>
+                </div>
+                @if (open) {
+                  <div class="lobby" [id]="'game-' + g.id">
+                    <h3 class="card__eyebrow">{{ 'TFTPROFILE.LOBBY' | translate }}</h3>
+                    <ol class="lobby__list">
+                      @for (pl of lobby(g); track pl.puuid) {
+                        <li class="lobby__player" [class.is-me]="pl.puuid === puuid()">
+                          <span class="lobby__place" [class]="'lobby__place place--' + tone(g, pl)">{{ ordinal(place(g, pl)) }}</span>
+                          <span class="lobby__name">
+                            @if (profileLink(pl); as href) { <a [routerLink]="href">{{ pl.name }}</a> } @else { {{ pl.name || ('PROFILE.HIDDEN_PLAYER' | translate) }} }
+                          </span>
+                          <span class="lobby__level">{{ pl.level }}</span>
+                          <span class="lobby__traits">
+                            @for (t of mainTraits(pl); track t.id) {
+                              <app-tft-trait [trait]="traitIcon(t.id)" [count]="t.count" [style]="t.style" />
+                            }
+                          </span>
+                          <span class="lobby__units">
+                            @for (un of pl.units; track $index) {
+                              <app-tft-champ [champion]="champion(un[0])" [size]="30" [stars]="un[1]" [items]="itemsOf(un[2])" />
+                            }
+                          </span>
+                        </li>
+                      }
+                    </ol>
+                  </div>
+                }
+              </article>
+            } @empty {
+              @if (gamesLoading()) {
+                <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+              } @else {
+                <div class="empty">
+                  <p class="empty__title">{{ 'PROFILE.NO_GAMES_TITLE' | translate }}</p>
+                  <p>{{ 'TFTPROFILE.NO_GAMES' | translate }}</p>
+                </div>
+              }
+            }
+            @if (hasMore() && games().length) {
+              <button type="button" class="more" [disabled]="gamesLoading()" (click)="loadGames()">{{ (gamesLoading() ? 'PROFILE.LOADING' : 'PROFILE.MORE_GAMES') | translate }}</button>
+            }
+          </section>
+        }
+      }
+    </div>
+  </div>
+} @else {
+  <div class="skeleton skeleton--page" aria-hidden="true"><span></span><span></span><span></span></div>
+  <p class="sr-only" role="status">{{ 'PROFILE.LOADING' | translate }}</p>
+}

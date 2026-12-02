@@ -1,0 +1,126 @@
+name: TFT stats
+
+# Collection of TFT ranked (1100) and Double Up (1160) games (Riot API) on EUW1, KR and NA1, current and previous patch,
+# then comps, champion and item statistics (tools/tft-stats/README.md):
+#   03:47 and 15:47 UTC  crawl (45 min) + aggregation, upload to the public R2 bucket (prefix tft/stats/),
+#                        commit of the prerendered subset (Platinum+ files and meta.json).
+# Nothing calls a TFT API while the repository variable TFT_RIOT_API_ENABLED is not 'true': the run ends in success
+# without any request (docs/ACTIVATION_TFT.md). The site shows the statistics only once TFT_STATS_PUBLIC is 'true'.
+# Secrets: RIOT_API_KEY_TFT (optional: separate key of the TFT product, RIOT_API_KEY otherwise), R2_ACCOUNT_ID,
+# R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET (private state, prefix tft-stats/). Variable: R2_PUBLIC_BUCKET.
+
+on:
+  schedule:
+    - cron: '47 3 * * *'
+    - cron: '47 15 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'full = crawl + publish; crawl; publish; smoke = key check; count = players per tier; coverage'
+        type: choice
+        options: [full, crawl, publish, smoke, count, coverage]
+        default: full
+      budget_minutes:
+        description: Crawl time budget (minutes, 330 at most)
+        default: '45'
+      platforms:
+        description: Platforms (comma separated, empty = EUW1,KR,NA1)
+        default: ''
+
+concurrency:
+  group: tft-stats
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule' || !github.event.repository.private
+    timeout-minutes: 355
+    env:
+      TFT_RIOT_API_ENABLED: ${{ vars.TFT_RIOT_API_ENABLED || 'false' }}
+      TFT_DATA_SOURCE: riot
+      RIOT_API_KEY_TFT: ${{ secrets.RIOT_API_KEY_TFT }}
+      RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_PUBLIC_BUCKET: ${{ vars.R2_PUBLIC_BUCKET }}
+      MODE: ${{ inputs.mode || 'full' }}
+      TFT_STATS_BUDGET_MINUTES: ${{ inputs.budget_minutes || '45' }}
+      TFT_STATS_PLATFORMS: ${{ inputs.platforms || '' }}
+    steps:
+      - name: TFT API enabled?
+        id: gate
+        run: |
+          if [ "$TFT_RIOT_API_ENABLED" = "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "TFT_RIOT_API_ENABLED is not true: no TFT API call (docs/ACTIVATION_TFT.md)." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: 22.x
+
+      - name: Install (tft-stats and the shared Riot client of lol-stats)
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          npm ci --prefix tools/lol-stats
+          npm ci --prefix tools/tft-stats
+
+      - name: Riot key and limits check
+        if: steps.gate.outputs.run == 'true' && env.MODE == 'smoke'
+        working-directory: tools/tft-stats
+        run: node src/cli.ts smoke
+
+      - name: Count players per tier
+        if: steps.gate.outputs.run == 'true' && env.MODE == 'count'
+        working-directory: tools/tft-stats
+        run: node src/cli.ts count
+
+      - name: Tests
+        if: steps.gate.outputs.run == 'true' && (env.MODE == 'full' || env.MODE == 'crawl' || env.MODE == 'publish')
+        working-directory: tools/tft-stats
+        run: npm test
+
+      - name: Crawl (current and previous patch, state saved to R2 every 5 min)
+        if: steps.gate.outputs.run == 'true' && (env.MODE == 'full' || env.MODE == 'crawl')
+        working-directory: tools/tft-stats
+        run: node src/cli.ts crawl
+
+      - name: Aggregate and publish (public R2 bucket + prerendered subset in Git)
+        if: steps.gate.outputs.run == 'true' && (env.MODE == 'full' || env.MODE == 'publish') && env.R2_PUBLIC_BUCKET != ''
+        working-directory: tools/tft-stats
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: node src/cli.ts publish
+
+      - name: Coverage (when to switch TFT_STATS_PUBLIC on)
+        if: steps.gate.outputs.run == 'true' && (env.MODE == 'full' || env.MODE == 'publish' || env.MODE == 'coverage')
+        working-directory: tools/tft-stats
+        run: |
+          { echo '### TFT coverage'; echo '```'; node src/cli.ts coverage; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the data if it changed
+        if: steps.gate.outputs.run == 'true' && (env.MODE == 'full' || env.MODE == 'publish')
+        run: |
+          git add public/data/tft/stats
+          if git diff --cached --quiet; then
+            echo "No data change."
+          else
+            # Data commits are authored as the project owner (authorised by HatoTV).
+            git config user.name "HatoTV"
+            git config user.email "171453592+HatoTV@users.noreply.github.com"
+            git commit -m "Data: TFT stats $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+          fi

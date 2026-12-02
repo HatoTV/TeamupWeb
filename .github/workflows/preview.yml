@@ -70,4 +70,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           URL: ${{ steps.upload.outputs.url }}
           PR: ${{ github.event.pull_request.number }}
-        run: gh pr comment "$PR" --repo "${{ github.repository }}" --edit-last --body "Preview: $URL" || gh pr comment "$PR" --repo "${{ github.repository }}" --body "Preview: $URL"
+          REPO: ${{ github.repository }}
+        run: |
+          body="Preview: $URL"
+          gh pr comment "$PR" --repo "$REPO" --edit-last --body "$body" || gh pr comment "$PR" --repo "$REPO" --body "$body"

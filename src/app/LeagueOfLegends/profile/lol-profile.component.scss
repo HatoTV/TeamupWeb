@@ -266,6 +266,16 @@
   }
 }
 
+.tabs__badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-tag);
+  background: var(--color-gold);
+  color: var(--color-on-gold);
+  font-size: 10px;
+  vertical-align: 2px;
+}
+
 .notice {
   margin: 16px 36px 0;
   padding: 10px 14px;
@@ -470,6 +480,7 @@
   }
 }
 
+.roles__link,
 .roles__name {
   display: flex;
   align-items: center;

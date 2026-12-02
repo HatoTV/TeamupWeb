@@ -91,6 +91,8 @@ export interface RadarAxisView {
   refValue: string;
   refPct: number;
   refPctText: string;
+  /** No value for the player on this axis (« — »): no dot, and no polygon. */
+  missing?: boolean;
 }
 
 const VIEW = { x: -175, y: -150, w: 350, h: 300 };
@@ -116,11 +118,17 @@ const LABEL_RADIUS = 110;
           <line class="grid" x1="0" y1="0" [attr.x2]="pt(i, 100).x" [attr.y2]="pt(i, 100).y" />
         }
         <polygon class="median" [attr.points]="ring(50)" />
-        <polygon class="ref" [class.ref--dashed]="refKind() === 'rank'" [attr.data-kind]="refKind()" [attr.points]="shape('refPct')" />
-        <polygon class="me" [attr.points]="shape('pct')" />
+        @if (showRef()) {
+          <polygon class="ref" [class.ref--dashed]="refKind() === 'rank'" [attr.data-kind]="refKind()" [attr.points]="shape('refPct')" />
+        }
+        @if (complete()) {
+          <polygon class="me" [attr.points]="shape('pct')" />
+        }
         @for (a of axes(); track a.key; let i = $index) {
+          @if (!a.missing) {
           <circle class="me-dot" [class.is-active]="active() === i" [attr.r]="active() === i ? 5 : 3.5" [attr.cx]="pt(i, a.pct).x" [attr.cy]="pt(i, a.pct).y" />
           <circle class="hit" r="14" [attr.cx]="pt(i, a.pct).x" [attr.cy]="pt(i, a.pct).y" (pointerenter)="active.set(i)" (pointerleave)="active.set(null)" />
+          }
         }
       </svg>
       @for (a of axes(); track a.key; let i = $index) {
@@ -154,7 +162,9 @@ const LABEL_RADIUS = 110;
     </div>
     <p class="legend">
       <span><i class="key key--me"></i>{{ meName() }}</span>
-      <span><i class="key" [attr.data-kind]="refKind()"></i>{{ refName() }}</span>
+      @if (showRef()) {
+        <span><i class="key" [attr.data-kind]="refKind()"></i>{{ refName() }}</span>
+      }
       <span><i class="key key--median"></i>{{ medianName() }}</span>
     </p>
   `,
@@ -192,9 +202,6 @@ const LABEL_RADIUS = 110;
       stroke: var(--chart-challenger);
       &[data-kind='rank'] {
         stroke: var(--chart-rank);
-      }
-      &[data-kind='pro'] {
-        stroke: var(--chart-pro);
       }
       &--dashed {
         stroke-dasharray: 5 4;
@@ -289,9 +296,6 @@ const LABEL_RADIUS = 110;
       &[data-kind='rank'] {
         border-top: 2px dashed var(--chart-rank);
       }
-      &[data-kind='pro'] {
-        border-top-color: var(--chart-pro);
-      }
       &--me {
         width: 10px;
         height: 10px;
@@ -315,8 +319,11 @@ export class RadarChartComponent {
   readonly label = input.required<string>();
   readonly meName = input.required<string>();
   readonly refName = input.required<string>();
-  readonly refKind = input<'rank' | 'challenger' | 'pro'>('rank');
+  readonly refKind = input<'rank' | 'challenger'>('rank');
   readonly medianName = input.required<string>();
+  /** The reference polygon is drawn only when the reference has its 6 axes. */
+  readonly showRef = input(true);
+  protected readonly complete = computed(() => this.axes().every((a) => !a.missing));
   protected readonly active = signal<number | null>(null);
   protected readonly viewBox = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`;
   protected readonly labelRadius = LABEL_RADIUS;

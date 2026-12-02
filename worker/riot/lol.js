@@ -15,7 +15,8 @@ import {
 } from '../../src/app/core/riot/riot-id.ts';
 import { RiotError, riotGet } from './client.js';
 import { ShortCache, errorResponse, isExcluded, json } from './http.js';
-import { compactLolMatch, ownerRow } from './lol-compact.js';
+import { COMPACT_VERSION, compactLolMatch, ownerRow } from './lol-compact.js';
+import { progression, timelines } from './lol-progression.js';
 
 const ACCOUNT_TTL = 3600;
 const PROFILE_TTL = 300;
@@ -35,21 +36,21 @@ const RANKED_QUEUES = { solo: 'RANKED_SOLO_5x5', flex: 'RANKED_FLEX_SR' };
 const APEX = ['CHALLENGER', 'GRANDMASTER', 'MASTER'];
 const APEX_PATH = { CHALLENGER: 'challengerleagues', GRANDMASTER: 'grandmasterleagues', MASTER: 'masterleagues' };
 
-class BadRequest extends Error {}
+export class BadRequest extends Error {}
 
-function platformOf(params) {
+export function platformOf(params) {
   const platform = platformBySlug(params.get('region'));
   if (!platform) throw new BadRequest('region');
   return platform;
 }
 
-function puuidOf(params) {
+export function puuidOf(params) {
   const puuid = params.get('puuid');
   if (!isValidPuuid(puuid)) throw new BadRequest('puuid');
   return puuid;
 }
 
-async function checkNotExcluded(puuid, idKey) {
+export async function checkNotExcluded(puuid, idKey) {
   if (await isExcluded({ puuid, riotIdKey: idKey })) throw new RiotError(410, 'excluded');
 }
 
@@ -129,8 +130,11 @@ async function profile(env, cache, params, ctx) {
       cache.delete(profileKey),
       cache.delete(`lol/live/${platform.id}/${account.puuid}`),
       ...Object.keys(LOL_QUEUES).map((q) => cache.delete(`lol/ids/${platform.id}/${account.puuid}/${q}/0`)),
+      ...['solo', 'flex'].flatMap((q) => [20, 50].map((n) => cache.delete(`lol/ids/${platform.id}/${account.puuid}/${q}/n${n}`))),
     ]);
     await cache.put(refreshKey, { at: Date.now() }, REFRESH_INTERVAL_S);
+    // « Update » also invalidates the Progression results of this profile (their key carries this version).
+    await cache.put(`lol/prog-ver/${platform.id}/${account.puuid}`, { v: Date.now() }, 30 * 24 * 3600);
   }
 
   const data = await cache.getOrLoad(
@@ -185,11 +189,14 @@ async function matchIds(env, cache, params, ctx) {
   return json({ ids: Array.isArray(ids) ? ids.filter(isValidMatchId) : [] });
 }
 
-/** Compact match from R2, or from Riot (then stored). */
+/** Compact match from R2, or from Riot (then stored). A match stored in an older compact format is fetched again once. */
 export async function loadMatch(env, platform, matchId, ctx) {
   const key = `lol/m/${matchId}.json`;
   const stored = env.PROFILES ? await env.PROFILES.get(key) : null;
-  if (stored) return stored.json();
+  if (stored) {
+    const m = await stored.json();
+    if ((m.cv ?? 1) >= COMPACT_VERSION) return m;
+  }
   const dto = await riotGet(env, { host: platform.matches, path: `/lol/match/v5/matches/${matchId}`, method: 'match', ctx });
   const match = compactLolMatch(dto);
   if (!match) {
@@ -242,6 +249,11 @@ async function season(env, params) {
   const platform = platformOf(params);
   const puuid = puuidOf(params);
   await checkNotExcluded(puuid);
+  return json(await seasonRows(env, platform, puuid));
+}
+
+/** The owner's rows of the cached matches of the current season (major game version of the newest game). */
+export async function seasonRows(env, platform, puuid) {
   const rows = [];
   if (env.PROFILES) {
     let cursor;
@@ -260,7 +272,7 @@ async function season(env, params) {
   }
   // Season = major game version of the newest game (26.x for 2026).
   const major = rows.reduce((m, r) => Math.max(m, Number(String(r.v).split('.')[0]) || 0), 0);
-  return json({ season: major || null, rows: rows.filter((r) => Number(String(r.v).split('.')[0]) === major) });
+  return { season: major || null, rows: rows.filter((r) => Number(String(r.v).split('.')[0]) === major) };
 }
 
 /** GET /api/lol/masteries?region&puuid */
@@ -401,6 +413,8 @@ const ROUTES = {
   live: (env, cache, params, ctx) => live(env, cache, params, ctx),
   ladder: (env, cache, params, ctx) => ladder(env, cache, params, ctx),
   timeline: (env, cache, params, ctx) => timeline(env, cache, params, ctx),
+  timelines: (env, cache, params, ctx) => timelines(env, params, ctx),
+  progression: (env, cache, params, ctx) => progression(env, cache, params, ctx),
 };
 
 /** `/api/lol/{endpoint}` */

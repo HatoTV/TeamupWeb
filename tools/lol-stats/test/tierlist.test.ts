@@ -194,12 +194,13 @@ describe('crawl of a sampled band', () => {
         budgetMinutes: 60,
         maxGames: 0,
         pools: { low: { pages: 1, games: 3, gamesPerPlayer: 4 }, mid: { pages: 1, games: 0, gamesPerPlayer: 4 } },
+        bandTimelineShare: 0, // no timeline subsample for the Progression references in this test
       });
       const [report] = await crawl(config, { client, store, ddragon: new DataDragon(ddragonFetch), now: clock.now });
       assert.deepEqual(report!.bands, { low: { players: 1, crawled: 1, newGames: 3 } });
       assert.equal(report!.newGames, 3);
       assert.ok(calls.some((c) => c.includes('/ids') && c.includes('count=4')), 'at most 4 games per sampled player');
-      assert.ok(!calls.some((c) => c.includes('/timeline')), 'no timeline for a game without an Emerald+ player');
+      assert.ok(!calls.some((c) => c.includes('/timeline')), 'no timeline for a game without an Emerald+ player (share 0)');
       assert.ok(!calls.some((c) => c.includes('PLATINUM')), 'band without budget not listed');
       assert.ok(!calls.some((c) => c.includes('GOLD/I?page=2') || (c.includes('GOLD/I?') && c.includes('page=2'))), 'one page per division');
 

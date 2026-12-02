@@ -4,6 +4,9 @@ import { dirname, join, relative, sep } from 'node:path';
 import { aggregate } from './aggregate/aggregate.ts';
 import { TierListCounter } from './aggregate/tierlist.ts';
 import { NormsCounter } from './aggregate/norms.ts';
+import { RoleRefsCounter, type RoleRefsJson } from './aggregate/role-refs.ts';
+import { PROGRESSION_SETTINGS } from '../../../src/app/LeagueOfLegends/profile/progression/role-stats.config.ts';
+import { ROLES, type Role } from './extract/game.ts';
 import type { Names } from './aggregate/summary.ts';
 import { TIER_FILTERS, type Config } from './config.ts';
 import { gamesPrefix, resolvePatches, type PatchMeta } from './crawl.ts';
@@ -124,6 +127,7 @@ export async function aggregatePatch(
   const names = await namesFor(ddragon, meta.version);
   const tierList = new TierListCounter();
   const norms = new NormsCounter();
+  const refs = newRoleRefsCounter(config);
   const out = await aggregate({
     patch: meta.patch,
     platforms: config.platforms,
@@ -131,6 +135,7 @@ export async function aggregatePatch(
     onGame: (game) => {
       tierList.add(game);
       norms.add(game);
+      refs.add(game);
     },
     previous,
     names,
@@ -152,6 +157,7 @@ export async function aggregatePatch(
   for (const index of out.indexes) writeJson(join(scopeDir(config.outputDir, index.patch, index.filter, index.region), 'index.json'), indexSchema.parse(index));
   writeTierLists(config, meta.patch, tierList.files(meta.patch, config));
   writeNorms(config, meta.patch, norms);
+  await writeRoleRefs(config, store, meta.patch, previousPatch, refs);
 
   const totals = Object.fromEntries(out.totals);
   await putJson(store, publishedKey(meta.patch), { parts: keys.length, totals, files: out.files.length, format: FORMAT } satisfies Published);
@@ -192,6 +198,56 @@ export async function pruneStatePatches(store: StateStore, keep: ReadonlySet<str
 }
 
 const PATCHES_TO_SCAN = 12;
+
+export const newRoleRefsCounter = (config: Config) =>
+  new RoleRefsCounter({
+    minPlayerGames: PROGRESSION_SETTINGS.minPlayerGames,
+    minTimelineGames: REFS_MIN_TIMELINE_GAMES,
+    minTierPlayers: REFS_MIN_TIER_PLAYERS,
+    challengerPlatforms: config.challengerPlatforms,
+  });
+
+/** A player's timeline stat counts from this many games with a timeline (sampled bands download a share of them). */
+const REFS_MIN_TIMELINE_GAMES = 3;
+/** A tier mean (and the Challenger + GM reference) needs this many players. */
+const REFS_MIN_TIER_PLAYERS = 20;
+
+/**
+ * Writes `{refsDir}/{patch}.json` (references of the Progression tab) and its index. A role with fewer than
+ * `refsMinPlayers` players on this patch also takes the previous patch's games (2 latest patches).
+ */
+export async function writeRoleRefs(config: Config, store: StateStore, patch: string, previousPatch: string | null, refs: RoleRefsCounter): Promise<RoleRefsJson | null> {
+  const small = new Set(Object.entries(refs.populations()).filter(([, n]) => n < config.refsMinPlayers).map(([r]) => r as Role));
+  if (small.size && previousPatch) {
+    refs.onlyRoles = small;
+    for await (const game of storedGames(store, await store.list(gamesPrefix(previousPatch)))) refs.add(game);
+    refs.onlyRoles = null;
+  }
+  const file = refs.file(patch);
+  if (!ROLES.some((r) => file.roles[r])) return null;
+  writeJson(join(config.refsDir, `${patch}.json`), file);
+  writeRefsIndex(config);
+  for (const role of ROLES) {
+    const s = file.samples[role] ?? {};
+    const players = Object.values(s).reduce((n, x) => n + (x?.players ?? 0), 0);
+    const timeline = Object.values(s).reduce((n, x) => n + (x?.timelineGames ?? 0), 0);
+    console.log(`Refs ${patch} ${role}: ${players} players (${(file.patches[role] ?? []).join('+')}), ${timeline} games with a timeline`);
+  }
+  return file;
+}
+
+/** `{refsDir}/index.json`: patches with Progression references, newest first. */
+export function writeRefsIndex(config: Config): void {
+  const patches = (existsSync(config.refsDir) ? readdirSync(config.refsDir) : [])
+    .filter((f) => /^d+.d+.json$/.test(f))
+    .map((f) => f.replace(/.json$/, ''))
+    .sort((a, b) => {
+      const [a1, a2] = a.split('.').map(Number);
+      const [b1, b2] = b.split('.').map(Number);
+      return b1! - a1! || b2! - a2!;
+    });
+  writeJson(join(config.refsDir, 'index.json'), { patches });
+}
 
 /** Writes `{normsDir}/{patch}.json` when the patch has games with performance data (records from 2026-12-02). */
 export function writeNorms(config: Config, patch: string, norms: NormsCounter): void {
@@ -314,6 +370,10 @@ export async function publish(config: Config, store: StateStore, publicStore: St
     if (file !== 'index.json' && !keep.has(file.replace(/\.json$/, ''))) rmSync(join(config.normsDir, file), { force: true });
   }
   writeNormsIndex(config);
+  for (const file of existsSync(config.refsDir) ? readdirSync(config.refsDir) : []) {
+    if (file !== 'index.json' && !keep.has(file.replace(/.json$/, ''))) rmSync(join(config.refsDir, file), { force: true });
+  }
+  writeRefsIndex(config);
   const staticDir = join(config.outputDir, '..', 'static');
   const keepVersions = new Set(metas.map((m) => m.version));
   for (const dir of existsSync(staticDir) ? readdirSync(staticDir) : []) {

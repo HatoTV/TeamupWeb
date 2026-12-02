@@ -223,8 +223,9 @@ export async function crawlPlatform(
         tier = lowerTier(tier, known);
         if (BUILD_TIERS.includes(known)) buildTierPlayer = true;
       }
-      // The timeline (items, skills) only feeds the builds, i.e. the players of the complete collection.
-      const light = run.gamesPerPlayer !== null && !buildTierPlayer;
+      // The timeline feeds the builds (players of the complete collection) and the timeline stats of the Progression
+      // references: a sampled band downloads it for a share of its games only (LOL_STATS_BAND_TIMELINE_SHARE).
+      const light = run.gamesPerPlayer !== null && !buildTierPlayer && Math.random() >= config.bandTimelineShare;
       const t = light ? { metadata: m.metadata, info: { frames: [] } } : await fetchTimeline(client, platform, id);
       if (!t) {
         skipped.missing = (skipped.missing ?? 0) + 1;

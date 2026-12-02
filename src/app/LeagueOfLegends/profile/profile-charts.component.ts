@@ -203,9 +203,6 @@ const LABEL_RADIUS = 110;
       &[data-kind='rank'] {
         stroke: var(--chart-rank);
       }
-      &[data-kind='pro'] {
-        stroke: var(--chart-pro);
-      }
       &--dashed {
         stroke-dasharray: 5 4;
       }
@@ -299,9 +296,6 @@ const LABEL_RADIUS = 110;
       &[data-kind='rank'] {
         border-top: 2px dashed var(--chart-rank);
       }
-      &[data-kind='pro'] {
-        border-top-color: var(--chart-pro);
-      }
       &--me {
         width: 10px;
         height: 10px;
@@ -325,7 +319,7 @@ export class RadarChartComponent {
   readonly label = input.required<string>();
   readonly meName = input.required<string>();
   readonly refName = input.required<string>();
-  readonly refKind = input<'rank' | 'challenger' | 'pro'>('rank');
+  readonly refKind = input<'rank' | 'challenger'>('rank');
   readonly medianName = input.required<string>();
   /** The reference polygon is drawn only when the reference has its 6 axes. */
   readonly showRef = input(true);

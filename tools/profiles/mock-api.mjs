@@ -148,6 +148,7 @@ const REFS = {
   generatedAt: new Date().toISOString(),
   quantiles: Array.from({ length: 101 }, (_, i) => i),
   challengerPlatforms: ['EUW1', 'KR'],
+  apexTiers: ['CHALLENGER', 'GRANDMASTER'],
   roles: Object.fromEntries(
     LOL_ROLES.map((role) => [
       role,
@@ -166,7 +167,6 @@ const REFS = {
     ])
   ),
   samples: {},
-  pros: null,
 };
 
 const send = (res, status, body, headers = {}) => {

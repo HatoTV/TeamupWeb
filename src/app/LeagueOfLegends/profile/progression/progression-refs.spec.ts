@@ -1,15 +1,12 @@
-import { PUBLIC_FLAGS } from '../../../core/public-flags';
 import {
   MapZones,
   RefStat,
   RoleRefs,
   deathsByZone,
-  defaultReference,
   firstLast,
   mapPosition,
   nextTarget,
   priorities,
-  prosVisible,
   resolveView,
   roleFromSlug,
   statPercentile,
@@ -21,9 +18,9 @@ const Q = Array.from({ length: 101 }, (_, i) => i);
 /** Distribution uniform from 0 to `max`: value at percentile p = p × max / 100. */
 const uniform = (max: number, tiers: RefStat['tiers'] = {}): RefStat => ({ q: Q.map((p) => (p * max) / 100), players: 1000, tiers, challenger: max * 0.8, challengerTop: max * 0.9 });
 
-function refs(pros: RoleRefs['pros'] = null): RoleRefs {
+function refs(): RoleRefs {
   const stats = Object.fromEntries(STAT_KEYS.map((k) => [k, uniform(10, { DIAMOND: 6, MASTER: 7, CHALLENGER: 8 })])) as Record<StatKey, RefStat>;
-  return { patch: '16.23', patches: {}, generatedAt: '', quantiles: Q, challengerPlatforms: ['EUW1', 'KR'], roles: { MIDDLE: { players: 1000, stats } }, samples: {}, pros };
+  return { patch: '16.23', patches: {}, generatedAt: '', quantiles: Q, challengerPlatforms: ['EUW1', 'KR'], apexTiers: ['CHALLENGER', 'GRANDMASTER'], roles: { MIDDLE: { players: 1000, stats } }, samples: {} };
 }
 
 describe('Progression references', () => {
@@ -35,14 +32,13 @@ describe('Progression references', () => {
     expect(statPercentile('csPerMin', 5, undefined, Q)).toBeNull();
   });
 
-  it('targets: next tier, Challenger for Master and Grandmaster, pros or the best Challenger quarter', () => {
-    expect(nextTarget('GOLD', false)).toEqual({ kind: 'tier', tier: 'PLATINUM' });
-    expect(nextTarget('DIAMOND', true)).toEqual({ kind: 'tier', tier: 'MASTER' });
-    expect(nextTarget('MASTER', false)).toEqual({ kind: 'tier', tier: 'CHALLENGER' });
-    expect(nextTarget('GRANDMASTER', true)).toEqual({ kind: 'tier', tier: 'CHALLENGER' });
-    expect(nextTarget('CHALLENGER', true)).toEqual({ kind: 'pros' });
-    expect(nextTarget('CHALLENGER', false)).toEqual({ kind: 'challenger-top' });
-    expect(nextTarget(null, false)).toBeNull();
+  it('targets: next tier, Challenger + GM for Master, its best quarter for Grandmaster and Challenger', () => {
+    expect(nextTarget('GOLD')).toEqual({ kind: 'tier', tier: 'PLATINUM' });
+    expect(nextTarget('DIAMOND')).toEqual({ kind: 'tier', tier: 'MASTER' });
+    expect(nextTarget('MASTER')).toEqual({ kind: 'tier', tier: 'CHALLENGER' });
+    expect(nextTarget('GRANDMASTER')).toEqual({ kind: 'challenger-top' });
+    expect(nextTarget('CHALLENGER')).toEqual({ kind: 'challenger-top' });
+    expect(nextTarget(null)).toBeNull();
   });
 
   it('priorities: weight × positive percentile gap to the target, 3 best', () => {
@@ -62,16 +58,6 @@ describe('Progression references', () => {
     expect(list[0]!.guide).toBe('/lol/wavemanagement');
     // Nothing below the target: no priority (the page says « above the average on the 6 stats »).
     expect(priorities('MIDDLE', { csPerMin: { mean: 9 } }, refs(), { kind: 'tier', tier: 'MASTER' })).toEqual([]);
-  });
-
-  it('pros: hidden when the flag is false, Challenger is then the default reference', () => {
-    const withPros = refs({ competition: 'LEC', period: '2026', roles: { MIDDLE: { csPerMin: 9 } } });
-    expect(PUBLIC_FLAGS.proStats).toBeFalse(); // local and test builds: flag off
-    expect(prosVisible(false, withPros)).toBeFalse();
-    expect(prosVisible(true, refs())).toBeFalse(); // flag on but no pro data published
-    expect(prosVisible(true, withPros)).toBeTrue();
-    expect(defaultReference(false)).toBe('challenger');
-    expect(defaultReference(true)).toBe('pros');
   });
 
   it('chart / bars toggle: URL parameter first, then the stored choice, radar by default', () => {

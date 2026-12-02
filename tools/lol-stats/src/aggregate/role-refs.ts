@@ -13,10 +13,14 @@ import {
  *     needs `minTimelineGames` games with a timeline), all tiers together;
  *   - percentiles: quantiles 0 to 100 of those player means, per role and stat (the page interpolates, and inverts
  *     a « lower is better » stat);
- *   - tier mean = mean of the player means of the tier; Challenger = Challenger players of `challengerPlatforms`;
- *     « Challenger top » = mean of the best quarter of them (target of a Challenger player without pros).
+ *   - tier mean = mean of the player means of the tier;
+ *   - `challenger` = mean of the Challenger AND Grandmaster players of `challengerPlatforms` (APEX_REF_TIERS);
+ *     `challengerTop` = mean of the best quarter of them (target of a Grandmaster or Challenger player).
  * A player is only counted under his own tier (players of the collected lists; the others have no tier).
  */
+/** Tiers of the « Challenger + GM » reference. */
+export const APEX_REF_TIERS: readonly SampledTier[] = ['CHALLENGER', 'GRANDMASTER'];
+
 export const REF_QUANTILES = Array.from({ length: 101 }, (_, i) => i);
 
 export interface RefStat {
@@ -24,6 +28,7 @@ export interface RefStat {
   q: number[];
   players: number;
   tiers: Partial<Record<SampledTier, number>>;
+  /** Challenger + Grandmaster players of `challengerPlatforms`. */
   challenger: number | null;
   challengerTop: number | null;
 }
@@ -35,18 +40,11 @@ export interface RoleRefsJson {
   generatedAt: string;
   quantiles: number[];
   challengerPlatforms: string[];
+  /** Tiers mixed in the `challenger` reference. */
+  apexTiers: SampledTier[];
   roles: Partial<Record<Role, { players: number; stats: Partial<Record<StatKey, RefStat>> }>>;
   /** Sample sizes: players in the population and games, per role and tier (timeline: games with a timeline). */
   samples: Partial<Record<Role, Partial<Record<SampledTier, { players: number; games: number; timelineGames: number }>>>>;
-  /** Pros (ProStatsSource): null while PRO_STATS_ENABLED is false. */
-  pros: ProRefs | null;
-}
-
-export interface ProRefs {
-  competition: string;
-  period: string;
-  /** Role means; a stat that cannot be computed exactly like the site's is absent (« — »). */
-  roles: Partial<Record<Role, Partial<Record<StatKey, number>>>>;
 }
 
 export interface RoleRefsOptions {
@@ -112,7 +110,7 @@ export class RoleRefsCounter {
     return out;
   }
 
-  file(patch: string, pros: ProRefs | null, generatedAt = new Date().toISOString()): RoleRefsJson {
+  file(patch: string, generatedAt = new Date().toISOString()): RoleRefsJson {
     const { minPlayerGames, minTimelineGames, minTierPlayers, challengerPlatforms } = this.options;
     const byRole = new Map<Role, PlayerAcc[]>();
     for (const [key, acc] of this.players) {
@@ -148,7 +146,7 @@ export class RoleRefsCounter {
           const list = means.filter((m) => SAMPLED_TIERS[m.a.tier] === tier).map((m) => m.v);
           if (list.length >= minTierPlayers) tiers[tier] = round(mean(list));
         }
-        const chall = means.filter((m) => SAMPLED_TIERS[m.a.tier] === 'CHALLENGER' && challengerPlatforms.includes(m.a.platform)).map((m) => m.v);
+        const chall = means.filter((m) => APEX_REF_TIERS.includes(SAMPLED_TIERS[m.a.tier]!) && challengerPlatforms.includes(m.a.platform)).map((m) => m.v);
         const best = [...chall].sort((x, y) => (STATS[key].lowerIsBetter ? x - y : y - x)).slice(0, Math.max(1, Math.floor(chall.length / 4)));
         stats[key] = {
           q: REF_QUANTILES.map((p) => round(quantile(sorted, p))),
@@ -160,7 +158,7 @@ export class RoleRefsCounter {
       }
       roles[role] = { players: pop.length, stats };
     }
-    return { patch, patches, generatedAt, quantiles: REF_QUANTILES, challengerPlatforms: [...challengerPlatforms], roles, samples, pros };
+    return { patch, patches, generatedAt, quantiles: REF_QUANTILES, challengerPlatforms: [...challengerPlatforms], apexTiers: [...APEX_REF_TIERS], roles, samples };
   }
 }
 

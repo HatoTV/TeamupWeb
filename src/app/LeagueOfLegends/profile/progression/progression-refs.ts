@@ -9,6 +9,7 @@ export interface RefStat {
   q: number[];
   players: number;
   tiers: Partial<Record<Tier, number>>;
+  /** Mean of the Challenger and Grandmaster players (`apexTiers`) of `challengerPlatforms`. */
   challenger: number | null;
   challengerTop: number | null;
 }
@@ -19,9 +20,9 @@ export interface RoleRefs {
   generatedAt: string;
   quantiles: number[];
   challengerPlatforms: string[];
+  apexTiers: Tier[];
   roles: Partial<Record<LolRole, { players: number; stats: Partial<Record<StatKey, RefStat>> }>>;
   samples: Partial<Record<LolRole, Partial<Record<Tier, { players: number; games: number; timelineGames: number }>>>>;
-  pros: { competition: string; period: string; roles: Partial<Record<LolRole, Partial<Record<StatKey, number>>>> } | null;
 }
 
 /** Percentile (0–100) of a value among the players of the role (all tiers); inverted for a « lower is better » stat. */
@@ -33,24 +34,26 @@ export function statPercentile(stat: StatKey, value: number, ref: RefStat | unde
 
 const LADDER: readonly Tier[] = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
 
-/** Target of the « 3 priorities »: the next tier; Challenger for Master and Grandmaster; pros or the best Challenger quarter for Challenger. */
-export type Target = { kind: 'tier'; tier: Tier } | { kind: 'pros' } | { kind: 'challenger-top' };
+/**
+ * Target of the « 3 priorities »: the next tier; the Challenger + GM reference for Master; the best quarter of the
+ * Challenger + GM players for Grandmaster and Challenger.
+ */
+export type Target = { kind: 'tier'; tier: Tier } | { kind: 'challenger-top' };
 
-export function nextTarget(tier: Tier | null, prosActive: boolean): Target | null {
+export function nextTarget(tier: Tier | null): Target | null {
   if (!tier) return null;
-  if (tier === 'CHALLENGER') return prosActive ? { kind: 'pros' } : { kind: 'challenger-top' };
-  if (tier === 'MASTER' || tier === 'GRANDMASTER') return { kind: 'tier', tier: 'CHALLENGER' };
+  if (tier === 'CHALLENGER' || tier === 'GRANDMASTER') return { kind: 'challenger-top' };
+  if (tier === 'MASTER') return { kind: 'tier', tier: 'CHALLENGER' };
   return { kind: 'tier', tier: LADDER[LADDER.indexOf(tier) + 1]! };
 }
 
-/** Value of a reference for a stat (null when it is not published). Challenger = the Challenger reference platforms. */
+/** Value of a reference for a stat (null when it is not published). Challenger = the Challenger + GM reference. */
 export function referenceValue(refs: RoleRefs | null, role: LolRole, stat: StatKey, target: Target | { kind: 'challenger' }): number | null {
-  if (target.kind === 'pros') return refs?.pros?.roles[role]?.[stat] ?? null;
   const ref = refs?.roles[role]?.stats[stat];
   if (!ref) return null;
   if (target.kind === 'challenger') return ref.challenger;
   if (target.kind === 'challenger-top') return ref.challengerTop;
-  // The Challenger tier of the references is the Challenger reference (platforms of LOL_STATS_CHALLENGER_PLATFORMS).
+  // Target « Challenger » (from Master) = the Challenger + GM reference.
   return target.tier === 'CHALLENGER' ? ref.challenger : (ref.tiers[target.tier] ?? null);
 }
 
@@ -165,9 +168,3 @@ export function resolveView(param: string | null, stored: string | null): Profil
   if (param === 'radar' || param === 'barres') return param;
   return stored === 'barres' ? 'barres' : 'radar';
 }
-
-/** Pros are shown (chip, table column, bars marker) only with the PRO_STATS_ENABLED flag AND published pro references. */
-export const prosVisible = (flag: boolean, refs: RoleRefs | null): boolean => flag && !!refs?.pros;
-
-/** Default reference of the radar: pros when they are active, else Challenger. */
-export const defaultReference = (prosActive: boolean): 'pros' | 'challenger' => (prosActive ? 'pros' : 'challenger');

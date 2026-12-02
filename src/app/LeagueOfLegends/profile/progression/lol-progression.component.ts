@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, effect, inje
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { PUBLIC_FLAGS } from '../../../core/public-flags';
 import { ChampionDataService } from '../../../core/data/champion-data.service';
 import { RouteContextService } from '../../../core/route-context.service';
 import { matchupPath } from '../../matchups/matchups-url';
@@ -20,13 +19,11 @@ import {
   ROLE_SLUGS,
   VIEW_STORAGE_KEY,
   deathsByZone,
-  defaultReference,
   firstLast,
   isBetter,
   mapPosition,
   nextTarget,
   priorities,
-  prosVisible,
   referenceValue,
   resolveView,
   roleFromSlug,
@@ -36,7 +33,7 @@ import {
 import { LOL_ROLES, LolRole, PROGRESSION_SETTINGS, ROLE_STATS, STATS, StatKey } from './role-stats.config';
 
 type Period = 20 | 50 | 'season';
-type RefKind = 'rank' | 'challenger' | 'pros';
+type RefKind = 'rank' | 'challenger';
 const PERIOD_PARAM: Record<string, Period> = { '20': 20, '50': 50, saison: 'season' };
 const PERIOD_SLUG: Record<string, string> = { '20': '20', '50': '50', season: 'saison' };
 const ROLE_ICON: Record<LolRole, string> = { TOP: 'top', JUNGLE: 'jungle', MIDDLE: 'mid', BOTTOM: 'adc', UTILITY: 'support' };
@@ -94,13 +91,11 @@ export class LolProgressionComponent {
   /** Season: timelines left out because of the per-request cap (the computation uses the cached ones). */
   protected readonly timelineCap = signal<number | null>(null);
 
-  protected readonly prosActive = computed(() => prosVisible(PUBLIC_FLAGS.proStats, this.refs()));
   private readonly refChoice = signal<RefKind | null>(null);
   protected readonly refKind = computed<RefKind>(() => {
     const c = this.refChoice();
-    if (c === 'pros' && !this.prosActive()) return defaultReference(false);
     if (c === 'rank' && !this.tier()) return 'challenger';
-    return c ?? defaultReference(this.prosActive());
+    return c ?? 'challenger';
   });
   protected readonly trendChoice = signal<StatKey | null>(null);
   protected readonly deathFilter = signal<'all' | 'early' | 'late'>('all');
@@ -109,14 +104,13 @@ export class LolProgressionComponent {
   protected readonly tier = computed<Tier | null>(() => this.ranked()[this.queue()]?.tier ?? null);
   protected readonly role = computed<LolRole | null>(() => this.data()?.role ?? null);
   protected readonly lang = computed(() => this.ctx.lang());
-  protected readonly target = computed<Target | null>(() => nextTarget(this.tier(), this.prosActive()));
+  protected readonly target = computed<Target | null>(() => nextTarget(this.tier()));
 
   protected readonly tierName = computed(() => (this.tier() ? this.translate.instant(`PROFILE.TIERS.${this.tier()}`) : ''));
   protected readonly targetName = computed(() => {
     const t = this.target();
     this.lang();
     if (!t) return '';
-    if (t.kind === 'pros') return this.translate.instant('PROFILE.PROG.PROS');
     if (t.kind === 'challenger-top') return this.translate.instant('PROFILE.PROG.CHALLENGER_TOP');
     return this.translate.instant(`PROFILE.TIERS.${t.tier}`);
   });
@@ -129,15 +123,13 @@ export class LolProgressionComponent {
     if (!d || !role) return [];
     const tier = this.tier();
     const ref = (stat: StatKey, kind: RefKind): number | null =>
-      kind === 'rank' ? (tier ? referenceValue(refs, role, stat, { kind: 'tier', tier }) : null) : referenceValue(refs, role, stat, kind === 'pros' ? { kind: 'pros' } : { kind: 'challenger' });
+      kind === 'rank' ? (tier ? referenceValue(refs, role, stat, { kind: 'tier', tier }) : null) : referenceValue(refs, role, stat, { kind: 'challenger' });
     return ROLE_STATS[role].map(({ stat, weight }) => {
       const value = d.stats[stat]?.mean ?? null;
       const refStat = refs?.roles[role]?.stats[stat];
       const pct = (v: number | null) => (v === null ? null : statPercentile(stat, v, refStat, refs?.quantiles ?? []));
       const rank = ref(stat, 'rank');
       const challenger = ref(stat, 'challenger');
-      const pros = this.prosActive() ? ref(stat, 'pros') : null;
-      const versus = this.prosActive() ? pros : challenger;
       return {
         stat,
         weight,
@@ -148,10 +140,8 @@ export class LolProgressionComponent {
         rankPct: pct(rank),
         challenger,
         challengerPct: pct(challenger),
-        pros,
-        prosPct: pct(pros),
-        gap: value !== null && versus !== null ? value - versus : null,
-        gapBetter: value !== null && versus !== null ? isBetter(stat, value, versus) : false,
+        gap: value !== null && challenger !== null ? value - challenger : null,
+        gapBetter: value !== null && challenger !== null ? isBetter(stat, value, challenger) : false,
       };
     });
   });
@@ -160,8 +150,8 @@ export class LolProgressionComponent {
   protected readonly radarAxes = computed<RadarAxisView[]>(() => {
     const kind = this.refKind();
     return this.rows().map((r) => {
-      const refValue = kind === 'rank' ? r.rank : kind === 'pros' ? r.pros : r.challenger;
-      const refPct = kind === 'rank' ? r.rankPct : kind === 'pros' ? r.prosPct : r.challengerPct;
+      const refValue = kind === 'rank' ? r.rank : r.challenger;
+      const refPct = kind === 'rank' ? r.rankPct : r.challengerPct;
       return {
         key: r.stat,
         name: this.label(r.stat),
@@ -178,12 +168,12 @@ export class LolProgressionComponent {
   /** The reference polygon is drawn only when the 6 axes exist. */
   protected readonly refComplete = computed(() => {
     const kind = this.refKind();
-    return this.rows().every((r) => (kind === 'rank' ? r.rankPct : kind === 'pros' ? r.prosPct : r.challengerPct) !== null);
+    return this.rows().every((r) => (kind === 'rank' ? r.rankPct : r.challengerPct) !== null);
   });
   protected readonly refName = computed(() => {
     this.lang();
     const kind = this.refKind();
-    return kind === 'rank' ? this.translate.instant('PROFILE.RANK_AVG', { tier: this.tierName() }) : this.translate.instant(kind === 'pros' ? 'PROFILE.PROG.PROS' : 'PROFILE.PROG.CHALLENGER');
+    return kind === 'rank' ? this.translate.instant('PROFILE.RANK_AVG', { tier: this.tierName() }) : this.translate.instant('PROFILE.PROG.CHALLENGER');
   });
 
   protected readonly priorityList = computed(() => {

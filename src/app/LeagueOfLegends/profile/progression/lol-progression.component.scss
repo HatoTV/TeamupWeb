@@ -292,13 +292,6 @@
   &--challenger {
     background: var(--chart-challenger);
   }
-
-  &--pro {
-    width: 8px;
-    height: 8px;
-    background: var(--chart-pro);
-    transform: rotate(45deg);
-  }
 }
 
 .pbars {
@@ -390,16 +383,6 @@
   &--target {
     background: var(--chart-rank);
   }
-}
-
-.pbar__diamond {
-  position: absolute;
-  top: -1px;
-  width: 9px;
-  height: 9px;
-  margin-left: -4.5px;
-  background: var(--chart-pro);
-  transform: rotate(45deg);
 }
 
 // The player's dot above everything, ringed with the card colour.

@@ -136,7 +136,7 @@ export interface Config {
   refsDir: string;
   /** Sampled bands: share of their games whose timeline is downloaded anyway (timeline stats of the references). */
   bandTimelineShare: number;
-  /** Platforms of the « Challenger » reference (Progression tab). */
+  /** Platforms of the « Challenger + GM » reference (Progression tab): Challenger and Grandmaster players. */
   challengerPlatforms: string[];
   /** References: a role with fewer players than this on the current patch also takes the previous patch. */
   refsMinPlayers: number;

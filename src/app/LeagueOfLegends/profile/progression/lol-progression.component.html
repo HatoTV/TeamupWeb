@@ -88,11 +88,6 @@
               <button type="button" class="segmented__btn" [class.is-on]="refKind() === 'challenger'" [attr.aria-pressed]="refKind() === 'challenger'" (click)="setRef('challenger')">
                 {{ 'PROFILE.PROG.CHALLENGER' | translate }}
               </button>
-              @if (prosActive()) {
-                <button type="button" class="segmented__btn" [class.is-on]="refKind() === 'pros'" [attr.aria-pressed]="refKind() === 'pros'" (click)="setRef('pros')">
-                  {{ 'PROFILE.PROG.PROS' | translate }}
-                </button>
-              }
             </div>
           </div>
           <app-radar-chart
@@ -102,7 +97,7 @@
             [label]="'PROFILE.PROG.RADAR_LABEL' | translate: { role: roleName, games: d.games, ref: refName() }"
             [meName]="'PROFILE.ME' | translate"
             [refName]="refName()"
-            [refKind]="refKind() === 'rank' ? 'rank' : refKind() === 'pros' ? 'pro' : 'challenger'"
+            [refKind]="refKind()"
             [medianName]="'PROFILE.MEDIAN_KEY' | translate"
           />
         } @else {
@@ -113,9 +108,6 @@
               <span><i class="mark mark--rank"></i>{{ 'PROFILE.RANK_AVG' | translate: { tier: tierName() } }}</span>
             }
             <span><i class="mark mark--challenger"></i>{{ 'PROFILE.PROG.CHALLENGER' | translate }}</span>
-            @if (prosActive()) {
-              <span><i class="mark mark--pro"></i>{{ 'PROFILE.PROG.PROS' | translate }}</span>
-            }
           </p>
           <ul class="pbars">
             @for (row of rows(); track row.stat) {
@@ -149,9 +141,6 @@
                   @if (row.challengerPct !== null) {
                     <span class="pbar__tick pbar__tick--challenger" [style.left.%]="row.challengerPct"></span>
                   }
-                  @if (prosActive() && row.prosPct !== null) {
-                    <span class="pbar__diamond" [style.left.%]="row.prosPct"></span>
-                  }
                   @if (row.pct !== null) {
                     <span class="pbar__dot" [style.left.%]="row.pct"></span>
                   }
@@ -166,9 +155,6 @@
                     @if (row.challenger !== null) {
                       <br />{{ 'PROFILE.PROG.CHALLENGER' | translate }} <b>{{ fmt(row.stat, row.challenger) }}</b> · {{ row.challengerPct === null ? '—' : u.ordinal(row.challengerPct) }}
                     }
-                    @if (prosActive() && row.pros !== null) {
-                      <br />{{ 'PROFILE.PROG.PROS' | translate }} <b>{{ fmt(row.stat, row.pros) }}</b> · {{ row.prosPct === null ? '—' : u.ordinal(row.prosPct) }}
-                    }
                   </span>
                 }
               </li>
@@ -178,9 +164,7 @@
         }
         <p class="note">
           {{ 'PROFILE.PROG.PERCENTILE_NOTE' | translate }}
-          @if (prosActive() && refs()?.pros; as pros) {
-            {{ 'PROFILE.PROG.PROS_NOTE' | translate: { competition: pros.competition, period: pros.period } }}
-          }
+          {{ 'PROFILE.PROG.APEX_NOTE' | translate }}
         </p>
       </section>
 
@@ -200,10 +184,7 @@
                 <th scope="col" class="num me">{{ 'PROFILE.ME' | translate }}</th>
                 <th scope="col" class="num">{{ tier() ? tierName() : ('PROFILE.PROG.RANK' | translate) }}</th>
                 <th scope="col" class="num">{{ 'PROFILE.PROG.CHALLENGER' | translate }}</th>
-                @if (prosActive()) {
-                  <th scope="col" class="num">{{ 'PROFILE.PROG.PROS' | translate }}</th>
-                }
-                <th scope="col" class="num">{{ (prosActive() ? 'PROFILE.PROG.VS_PROS' : 'PROFILE.PROG.VS_CHALLENGER') | translate }}</th>
+                <th scope="col" class="num">{{ 'PROFILE.PROG.VS_CHALLENGER' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -222,10 +203,7 @@
                   <td class="num me" [attr.data-label]="'PROFILE.ME' | translate">{{ row.value === null ? '—' : fmt(row.stat, row.value) }}</td>
                   <td class="num" [attr.data-label]="tierName()">{{ row.rank === null ? '—' : fmt(row.stat, row.rank) }}</td>
                   <td class="num" [attr.data-label]="'PROFILE.PROG.CHALLENGER' | translate">{{ row.challenger === null ? '—' : fmt(row.stat, row.challenger) }}</td>
-                  @if (prosActive()) {
-                    <td class="num" [attr.data-label]="'PROFILE.PROG.PROS' | translate">{{ row.pros === null ? '—' : fmt(row.stat, row.pros) }}</td>
-                  }
-                  <td class="num gap" [attr.data-label]="(prosActive() ? 'PROFILE.PROG.VS_PROS' : 'PROFILE.PROG.VS_CHALLENGER') | translate" [class.is-good]="row.gap !== null && row.gapBetter" [class.is-low]="row.gap !== null && !row.gapBetter">
+                  <td class="num gap" [attr.data-label]="'PROFILE.PROG.VS_CHALLENGER' | translate" [class.is-good]="row.gap !== null && row.gapBetter" [class.is-low]="row.gap !== null && !row.gapBetter">
                     {{ row.gap === null ? '—' : gap(row.stat, row.gap) }}
                   </td>
                 </tr>

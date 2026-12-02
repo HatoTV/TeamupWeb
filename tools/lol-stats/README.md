@@ -50,7 +50,6 @@ La clé Riot est lue dans `tools/lol-stats/.env` (`RIOT_API_KEY=RGAPI-…`, igno
 | `LOL_STATS_BAND_TIMELINE_SHARE` | `0.25` | Part des parties des tranches échantillonnées (Fer → Platine) dont la timeline est quand même téléchargée : stats « chronologie » des références de l'onglet Progression. |
 | `LOL_STATS_CHALLENGER_PLATFORMS` | `EUW1,KR` | Plateformes de la référence « Challenger » de l'onglet Progression. |
 | `LOL_STATS_REFS_MIN_PLAYERS` | `300` | Sous ce nombre de joueurs dans un rôle sur le patch courant, les références de ce rôle reprennent aussi le patch précédent. |
-| `PRO_STATS_ENABLED`, `GRID_API_KEY`, `LOL_STATS_PRO_COMPETITIONS` | `false`, —, `Worlds,LCK,LPL,LEC,LTA` | Références pros (`src/pros.ts`) : seule source autorisée Riot Games Open Access (GRID). Adaptateur pas encore écrit : pros masqués. |
 | `LOL_STATS_STATE_DIR` | `tools/lol-stats/.state` | État local (développement). |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | — | État sur Cloudflare R2 (production). |
 

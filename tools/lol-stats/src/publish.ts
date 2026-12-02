@@ -5,7 +5,6 @@ import { aggregate } from './aggregate/aggregate.ts';
 import { TierListCounter } from './aggregate/tierlist.ts';
 import { NormsCounter } from './aggregate/norms.ts';
 import { RoleRefsCounter, type RoleRefsJson } from './aggregate/role-refs.ts';
-import { proCompetitions, proStatsSource } from './pros.ts';
 import { PROGRESSION_SETTINGS } from '../../../src/app/LeagueOfLegends/profile/progression/role-stats.config.ts';
 import { ROLES, type Role } from './extract/game.ts';
 import type { Names } from './aggregate/summary.ts';
@@ -210,7 +209,7 @@ export const newRoleRefsCounter = (config: Config) =>
 
 /** A player's timeline stat counts from this many games with a timeline (sampled bands download a share of them). */
 const REFS_MIN_TIMELINE_GAMES = 3;
-/** A tier mean (and the Challenger reference) needs this many players. */
+/** A tier mean (and the Challenger + GM reference) needs this many players. */
 const REFS_MIN_TIER_PLAYERS = 20;
 
 /**
@@ -224,9 +223,7 @@ export async function writeRoleRefs(config: Config, store: StateStore, patch: st
     for await (const game of storedGames(store, await store.list(gamesPrefix(previousPatch)))) refs.add(game);
     refs.onlyRoles = null;
   }
-  const source = proStatsSource();
-  const pros = source ? await source.roleMeans(proCompetitions()).catch(() => null) : null;
-  const file = refs.file(patch, pros);
+  const file = refs.file(patch);
   if (!ROLES.some((r) => file.roles[r])) return null;
   writeJson(join(config.refsDir, `${patch}.json`), file);
   writeRefsIndex(config);

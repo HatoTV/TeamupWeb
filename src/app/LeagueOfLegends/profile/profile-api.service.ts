@@ -1,7 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { BuildDataService } from '../../core/data/build-data.service';
 import { LiveGame, LolMatch, LolProfile, LolQueueFilter, Mastery, NormsFile, ProfileErrorCode, SeasonRow } from './profile-types';
 
 export class ProfileError extends Error {
@@ -30,7 +29,6 @@ function toError(e: unknown): ProfileError {
 @Injectable({ providedIn: 'root' })
 export class LolProfileApi {
   private readonly http = inject(HttpClient);
-  private readonly builds = inject(BuildDataService);
   private readonly matchCache = new Map<string, LolMatch>();
 
   private async get<T>(endpoint: string, params: Record<string, string | number>): Promise<T> {
@@ -91,13 +89,10 @@ export class LolProfileApi {
     return this.get('timeline', { region, id });
   }
 
-  /** Reference values of the radar: the newest published patch that has a file (null before the first one). */
+  /** Reference values of the radar: the newest patch listed in `data/lol/norms/index.json` (null before the first one). */
   async norms(): Promise<NormsFile | null> {
-    const meta = await this.builds.meta();
-    for (const p of meta?.patches ?? []) {
-      const file = await firstValueFrom(this.http.get<NormsFile>(`data/lol/norms/${p.patch}.json`)).catch(() => null);
-      if (file) return file;
-    }
-    return null;
+    const index = await firstValueFrom(this.http.get<{ patches: string[] }>('data/lol/norms/index.json')).catch(() => null);
+    const patch = index?.patches[0];
+    return patch ? firstValueFrom(this.http.get<NormsFile>(`data/lol/norms/${patch}.json`)).catch(() => null) : null;
   }
 }

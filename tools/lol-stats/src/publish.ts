@@ -167,6 +167,20 @@ export function writeTierLists(config: Config, patch: string, files: TierListJso
 export function writeNorms(config: Config, patch: string, norms: NormsCounter): void {
   const file = norms.file(patch, NORMS_MIN_GAMES);
   if (Object.keys(file.tiers).length) writeJson(join(config.normsDir, `${patch}.json`), file);
+  writeNormsIndex(config);
+}
+
+/** `{normsDir}/index.json`: patches that have reference values, newest first (the profile page reads it first). */
+export function writeNormsIndex(config: Config): void {
+  const patches = (existsSync(config.normsDir) ? readdirSync(config.normsDir) : [])
+    .filter((f) => /^\d+\.\d+\.json$/.test(f))
+    .map((f) => f.replace(/\.json$/, ''))
+    .sort((a, b) => {
+      const [a1, a2] = a.split('.').map(Number);
+      const [b1, b2] = b.split('.').map(Number);
+      return b1! - a1! || b2! - a2!;
+    });
+  writeJson(join(config.normsDir, 'index.json'), { patches });
 }
 
 /** Participants of a tier × role needed before its reference values are published. */
@@ -266,8 +280,9 @@ export async function publish(config: Config, store: StateStore, publicStore: St
     }
   }
   for (const file of existsSync(config.normsDir) ? readdirSync(config.normsDir) : []) {
-    if (!keep.has(file.replace(/\.json$/, ''))) rmSync(join(config.normsDir, file), { force: true });
+    if (file !== 'index.json' && !keep.has(file.replace(/\.json$/, ''))) rmSync(join(config.normsDir, file), { force: true });
   }
+  writeNormsIndex(config);
   const staticDir = join(config.outputDir, '..', 'static');
   const keepVersions = new Set(metas.map((m) => m.version));
   for (const dir of existsSync(staticDir) ? readdirSync(staticDir) : []) {

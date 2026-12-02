@@ -1207,7 +1207,7 @@
       "CHALLENGER": "Challenger",
       "null": "Unranked"
     },
-    "WIN_RING_LABEL": "{{rate}} win rate over {{games}} games",
+    "WIN_RING_LABEL": "{{rate}} win rate, {{wins}} wins and {{losses}} losses",
     "W": "W",
     "L": "L",
     "GAMES_COUNT": "{{count}} games",
@@ -1242,15 +1242,15 @@
     "WIN_RATE": "Win rate",
     "AVG_DURATION": "Avg. length",
     "GAMEPLAY": "Gameplay statistics",
-    "GAMEPLAY_HINT": "Last {{count}} games · compared with {{tier}} players (dashed)",
-    "RADAR_LABEL": "Gameplay radar over {{games}} games, as percentiles of {{tier}} players of the same role",
+    "GAMEPLAY_HINT": "main role: {{role}} · last {{count}} games",
+    "RADAR_LABEL": "{{role}} radar over {{games}} games: your percentiles among {{tier}} players of the same role, with the {{tier}} average dashed",
     "AXES": {
-      "combat": "Combat",
       "farm": "Farming",
+      "gold": "Gold",
+      "damage": "Damage",
+      "kp": "KP",
       "vision": "Vision",
-      "objectives": "Objectives",
-      "survival": "Survival",
-      "consistency": "Consistency"
+      "survival": "Survival"
     },
     "METRICS": {
       "csPerMin": "CS / min",
@@ -1267,13 +1267,8 @@
       "deathsPerMin": "deaths/min",
       "objPerMin": "objective damage/min"
     },
-    "TIER_AVG": "{{tier}} avg. {{value}}",
-    "BARS_LABEL": "{{metric}} over the last {{count}} games, green for a win, red for a loss",
     "STRENGTH": "Strength",
     "WEAKNESS": "To work on",
-    "VERDICT_ABOVE": "{{axis}}: {{value}} {{unit}}, above {{pct}}% of {{tier}} players",
-    "VERDICT_BELOW": "{{axis}}: {{value}} {{unit}}, below {{pct}}% of {{tier}} players",
-    "VERDICT_CONSISTENCY": "{{axis}}: {{pct}} of the games at the {{tier}} median or better",
     "NO_NORMS": "Reference values by rank and role are being computed (ranked games collection).",
     "NO_TIER": "Without a ranked tier, the comparison with players of the same rank is not available.",
     "HISTORY": "Match history",
@@ -1340,7 +1335,31 @@
       "CLASH": "Clash",
       "CUSTOM": "Custom",
       "OTHER": "Other mode"
-    }
+    },
+    "WINS_WORD": "wins",
+    "R": "R",
+    "ROLE": "Role",
+    "ROLE_SHARE": "Share of games",
+    "WINS_SHORT": "Win",
+    "FORM_TITLE": "Last {{count}} · form",
+    "FORM_LABEL": "Results of the last games, from the oldest to the newest",
+    "FORM_TIP": "{{result}} · {{champion}} · {{kda}} · {{duration}}",
+    "FORM_OLDEST": "{{count}} games ago",
+    "FORM_NEWEST": "latest",
+    "STREAK": "streak:",
+    "KDA_AVG": "Average KDA",
+    "ME": "You",
+    "RANK_AVG": "{{tier}} avg.",
+    "MEDIAN_KEY": "dashed ring = median",
+    "VS_TIER": "vs {{tier}} {{value}}",
+    "TILE_TIP": "{{date}} game · {{champion}} · {{value}}",
+    "TILE_LABEL": "{{metric}} over the last {{count}} games: average {{value}}{{ref}}. Left and right arrows browse the games.",
+    "TILE_LABEL_REF": ", {{tier}} average {{value}}, middle 50% of {{tier}} between {{lo}} and {{hi}}",
+    "LEGEND_AVG": "moving average (5 games)",
+    "LEGEND_BAND": "middle 50% of {{tier}}",
+    "VERDICT_PERCENTILE": "{{axis}}: {{value}}, {{pct}} percentile of {{tier}} {{role}} players",
+    "VERDICT_BELOW_MEAN": "{{axis}}: {{value}}, below the {{tier}} average ({{mean}})",
+    "VERDICT_ABOVE_MEAN": "{{axis}}: {{value}}, above the {{tier}} average ({{mean}})"
   },
   "TFTDATA": {
     "NAV": {

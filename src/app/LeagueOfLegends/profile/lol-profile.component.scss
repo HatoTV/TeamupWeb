@@ -8,14 +8,25 @@
   color: var(--color-text-subtle);
 }
 
-.win,
+// Better / worse than the reference (win rate badges, deltas): green / pink. Game results: blue / red.
 .is-good {
   color: var(--diff-2-text);
 }
 
-.loss,
 .is-low {
   color: var(--diff-5-text);
+}
+
+.is-even {
+  color: var(--color-text-secondary);
+}
+
+.win {
+  color: var(--result-win-text);
+}
+
+.loss {
+  color: var(--result-loss-text);
 }
 
 .is-fair {
@@ -120,13 +131,13 @@
   color: var(--color-text);
 
   &--win-streak {
-    background: var(--diff-2-bg);
-    border-color: var(--diff-2);
+    background: color-mix(in srgb, var(--result-win) 16%, transparent);
+    border-color: var(--result-win);
   }
 
   &--loss-streak {
-    background: var(--diff-5-bg);
-    border-color: var(--diff-5);
+    background: color-mix(in srgb, var(--result-loss) 16%, transparent);
+    border-color: var(--result-loss);
   }
 
   &--expert {
@@ -364,10 +375,15 @@
   }
 }
 
+.rank__text {
+  min-width: 0;
+}
+
 .rank__tier {
-  font: italic 800 28px/1 var(--font-display);
+  font: italic 800 26px/1 var(--font-display);
   font-stretch: var(--stretch-hero);
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 
   &--small {
     font-size: 20px;
@@ -393,6 +409,22 @@
   font-variant-numeric: tabular-nums;
 }
 
+// Result keys: filled square = win, outlined square = loss (never colour alone).
+.result-key {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+
+  &--win {
+    background: var(--result-win);
+  }
+
+  &--loss {
+    border: 1.5px solid var(--result-loss);
+  }
+}
+
 .rank__mini {
   font-weight: 700;
   font-size: 14px;
@@ -405,43 +437,65 @@
   }
 }
 
-// Roles
+// Roles: horizontal bars, the most played first
 .roles {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.roles__item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.roles__bar {
-  display: flex;
-  align-items: flex-end;
   width: 100%;
-  height: 72px;
-  border-radius: var(--radius-control-sm);
-  background: var(--color-surface-sunken);
-  overflow: hidden;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 
-  span {
-    display: block;
-    width: 100%;
-    background: var(--game-accent);
+  thead th {
+    padding-bottom: 6px;
+    font: 700 11px var(--font-display);
+    font-stretch: var(--stretch-heading);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+    text-align: left;
+  }
+
+  td,
+  tbody th {
+    padding: 5px 0;
+  }
+
+  .num {
+    padding-left: 10px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .muted {
+    font-size: 12px;
   }
 }
 
-.roles__pct {
-  font-size: 12px;
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
+.roles__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.roles__track {
+  width: 100%;
+  padding-left: 10px !important;
+
+  // Bar relative to the most played role: the main role in --chart-me, the others dimmed.
+  .roles__bar {
+    display: block;
+    height: 8px;
+    min-width: 3px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--chart-me) 45%, transparent);
+
+    &.is-main {
+      background: var(--chart-me);
+    }
+  }
 }
 
 // Champion lines
@@ -582,24 +636,142 @@
   }
 }
 
-// Summary
+// Summary: recent form, top champions, comparison with the season
 .summary {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1.3fr);
+  grid-template-columns: minmax(0, 1.5fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 20px;
 }
 
-.summary__totals {
+.form {
+  min-width: 0;
   font-variant-numeric: tabular-nums;
 }
 
-.summary__wl {
-  font-weight: 700;
+.form__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
 }
 
-.summary__kda {
+.form__wl {
   font: 800 22px var(--font-numeric);
+}
+
+.form__rate {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.form__streak {
+  font-size: 12px;
+  color: var(--color-text-muted);
+
+  b {
+    color: var(--color-text);
+  }
+}
+
+// 20 boxes on one line: win = filled blue « V », loss = red outline « D », remake = grey, not counted.
+.form__boxes {
+  display: flex;
+  gap: 2px;
+  margin: 10px 0 4px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.form__box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: 3px;
+  font: 800 10px var(--font-numeric);
+  cursor: pointer;
+
+  &--win {
+    background: var(--result-win);
+    color: var(--color-night);
+  }
+
+  &--loss {
+    background: transparent;
+    border-color: var(--result-loss);
+    color: var(--result-loss-text);
+  }
+
+  &--remake {
+    background: color-mix(in srgb, var(--result-remake) 22%, transparent);
+    color: var(--color-text-secondary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.form__tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 3;
+  display: none;
+  padding: 4px 8px;
+  border-radius: var(--radius-control-sm);
+  background: var(--color-surface-active);
+  border: 1px solid var(--color-line-strong);
+  font: 600 12px var(--font-body);
+  color: var(--color-text);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  .form__box:hover &,
+  .form__box:focus-visible & {
+    display: block;
+  }
+
+  .form__box--start & {
+    left: 0;
+    transform: none;
+  }
+
+  .form__box--end & {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+}
+
+.form__axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--color-text-subtle);
+}
+
+.form__kda {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+
+  b {
+    font-family: var(--font-numeric);
+  }
 }
 
 .summary__champs {
@@ -663,7 +835,7 @@
 // Gameplay
 .gameplay__body {
   display: grid;
-  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
   gap: 20px;
   align-items: center;
 }
@@ -690,31 +862,62 @@
 }
 
 .indicator__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 2px;
   font: 800 22px var(--font-numeric);
   font-variant-numeric: tabular-nums;
 
-  .muted {
-    margin-left: 6px;
-    font: 600 11px var(--font-body);
+  .delta {
+    margin-left: 4px;
   }
 }
 
-.bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 36px;
-  margin-top: 6px;
+.indicator__vs {
+  margin-left: 6px;
+  white-space: nowrap;
+  font: 600 11px var(--font-body);
+  color: var(--color-text-subtle);
 }
 
-.bars__bar {
-  flex: 1;
-  min-width: 3px;
-  border-radius: 2px 2px 0 0;
-  background: var(--diff-5);
+.tiles {
+  min-width: 0;
+}
 
-  &.is-win {
-    background: var(--diff-2);
+.tiles__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.key {
+  display: inline-block;
+  width: 16px;
+
+  &--avg {
+    height: 0;
+    border-top: 2px solid var(--chart-me);
+  }
+
+  &--mean {
+    height: 0;
+    border-top: 1.5px dashed var(--chart-rank);
+  }
+
+  &--band {
+    height: 10px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--chart-rank-band) 30%, transparent);
   }
 }
 
@@ -751,6 +954,10 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+
+  app-match-row {
+    scroll-margin-top: 80px;
+  }
 }
 
 .section-title {
@@ -1053,7 +1260,7 @@
 // ---------- Responsive ----------
 @media (max-width: 1279px) {
   .summary {
-    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .summary__season {
@@ -1092,8 +1299,8 @@
   }
 
   .rank img {
-    width: 60px;
-    height: 60px;
+    width: 56px;
+    height: 56px;
   }
 
   .rank__tier {
@@ -1165,7 +1372,7 @@
   }
 
   .summary {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .summary__champs,

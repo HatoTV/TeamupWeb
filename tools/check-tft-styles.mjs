@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 // New TFT components (the hub sidebar is the former LoL sidebar, unchanged in its colours).
-const ROOTS = ['src/app/tft'];
+const ROOTS = ['src/app/tft', 'src/app/LeagueOfLegends/profile', 'src/app/core/riot'];
 const COLOR = /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i;
 const FONT = /font-family\s*:(?!\s*var\()|\bfont\s*:[^;]*\b(?:Archivo|Arial|Helvetica|sans-serif|serif|monospace)\b/i;
 const files = [];

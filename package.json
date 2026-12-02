@@ -14,7 +14,7 @@
     "test": "ng test",
     "serve:ssr:TeamupWeb": "node dist/teamup-web/server/server.mjs",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadless",
-    "check": "npm run tips:check && node tools/public-flags.mjs && node tools/check-tft-styles.mjs && npm run test:worker && ng build && node tools/check-build-secrets.mjs && npm run test:ci",
+    "check": "npm run tips:check && node tools/public-flags.mjs && node tools/check-tft-styles.mjs && npm run test:worker && ng build && node tools/check-build.mjs --production && npm run test:ci",
     "test:worker": "node --test \"worker/test/*.test.mjs\"",
     "tips:check": "node tools/community-tips/src/check.ts && node tools/community-tips/src/check-play.ts",
     "data:lol": "node tools/split-guides.mjs",

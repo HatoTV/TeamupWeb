@@ -39,7 +39,13 @@ jobs:
           TFT_DATA_SOURCE: ${{ vars.PREVIEW_TFT_DATA_SOURCE || 'riot' }}
         run: |
           npm ci
+          if [ "$TFT_DATA_SOURCE" = "fixtures" ]; then
+            npm ci --prefix tools/lol-stats --silent
+            npm ci --prefix tools/tft-stats --silent
+            npm run tft:pipeline -- --source=fixtures
+          fi
           npm run build:cloudflare
+          node tools/check-build.mjs
 
       - name: Upload version
         id: upload

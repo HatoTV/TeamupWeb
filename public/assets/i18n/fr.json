@@ -1599,5 +1599,87 @@
       "TEXT": "— elles s'activeront automatiquement dès le feu vert.",
       "BUILDER": "En attendant, prépare ta compo dans le team builder."
     }
+  },
+  "TFTPROFILE": {
+    "SOON_TITLE": "Les profils TFT arrivent bientôt",
+    "SOON_TEXT": "Les profils Teamfight Tactics s'ouvriront dès que Riot Games aura validé l'accès aux données TFT.",
+    "SEE_LOL": "Voir le profil League of Legends de {{name}}",
+    "SEO_TITLE": "{{name}} — Profil TFT",
+    "SEO_DESCRIPTION": "Profil Teamfight Tactics de {{name}} : rang, places, historique des parties, synergies, champions et compos jouées.",
+    "TAGS": {
+      "FLEXIBLE": "Joueur flexible",
+      "FORCER": "Force une compo",
+      "SPECIALIST": "Spécialiste {{trait}}",
+      "TOP4_STREAK": "Série de {{count}} top 4",
+      "FAST9": "Fast 9",
+      "FAST8": "Fast 8"
+    },
+    "TABS": {
+      "apercu": "Vue d'ensemble",
+      "historique": "Historique",
+      "stats": "Statistiques",
+      "compos": "Compos jouées"
+    },
+    "RANKED": "Classée · Set {{set}}",
+    "AVG_PLACE": "Place moy.",
+    "TOP4": "Top 4",
+    "WINS": "Victoires",
+    "AVG_LEVEL": "Niveau moy.",
+    "RANKED_GAMES": "{{count}} parties classées ce set",
+    "QUEUES": {
+      "ranked": "Classée",
+      "double_up": "Double Up",
+      "hyper_roll": "Hyper Roll",
+      "other": "Autre mode"
+    },
+    "RATED": {
+      "GRAY": "Gris",
+      "GREEN": "Vert",
+      "BLUE": "Bleu",
+      "PURPLE": "Violet",
+      "ORANGE": "Hyper",
+      "null": "—"
+    },
+    "FIRSTS": "victoires",
+    "STYLE": "Style de jeu",
+    "SLIDERS": {
+      "FLEXIBLE": "Flexible",
+      "FORCE": "Force une compo",
+      "FRONTLINE": "Ligne avant",
+      "DAMAGE": "Dégâts",
+      "PHYSICAL": "Dégâts physiques",
+      "MAGICAL": "Dégâts magiques"
+    },
+    "STYLE_RULES": "Calculé sur les dernières parties : variété des compos jouées (entropie), part des composants défensifs (cotte, cape, ceinture) dans les objets, part des composants AP (baguette, larme) face aux AD (épée, arc, gants).",
+    "NOT_ENOUGH": "Pas encore assez de parties.",
+    "FAV_TRAITS": "Synergies favorites",
+    "FAV_UNITS": "Champions les plus joués",
+    "FILTERS": {
+      "all": "Toutes",
+      "ranked": "Classée",
+      "double_up": "Double Up",
+      "hyper_roll": "Hyper Roll"
+    },
+    "SET": "Set {{set}}",
+    "NEWEST_FIRST": "de la plus récente à la plus ancienne",
+    "STRIP_LABEL": "Places des dernières parties, de la plus récente à la plus ancienne",
+    "HISTOGRAM": "Répartition des places",
+    "HISTOGRAM_LABEL": "Répartition des places de 1 à 8 sur {{games}} parties, place moyenne {{avg}}",
+    "STATS": {
+      "UNITS": "Unités",
+      "TRAITS": "Synergies",
+      "ITEMS": "Objets",
+      "NAME": "Nom"
+    },
+    "LOADED_NOTE": "Calculé sur les {{count}} parties chargées du set (« Afficher plus de parties » en ajoute).",
+    "COMP": "Compo",
+    "COMPS_RULE": "Chaque partie rejoint la compo publiée la plus proche (champions pondérés par leur coût), sinon elle est nommée par sa synergie principale et son carry.",
+    "OTHER_COMP": "Autre compo",
+    "LEVEL": "Niveau {{level}}",
+    "AUGMENTS": "Augments",
+    "LOBBY": "Lobby de la partie",
+    "NO_GAMES": "Aucune partie de ce set dans cette file.",
+    "FIRST": "1er",
+    "NTH": "{{n}}e"
   }
 }

@@ -1,0 +1,468 @@
+// TFT profile: shares the LoL profile styles (lol-profile.component.scss); here only the TFT blocks.
+// Places: 1st gold, 2nd–4th green, 5th–7th neutral, 8th red (game convention, site tokens).
+.place--first {
+  --place: var(--color-gold);
+  --place-bg: var(--diff-3-bg);
+}
+.place--top {
+  --place: var(--diff-2);
+  --place-bg: var(--diff-2-bg);
+}
+.place--mid {
+  --place: var(--color-text-subtle);
+  --place-bg: var(--color-surface-plus);
+}
+.place--last {
+  --place: var(--diff-5);
+  --place-bg: var(--diff-5-bg);
+}
+
+.layout--full {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.soon-link {
+  font-weight: 700;
+  color: var(--game-accent);
+  text-decoration: underline;
+}
+
+.card__title--spaced {
+  margin-bottom: 12px;
+}
+
+.set-badge {
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0 0;
+
+  &--4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  div {
+    padding: 8px 10px;
+    border-radius: var(--radius-control);
+    background: var(--color-surface-sunken);
+    border: 1px solid var(--color-line);
+  }
+
+  dt {
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font: 800 18px var(--font-numeric);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Play style sliders
+.slider {
+  margin-bottom: 14px;
+}
+
+.slider__labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--color-text-subtle);
+
+  .is-on {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+}
+
+.slider__track {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--diff-1), var(--game-accent));
+}
+
+.slider__knob {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-text);
+  border: 2px solid var(--color-night);
+  transform: translate(-50%, -50%);
+}
+
+.note {
+  font-size: 12px;
+  color: var(--color-text-subtle);
+}
+
+// Favourite traits and champions
+.usage {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usage__line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--color-separator);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.usage__name {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.usage__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  .muted {
+    display: block;
+    font-size: 11px;
+  }
+}
+
+.units-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .muted {
+    font-size: 11px;
+  }
+}
+
+.units-grid__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+// Last 20 games
+.recent {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr);
+  gap: 20px;
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-tag);
+  background: var(--place-bg);
+  border: 1px solid var(--place);
+  font: 800 13px var(--font-numeric);
+  color: var(--color-text);
+}
+
+.histogram {
+  margin: 0;
+}
+
+.histogram__bars {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  height: 140px;
+}
+
+.histogram__col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+}
+
+.histogram__count {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.histogram__bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--place);
+}
+
+.histogram__label {
+  font: 700 12px var(--font-numeric);
+  color: var(--color-text-secondary);
+}
+
+// History
+.game {
+  border-radius: var(--radius-card);
+  background: linear-gradient(90deg, var(--place-bg), var(--color-surface) 40%);
+  border: 1px solid var(--color-line);
+  box-shadow: inset 4px 0 0 var(--place);
+  overflow: hidden;
+}
+
+.game__row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 32px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 12px 12px 18px;
+  cursor: pointer;
+}
+
+.game__place {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.game__rank {
+  min-width: 52px;
+  font: italic 800 30px/1 var(--font-display);
+  font-stretch: var(--stretch-hero);
+  text-transform: uppercase;
+  color: var(--place);
+}
+
+.game__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+
+  strong {
+    font: 700 12px var(--font-display);
+    font-stretch: var(--stretch-heading);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text);
+  }
+}
+
+.game__level {
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.game__board {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.traits,
+.units,
+.augments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.augment {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-plus);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.game__toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 100%;
+  min-height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-control-sm);
+  background: var(--color-surface-plus);
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    transition: transform var(--duration-card) var(--ease-out);
+  }
+
+  &[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+}
+
+.lobby {
+  padding: 8px 16px 16px;
+  border-top: 1px solid var(--color-separator);
+  background: var(--color-surface);
+}
+
+.lobby__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lobby__player {
+  display: grid;
+  grid-template-columns: 48px minmax(90px, 160px) 28px auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+
+  &.is-me {
+    background: var(--color-surface-active);
+  }
+}
+
+.lobby__place {
+  font: italic 800 18px var(--font-display);
+  color: var(--place);
+}
+
+.lobby__name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+.lobby__level {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-surface-plus);
+  font: 700 12px var(--font-numeric);
+}
+
+.lobby__traits,
+.lobby__units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+
+  caption {
+    text-align: left;
+  }
+}
+
+@media (max-width: 1279px) {
+  .recent {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Under 768 px: place, units and traits; the board scrolls inside its box only.
+@media (max-width: 767px) {
+  .game__row {
+    grid-template-columns: 64px minmax(0, 1fr) 32px;
+    padding: 10px 10px 10px 14px;
+  }
+
+  .game__meta {
+    display: none;
+  }
+
+  .traits,
+  .units {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .augments {
+    display: none;
+  }
+
+  .mini-stats--4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .lobby__player {
+    grid-template-columns: 40px minmax(0, 1fr) 24px;
+
+    .lobby__traits,
+    .lobby__units {
+      grid-column: 1 / -1;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+  }
+}

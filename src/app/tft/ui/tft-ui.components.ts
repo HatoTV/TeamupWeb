@@ -179,7 +179,9 @@ export class TftChampComponent {
       }
     </span>
     @if (showCount()) {
-      <span class="count">{{ count() }}</span>
+      @if (count() > 0) {
+        <span class="count">{{ count() }}</span>
+      }
     }
     <span class="sr-only">{{ trait()?.name }} {{ count() }}</span>`,
   styles: `

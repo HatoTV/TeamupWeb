@@ -70,5 +70,5 @@ worker/asset-sizes.json
 
 # TFT test data (npm run tft:pipeline -- --source=fixtures): never committed, never in a production build
 /tools/tft-fixtures/
-/public/data/tft/fixtures/
+/tools/tft-fixtures-site/
 /tools/tft-stats/.state-fixtures/

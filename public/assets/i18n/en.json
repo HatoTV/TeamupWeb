@@ -1583,5 +1583,87 @@
       "TEXT": "— they will switch on automatically once approved.",
       "BUILDER": "Meanwhile, plan your comp in the team builder."
     }
+  },
+  "TFTPROFILE": {
+    "SOON_TITLE": "TFT profiles are coming soon",
+    "SOON_TEXT": "Teamfight Tactics profiles will open as soon as Riot Games approves access to the TFT data.",
+    "SEE_LOL": "See the League of Legends profile of {{name}}",
+    "SEO_TITLE": "{{name}} — TFT profile",
+    "SEO_DESCRIPTION": "Teamfight Tactics profile of {{name}}: rank, placements, match history, traits, champions and comps played.",
+    "TAGS": {
+      "FLEXIBLE": "Flexible player",
+      "FORCER": "Forces a comp",
+      "SPECIALIST": "{{trait}} specialist",
+      "TOP4_STREAK": "{{count}} top 4 in a row",
+      "FAST9": "Fast 9",
+      "FAST8": "Fast 8"
+    },
+    "TABS": {
+      "apercu": "Overview",
+      "historique": "History",
+      "stats": "Statistics",
+      "compos": "Comps played"
+    },
+    "RANKED": "Ranked · Set {{set}}",
+    "AVG_PLACE": "Avg. place",
+    "TOP4": "Top 4",
+    "WINS": "Wins",
+    "AVG_LEVEL": "Avg. level",
+    "RANKED_GAMES": "{{count}} ranked games this set",
+    "QUEUES": {
+      "ranked": "Ranked",
+      "double_up": "Double Up",
+      "hyper_roll": "Hyper Roll",
+      "other": "Other mode"
+    },
+    "RATED": {
+      "GRAY": "Gray",
+      "GREEN": "Green",
+      "BLUE": "Blue",
+      "PURPLE": "Purple",
+      "ORANGE": "Hyper",
+      "null": "—"
+    },
+    "FIRSTS": "wins",
+    "STYLE": "Play style",
+    "SLIDERS": {
+      "FLEXIBLE": "Flexible",
+      "FORCE": "Forces a comp",
+      "FRONTLINE": "Frontline",
+      "DAMAGE": "Damage",
+      "PHYSICAL": "Physical damage",
+      "MAGICAL": "Magic damage"
+    },
+    "STYLE_RULES": "Computed on the latest games: variety of the comps played (entropy), share of defensive components (vest, cloak, belt) in the items, share of AP components (rod, tear) against AD ones (sword, bow, gloves).",
+    "NOT_ENOUGH": "Not enough games yet.",
+    "FAV_TRAITS": "Favourite traits",
+    "FAV_UNITS": "Most played champions",
+    "FILTERS": {
+      "all": "All",
+      "ranked": "Ranked",
+      "double_up": "Double Up",
+      "hyper_roll": "Hyper Roll"
+    },
+    "SET": "Set {{set}}",
+    "NEWEST_FIRST": "newest to oldest",
+    "STRIP_LABEL": "Places of the latest games, newest to oldest",
+    "HISTOGRAM": "Placement distribution",
+    "HISTOGRAM_LABEL": "Placements 1 to 8 over {{games}} games, average place {{avg}}",
+    "STATS": {
+      "UNITS": "Units",
+      "TRAITS": "Traits",
+      "ITEMS": "Items",
+      "NAME": "Name"
+    },
+    "LOADED_NOTE": "Computed on the {{count}} loaded games of the set (« Show more games » adds more).",
+    "COMP": "Comp",
+    "COMPS_RULE": "Each game joins the closest published comp (champions weighted by cost); otherwise it is named after its main trait and carry.",
+    "OTHER_COMP": "Other comp",
+    "LEVEL": "Level {{level}}",
+    "AUGMENTS": "Augments",
+    "LOBBY": "Game lobby",
+    "NO_GAMES": "No game of this set in this queue.",
+    "FIRST": "1st",
+    "NTH": "{{n}}th"
   }
 }

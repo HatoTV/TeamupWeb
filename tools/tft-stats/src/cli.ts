@@ -1,6 +1,6 @@
 // Usage: node src/cli.ts <command> [--source=riot|fixtures]   (see README.md)
 //   crawl | publish | full        collection and statistics (Riot source: only when TFT_RIOT_API_ENABLED=true)
-//   pipeline --source=fixtures    fixtures → crawl → comps → statistics → public/data/tft/fixtures/ (pages, TFT profile)
+//   pipeline --source=fixtures    fixtures → crawl → comps → statistics → tools/tft-fixtures-site/ (pages, TFT profile)
 //   record                        real fixtures with RIOT_DEV_KEY (pseudonymised), synthetic otherwise
 //   coverage                      games collected by rank and queue, comps above the threshold
 //   smoke | count                 key check, players per tier (Riot source)
@@ -38,7 +38,8 @@ const config = loadConfig(
       }
     : {}
 );
-const FIXTURE_OUT = join(REPO_DIR, 'public/data/tft/fixtures');
+/** Test data for the site, outside public/: copied into the build only for previews (tools/cloudflare-assets.mjs). */
+const FIXTURE_OUT = join(REPO_DIR, 'tools/tft-fixtures-site');
 
 /** The Riot source exists only when the TFT API is enabled: otherwise the command ends without any call. */
 function riotSourceOrExit(): TftDataSource {

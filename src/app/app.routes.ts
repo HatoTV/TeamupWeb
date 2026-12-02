@@ -59,6 +59,11 @@ export const routes: Routes = [
   // `/:lang/tft/objets[/:slug]` and `/:lang/tft/champions[/:slug]`: one route each, the page is reused between selections.
   { matcher: tftPageMatcher('objets'), loadComponent: () => import('./tft/items/tft-items.component').then((m) => m.TftItemsComponent) },
   { matcher: tftPageMatcher('champions'), loadComponent: () => import('./tft/champions/tft-champions.component').then((m) => m.TftChampionsComponent) },
+  {
+    // TFT player profile (« coming soon » while TFT_RIOT_API_ENABLED is off), tabs `?onglet=`.
+    path: ':lang/tft/profil/:region/:id',
+    loadComponent: () => import('./tft/profile/tft-profile.component').then((m) => m.TftProfileComponent),
+  },
   { path: ':lang/tft/team-builder', loadComponent: () => import('./tft/builder/tft-builder.component').then((m) => m.TftBuilderComponent) },
   {
     path: ':lang/rocket/mecanics',

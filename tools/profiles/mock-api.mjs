@@ -7,6 +7,8 @@ import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
+import { handleTft } from '../../worker/riot/tft.js';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const staticDir = join(ROOT, 'public/data/lol/static');
@@ -119,6 +121,32 @@ createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.searchParams;
   if (url.pathname.startsWith('/data/lol/norms/')) return send(res, 200, NORMS);
+  if (url.pathname.startsWith('/data/tft/fixtures/')) {
+    const file = join(ROOT, 'tools/tft-fixtures-site', decodeURIComponent(url.pathname.replace('/data/tft/fixtures/', '')));
+    if (!existsSync(file)) return send(res, 404, {});
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(readFileSync(file));
+  }
+  // TFT: the Worker's own code on the fixtures (npm run tft:pipeline -- --source=fixtures).
+  if (url.pathname.startsWith('/api/tft/')) {
+    const fix = join(ROOT, 'tools/tft-fixtures-site/riot');
+    const env = {
+      TFT_RIOT_API_ENABLED: 'true',
+      TFT_DATA_SOURCE: 'fixtures',
+      DEPLOY_ENV: 'local',
+      ASSETS: {
+        fetch: async (r) => {
+          const file = join(fix, decodeURIComponent(new URL(r.url).pathname.replace('/data/tft/fixtures/riot/', '')));
+          return existsSync(file) ? new Response(readFileSync(file)) : new Response('', { status: 404 });
+        },
+      },
+    };
+    handleTft(new Request(`http://localhost${req.url}`), env, { waitUntil: () => {} }, url.pathname.split('/').pop()).then(async (r) => {
+      res.writeHead(r.status, { 'Content-Type': 'application/json' });
+      res.end(await r.text());
+    });
+    return;
+  }
   const endpoint = url.pathname.replace('/api/lol/', '');
   setTimeout(() => {
     switch (endpoint) {

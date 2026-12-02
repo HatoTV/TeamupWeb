@@ -9,17 +9,33 @@ Paquet Node 22 en TypeScript (exécuté directement par Node). Il réutilise le 
 ```bash
 cd tools/tft-stats
 npm ci && npm ci --prefix ../lol-stats
-node src/cli.ts smoke     # appels TFT de test : codes HTTP, champs d'une partie, limites (jamais la clé)
+node src/cli.ts smoke     # appels TFT de test : codes HTTP, champs d'une partie (jamais la clé)
 node src/cli.ts count     # joueurs par palier et par file (dimensionnement)
 node src/cli.ts crawl     # collecte (TFT_STATS_BUDGET_MINUTES, 45 par défaut)
 node src/cli.ts publish   # agrégation des deux patchs, fichiers + meta.json
 node src/cli.ts full      # crawl puis publish
-node src/cli.ts sample    # données d'EXEMPLE inventées (sans clé), marquées `sample: true`
+node src/cli.ts coverage  # parties par rang et par file, compos au-dessus du seuil (npm run tft:coverage)
+node src/cli.ts record    # fixtures réelles avec RIOT_DEV_KEY, pseudonymisées (npm run tft:record), sinon synthétiques
+node src/cli.ts pipeline --source=fixtures   # fixtures → collecte → compos → stats (npm run tft:pipeline -- --source=fixtures)
 npm test                  # tests unitaires (node:test)
 npm run typecheck
 ```
 
-Clé : `RIOT_TFT_API_KEY` (produit TFT), sinon `RIOT_API_KEY` (une clé de développement couvre LoL et TFT), dans `tools/tft-stats/.env` (ignoré par Git) ou dans les secrets GitHub. Elle n'est jamais écrite dans un fichier, un log ou le site.
+Clé : `RIOT_API_KEY_TFT` (si Riot donne une clé distincte au produit TFT), sinon `RIOT_API_KEY`, dans `tools/tft-stats/.env` (ignoré par Git) ou dans les secrets GitHub. Elle n'est jamais écrite dans un fichier, un log ou le site.
+
+## Drapeaux et sources de données (docs/ACTIVATION_TFT.md)
+
+- `TFT_RIOT_API_ENABLED` (défaut `false`) : sans `true`, les commandes Riot (`crawl`, `publish`, `full`, `smoke`, `count`) se terminent en succès **sans aucun appel**.
+- `TFT_DATA_SOURCE` : `riot` (défaut) ou `fixtures`. Toute lecture passe par l'interface `TftDataSource` (`src/source/source.ts`) :
+  - `RiotTftSource` : client Riot partagé avec `tools/lol-stats` (limites, file, `Retry-After`) ;
+  - `FixtureTftSource` : fichiers de `tools/tft-fixtures/` (ignoré par Git).
+- Les réponses sont validées par les schémas zod de `src/source/riot-schema.ts`, écrits d'après la documentation officielle (`tft-match-v1` MatchDto, ParticipantDto, UnitDto, TraitDto ; `tft-league-v1` ; `tft-summoner-v1` ; `spectator-tft-v5`). Un champ dont la présence n'est pas garantie est optionnel. Une réponse invalide est journalisée et ignorée.
+
+## Fixtures (tests sans accès Riot)
+
+- **Réelles** : `npm run tft:record` avec `RIOT_DEV_KEY` dans `.env.local` (clé personnelle du portail, 24 h, jamais commitée ni utilisée en Preview ou en production) : environ 300 parties classées EUW récentes (Challenger → Platine) et les ligues correspondantes. PUUID, `riotIdGameName` et `riotIdTagline` sont **pseudonymisés** avant écriture, de façon cohérente dans tous les fichiers (`meta.json` : `"recorded": true`).
+- **Synthétiques** (repli automatique) : `src/fixtures/synthetic.ts` génère des réponses au format Riot depuis les données statiques du set : 8 joueurs par partie, places 1 à 8 uniques, niveaux 7 à 10, synergies recalculées avec la fonction du team builder, augments du set, Riot ID visiblement factices (« Testeur 001#FIX »). `meta.json` : `"synthetic": true`.
+- `npm run tft:pipeline -- --source=fixtures` : fixtures → collecte → compos → statistiques dans `tools/tft-fixtures-site/` (ignoré par Git), avec des seuils réduits (40 parties par compo). Le build ne les copie (sous `/data/tft/fixtures/`) qu'en Preview avec `TFT_DATA_SOURCE=fixtures` ; le build de production les refuse (`tools/flags.mjs`, `tools/check-build.mjs --production`).
 
 ## Collecte
 
@@ -60,9 +76,11 @@ Par identifiant de compo (`?comp=`) : `placement` (case 0-27 de chaque unité, l
 
 ## Sorties
 
-- `public/data/tft/stats/{patch}/{ranked|double_up}/{filtre}.json` (validé par `zod`, `src/schema.ts`) et `meta.json`.
+- `public/data/tft/stats/{patch}/{ranked|double_up}/{filtre}.json` (validé par `zod`, `src/schema.ts`) et `meta.json` ; avec les fixtures, `tools/tft-fixtures-site/stats/` (marqué `"source": "fixtures"`).
 - Tous les fichiers vont dans le bucket R2 public (`R2_PUBLIC_BUCKET`, préfixe `tft/stats/`), servi sous `/data/tft/stats/` par le Worker Cloudflare du site (`worker/index.js`, binding R2 `STATS`). Git ne garde que `platinum_plus` et `meta.json` (prérendu) ; un fichier présent dans le déploiement est servi en priorité.
 
 ## Workflow (`.github/workflows/tft-stats.yml`)
 
-03:47 et 15:47 UTC : collecte de 45 min puis publication, commit, puis déploiement (`deploy-production.yml`). Les runs planifiés ne démarrent que si la variable du dépôt `TFT_STATS_ENABLED` vaut `true`. Manuel : `mode` = `full`, `crawl`, `publish`, `smoke`, `count`.
+03:47 et 15:47 UTC : collecte de 45 min, publication, couverture dans le résumé du run, commit. Sans la variable du dépôt `TFT_RIOT_API_ENABLED=true`, le run se termine en succès sans aucun appel. Manuel : `mode` = `full`, `crawl`, `publish`, `smoke`, `count`, `coverage`. Le site n'affiche les statistiques qu'avec `TFT_STATS_PUBLIC=true`.
+
+`tft-access-check.yml` (manuel) : un seul appel `tft-league-v1` challenger EUW ; le résumé indique « accès TFT accordé » ou « accès TFT pas encore accordé », toujours en succès.

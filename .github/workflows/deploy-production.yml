@@ -11,7 +11,8 @@ name: Deploy production
 #   - Actions → Deploy production → Run workflow (or `gh workflow run deploy-production.yml`), or
 #   - put [deploy-now] in a commit message or pull request title pushed / merged to master.
 # Secrets: CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers"), CLOUDFLARE_ACCOUNT_ID, RIOT_API_KEY (player
-# profiles, sent to the Worker as a secret at each deployment; never printed).
+# profiles, sent to the Worker as a secret at each deployment; never printed), RIOT_API_KEY_TFT (optional).
+# Variables: TFT_RIOT_API_ENABLED, TFT_STATS_PUBLIC (default false; docs/ACTIVATION_TFT.md).
 
 on:
   workflow_run:
@@ -72,9 +73,17 @@ jobs:
 
       - name: Build
         if: steps.decide.outputs.deploy == 'true'
+        env:
+          # TFT flags (docs/ACTIVATION_TFT.md): repository variables; the build fails on TFT_DATA_SOURCE=fixtures.
+          DEPLOY_ENV: production
+          TFT_RIOT_API_ENABLED: ${{ vars.TFT_RIOT_API_ENABLED || 'false' }}
+          TFT_STATS_PUBLIC: ${{ vars.TFT_STATS_PUBLIC || 'false' }}
+          TFT_DATA_SOURCE: ${{ vars.TFT_DATA_SOURCE || 'riot' }}
         run: |
           npm ci
           npm run build:cloudflare
+          # Guard: no Riot key, no TFT test data, no « test data » banner in the production build.
+          node tools/check-build.mjs --production
 
       - name: Deploy to Cloudflare
         if: steps.decide.outputs.deploy == 'true'
@@ -82,10 +91,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+          RIOT_API_KEY_TFT: ${{ secrets.RIOT_API_KEY_TFT }}
+          TFT_RIOT_API_ENABLED: ${{ vars.TFT_RIOT_API_ENABLED || 'false' }}
+          TFT_STATS_PUBLIC: ${{ vars.TFT_STATS_PUBLIC || 'false' }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN secret missing"; exit 1; }
           # Riot API queue (Durable Object) first: the site Worker binds to it.
           npx --yes wrangler@4 deploy -c worker/riot-gate/wrangler.jsonc --message "master $(git rev-parse --short HEAD)"
           node tools/worker-secrets.mjs "$RUNNER_TEMP/secrets.json"
-          npx --yes wrangler@4 deploy --secrets-file "$RUNNER_TEMP/secrets.json" --message "master $(git rev-parse --short HEAD)"
+          npx --yes wrangler@4 deploy --secrets-file "$RUNNER_TEMP/secrets.json"             --var "DEPLOY_ENV:production" --var "TFT_RIOT_API_ENABLED:$TFT_RIOT_API_ENABLED"             --var "TFT_STATS_PUBLIC:$TFT_STATS_PUBLIC" --var "TFT_DATA_SOURCE:riot"             --message "master $(git rev-parse --short HEAD)"
           rm -f "$RUNNER_TEMP/secrets.json"

@@ -78,6 +78,7 @@ jobs:
           DEPLOY_ENV: production
           TFT_RIOT_API_ENABLED: ${{ vars.TFT_RIOT_API_ENABLED || 'false' }}
           TFT_STATS_PUBLIC: ${{ vars.TFT_STATS_PUBLIC || 'false' }}
+          PRO_STATS_ENABLED: ${{ vars.PRO_STATS_ENABLED || 'false' }}
           TFT_DATA_SOURCE: ${{ vars.TFT_DATA_SOURCE || 'riot' }}
         run: |
           npm ci
@@ -94,6 +95,7 @@ jobs:
           RIOT_API_KEY_TFT: ${{ secrets.RIOT_API_KEY_TFT }}
           TFT_RIOT_API_ENABLED: ${{ vars.TFT_RIOT_API_ENABLED || 'false' }}
           TFT_STATS_PUBLIC: ${{ vars.TFT_STATS_PUBLIC || 'false' }}
+          PRO_STATS_ENABLED: ${{ vars.PRO_STATS_ENABLED || 'false' }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN secret missing"; exit 1; }
           # Riot API queue (Durable Object) first: the site Worker binds to it.

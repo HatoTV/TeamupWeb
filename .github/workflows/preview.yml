@@ -36,6 +36,7 @@ jobs:
           DEPLOY_ENV: preview
           TFT_RIOT_API_ENABLED: ${{ vars.PREVIEW_TFT_RIOT_API_ENABLED || 'false' }}
           TFT_STATS_PUBLIC: ${{ vars.PREVIEW_TFT_STATS_PUBLIC || 'false' }}
+          PRO_STATS_ENABLED: ${{ vars.PRO_STATS_ENABLED || 'false' }}
           TFT_DATA_SOURCE: ${{ vars.PREVIEW_TFT_DATA_SOURCE || 'riot' }}
         run: |
           npm ci
@@ -57,6 +58,7 @@ jobs:
           ALIAS: pr-${{ github.event.pull_request.number || github.run_number }}
           TFT_RIOT_API_ENABLED: ${{ vars.PREVIEW_TFT_RIOT_API_ENABLED || 'false' }}
           TFT_STATS_PUBLIC: ${{ vars.PREVIEW_TFT_STATS_PUBLIC || 'false' }}
+          PRO_STATS_ENABLED: ${{ vars.PRO_STATS_ENABLED || 'false' }}
           TFT_DATA_SOURCE: ${{ vars.PREVIEW_TFT_DATA_SOURCE || 'riot' }}
         run: |
           npx --yes wrangler@4 deploy -c worker/riot-gate/wrangler.jsonc --message "preview $ALIAS"

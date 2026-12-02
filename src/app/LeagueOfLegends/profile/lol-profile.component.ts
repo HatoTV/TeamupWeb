@@ -9,11 +9,9 @@ import { ProfileHistoryService } from '../../core/riot/profile-history.service';
 import { RIOT_PLATFORMS, parseRiotIdInput, parseRiotIdSlug, platformBySlug, riotIdSlug } from '../../core/riot/riot-id';
 import { SeoService } from '../../core/seo.service';
 import { MatchRowComponent } from './match-row.component';
-import { ProfileError, LolProfileApi } from './profile-api.service';
+import { ProfileError, LolProfileApi, ProgressionAnswer } from './profile-api.service';
 import {
-  AXIS_METRIC,
   LOWER_IS_BETTER,
-  RADAR_AXES,
   Radar,
   RadarAxis,
   currentStreak,
@@ -34,9 +32,12 @@ import {
 import { APEX_TIERS, LiveGame, LolMatch, LolProfile, LolQueueFilter, Mastery, NormMetric, NormsFile, ProfileErrorCode, SeasonRow, Tier } from './profile-types';
 import { ProfileUi, QUEUE_KEYS, queueKey } from './profile-ui';
 import { RadarAxisView, RadarChartComponent, StatTrendComponent, TrendPoint, WinRingComponent } from './profile-charts.component';
+import { LolProgressionComponent } from './progression/lol-progression.component';
+import { ROLE_SLUGS, RoleRefs, referenceValue, statPercentile } from './progression/progression-refs';
+import { PROGRESSION_SETTINGS, ROLE_STATS, STATS, StatKey } from './progression/role-stats.config';
 
-export type ProfileTab = 'apercu' | 'champions' | 'maitrises' | 'en-direct';
-const TABS: readonly ProfileTab[] = ['apercu', 'champions', 'maitrises', 'en-direct'];
+export type ProfileTab = 'apercu' | 'progression' | 'champions' | 'maitrises' | 'en-direct';
+const TABS: readonly ProfileTab[] = ['apercu', 'progression', 'champions', 'maitrises', 'en-direct'];
 const QUEUES: readonly LolQueueFilter[] = ['all', 'solo', 'flex', 'aram'];
 const PAGE = 20;
 const INDICATORS = ['csPerMin', 'dmgPerMin', 'visionPerMin', 'goldPerMin'] as const;
@@ -46,7 +47,7 @@ type ChampionSort = 'games' | 'winRate' | 'kda' | 'csPerMin';
 @Component({
   selector: 'app-lol-profile',
   standalone: true,
-  imports: [TranslateModule, RouterLink, DecimalPipe, MatchRowComponent, RadarChartComponent, StatTrendComponent, WinRingComponent],
+  imports: [TranslateModule, RouterLink, DecimalPipe, MatchRowComponent, RadarChartComponent, StatTrendComponent, WinRingComponent, LolProgressionComponent],
   templateUrl: './lol-profile.component.html',
   styleUrl: './lol-profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,9 +67,11 @@ export class LolProfileComponent {
 
   protected readonly platforms = RIOT_PLATFORMS;
   protected readonly tabs = TABS;
+  protected readonly roleSlugs = ROLE_SLUGS;
+  /** « New » badge of the Progression tab (30 days, PROGRESSION_SETTINGS.newBadgeUntil). */
+  protected readonly newTab: ProfileTab | null = Date.now() < Date.parse(PROGRESSION_SETTINGS.newBadgeUntil) ? 'progression' : null;
   protected readonly queues = QUEUES;
   protected readonly queueKeys = QUEUE_KEYS;
-  protected readonly axes = RADAR_AXES;
   protected readonly indicators = INDICATORS;
 
   private readonly params = toSignal(this.route.paramMap, { requireSync: true });
@@ -150,11 +153,42 @@ export class LolProfileComponent {
   /** Recent games from the oldest to the newest (remakes grey, not counted) and the current streak. */
   protected readonly form = computed(() => recentForm(this.recentRows()));
   protected readonly streak = computed(() => currentStreak(this.recentRows()));
-  /** Radar of the main role of the recent games, against the mean of the tier for that role. */
+/** End-of-game percentiles against the tier (norms): the « vision » tag only. */
   protected readonly radar = computed(() => radar(this.recentRows(), this.norms(), this.tier(), mainRole(this.recentRows())));
-  protected readonly radarExtremes = computed(() => {
-    const r = this.radar();
-    return r ? strengthAndWeakness(r) : null;
+
+  /** Progression data of the main ranked queue, last 20 games, main role (overview radar: same stats as the tab). */
+  protected readonly overview = signal<ProgressionAnswer | null>(null);
+  protected readonly refs = signal<RoleRefs | null>(null);
+  /** Bumped by « Update »: the Progression tab asks again. */
+  protected readonly reloadKey = signal(0);
+
+  /** Overview radar: the 6 stats of the main role (role-stats.config.ts), the player and the mean of his tier. */
+  protected readonly roleRadar = computed(() => {
+    const d = this.overview();
+    const refs = this.refs();
+    const role = d?.role ?? null;
+    if (!d || !role || !d.games) return null;
+    const tier = this.tier();
+    const list = refs?.roles[role];
+    const axes = ROLE_STATS[role].map(({ stat }) => {
+      const value = d.stats[stat]?.mean ?? null;
+      const ref = list?.stats[stat];
+      const pct = value === null ? null : statPercentile(stat, value, ref, refs?.quantiles ?? []);
+      const rank = tier ? referenceValue(refs, role, stat, { kind: 'tier', tier }) : null;
+      const rankPct = rank === null ? null : statPercentile(stat, rank, ref, refs?.quantiles ?? []);
+      return { stat, value, pct, rank, rankPct };
+    });
+    const scored = axes.filter((a) => a.pct !== null);
+    const sorted = [...scored].sort((a, b) => b.pct! - a.pct!);
+    return {
+      role,
+      games: d.games,
+      axes,
+      hasRefs: !!list,
+      rankComplete: axes.every((a) => a.rankPct !== null),
+      strength: sorted[0] ?? null,
+      weakness: sorted.length > 1 ? sorted[sorted.length - 1]! : null,
+    };
   });
   protected readonly tags = computed(() => playerTags(this.recentRows(), this.season(), this.radar()?.scores.vision ?? null));
   protected readonly mates = computed(() => playedWith(this.matches().slice(0, PAGE), this.puuid()));
@@ -291,7 +325,10 @@ export class LolProfileComponent {
       }
       void this.loadPositions(profile);
       await this.loadMatches(true);
-      if (token === this.loadToken) void this.loadSeason();
+      if (token === this.loadToken) {
+        void this.loadSeason();
+        void this.loadOverview(profile, token);
+      }
     } catch (e) {
       if (token !== this.loadToken) return;
       const err = e instanceof ProfileError ? e : new ProfileError('unavailable');
@@ -300,6 +337,18 @@ export class LolProfileComponent {
     } finally {
       if (token === this.loadToken) this.loading.set(false);
     }
+  }
+
+  /** Overview radar: progression of the main ranked queue (cached games only) and the references. */
+  private async loadOverview(profile: LolProfile, token: number): Promise<void> {
+    const queue = this.rankOrder()[0];
+    const [d, refs] = await Promise.all([
+      this.api.progression(profile.region, profile.account.puuid, queue, 20, null).catch(() => null),
+      this.refs() ? Promise.resolve(this.refs()) : this.api.refs(),
+    ]);
+    if (token !== this.loadToken) return;
+    this.overview.set(d);
+    this.refs.set(refs);
   }
 
   private async loadPositions(profile: LolProfile): Promise<void> {
@@ -410,6 +459,8 @@ export class LolProfileComponent {
       void this.loadPositions(fresh);
       await this.loadMatches(true);
       void this.loadSeason();
+      void this.loadOverview(fresh, token);
+      this.reloadKey.update((k) => k + 1);
     } catch (e) {
       const err = e instanceof ProfileError ? e : new ProfileError('unavailable');
       if (err.code === 'too-soon' && err.retryAfter) this.profile.set({ ...p, refreshAvailableAt: Date.now() + err.retryAfter * 1000 });
@@ -476,35 +527,46 @@ export class LolProfileComponent {
     return LOWER_IS_BETTER.has(metric) ? delta <= 0 : delta >= 0;
   }
 
-  protected axisViews(r: Radar): RadarAxisView[] {
-    return RADAR_AXES.map((axis) => ({
-      key: axis,
-      name: this.translate.instant(`PROFILE.AXES.${axis}`),
-      value: this.metricValue(AXIS_METRIC[axis], r.values[axis]),
-      pct: r.scores[axis],
-      pctText: this.ui.ordinal(r.scores[axis]),
-      refValue: this.metricValue(AXIS_METRIC[axis], r.rankValues[axis]),
-      refPct: r.rankScores[axis],
-      refPctText: this.ui.ordinal(r.rankScores[axis]),
+  /** A stat in its format (role-stats.config.ts). */
+  protected statValue(stat: StatKey, v: number): string {
+    const f = STATS[stat].format;
+    return f.percent ? this.ui.pct(v, f.digits) : this.ui.num(v, f.digits);
+  }
+
+  protected statLabel(stat: StatKey): string {
+    return STATS[stat].label[this.ctx.lang() === 'fr' ? 'fr' : 'en'];
+  }
+
+  protected axisViews(r: NonNullable<ReturnType<typeof this.roleRadar>>): RadarAxisView[] {
+    return r.axes.map((a) => ({
+      key: a.stat,
+      name: this.statLabel(a.stat),
+      value: a.value === null ? '—' : this.statValue(a.stat, a.value),
+      pct: a.pct ?? 0,
+      pctText: a.pct === null ? '—' : this.ui.ordinal(a.pct),
+      refValue: a.rank === null ? '—' : this.statValue(a.stat, a.rank),
+      refPct: a.rankPct ?? 0,
+      refPctText: a.rankPct === null ? '—' : this.ui.ordinal(a.rankPct),
+      missing: a.pct === null,
     }));
   }
 
   /**
-   * « Strength » / « To work on »: facts only. The axis' value (mean of the games) and its percentile among the
-   * players of the tier and role; for the weakness, the tier mean when the player is on the wrong side of it.
+   * « Strength » / « To work on »: facts only. The stat's value and its percentile among the players of the role; for
+   * the weakness, the tier mean when the player is on the wrong side of it.
    */
-  protected verdict(axis: RadarAxis, r: Radar, strength: boolean): string {
-    const metric = AXIS_METRIC[axis];
+  protected verdict(a: NonNullable<ReturnType<typeof this.roleRadar>>['axes'][number], role: string, strength: boolean): string {
     const params = {
-      axis: this.translate.instant(`PROFILE.AXES.${axis}`),
-      value: this.withUnit(metric, r.values[axis]),
-      pct: this.ui.ordinal(r.scores[axis]),
-      tier: this.translate.instant(`PROFILE.TIERS.${r.tier}`),
-      role: this.translate.instant(`PROFILE.ROLES.${r.role}`),
-      mean: this.metricValue(metric, r.rankValues[axis]),
+      axis: this.statLabel(a.stat),
+      value: a.value === null ? '—' : this.statValue(a.stat, a.value),
+      pct: a.pct === null ? '—' : this.ui.ordinal(a.pct),
+      tier: this.tier() ? this.translate.instant(`PROFILE.TIERS.${this.tier()}`) : '',
+      role: this.translate.instant(`PROFILE.ROLES.${role}`),
+      mean: a.rank === null ? '' : this.statValue(a.stat, a.rank),
     };
-    if (!strength && !this.isBetter(metric, r.values[axis] - r.rankValues[axis])) {
-      return this.translate.instant(LOWER_IS_BETTER.has(metric) ? 'PROFILE.VERDICT_ABOVE_MEAN' : 'PROFILE.VERDICT_BELOW_MEAN', params);
+    const lower = STATS[a.stat].lowerIsBetter;
+    if (!strength && a.value !== null && a.rank !== null && (lower ? a.value > a.rank : a.value < a.rank)) {
+      return this.translate.instant(lower ? 'PROFILE.VERDICT_ABOVE_MEAN' : 'PROFILE.VERDICT_BELOW_MEAN', params);
     }
     return this.translate.instant('PROFILE.VERDICT_PERCENTILE', params);
   }

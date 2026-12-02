@@ -54,6 +54,9 @@ jobs:
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       R2_PUBLIC_BUCKET: ${{ vars.R2_PUBLIC_BUCKET }}
+      # Pros of the Progression tab (tools/lol-stats/src/pros.ts): off until the GRID Open Access adapter exists.
+      PRO_STATS_ENABLED: ${{ vars.PRO_STATS_ENABLED || 'false' }}
+      GRID_API_KEY: ${{ secrets.GRID_API_KEY }}
       MODE: ${{ inputs.mode || (github.event.schedule == '17 12 * * *' && 'full') || ((github.event.schedule == '17 6 * * *' || github.event.schedule == '17 18 * * *') && 'backfill') || 'crawl' }}
       LOL_STATS_BUDGET_MINUTES: ${{ inputs.budget_minutes || (github.event.schedule == '17 12 * * *' && '240' || '330') }}
       LOL_STATS_PLATFORMS: ${{ inputs.platforms || '' }}

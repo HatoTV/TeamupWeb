@@ -1,0 +1,513 @@
+@let d = data();
+@let u = ui();
+<!-- Filters: role (games of the period), period, queue -->
+<div class="filters">
+  <div class="segmented segmented--roles" role="group" [attr.aria-label]="'PROFILE.PROG.ROLE_FILTER' | translate">
+    @for (r of roles; track r) {
+      @let n = d?.roles?.[r] ?? 0;
+      <button type="button" class="segmented__btn role-btn" [class.is-on]="role() === r" [attr.aria-pressed]="role() === r" [disabled]="!!d && n === 0" (click)="setRole(r)">
+        <img [src]="'assets/img/site/' + roleIcon[r] + '.webp'" alt="" width="18" height="18" />
+        <span class="role-btn__text"
+          ><span class="role-btn__name">{{ 'PROFILE.ROLES.' + r | translate }}</span
+          ><span class="role-btn__games">{{ 'PROFILE.GAMES_COUNT' | translate: { count: n } }}</span></span
+        >
+      </button>
+    }
+  </div>
+  <div class="segmented" role="group" [attr.aria-label]="'PROFILE.PROG.PERIOD_FILTER' | translate">
+    @for (p of periods; track p) {
+      <button type="button" class="segmented__btn" [class.is-on]="period() === p" [attr.aria-pressed]="period() === p" (click)="setPeriod(p)">
+        {{ periodLabel(p) | translate: { count: p } }}
+      </button>
+    }
+  </div>
+  <label class="select">
+    <span class="sr-only">{{ 'PROFILE.PROG.QUEUE_FILTER' | translate }}</span>
+    <select [value]="queue()" (change)="setQueue($any($event.target).value)">
+      <option value="solo">{{ 'PROFILE.QUEUES.SOLO' | translate }}</option>
+      <option value="flex">{{ 'PROFILE.QUEUES.FLEX' | translate }}</option>
+    </select>
+  </label>
+</div>
+
+@if (status(); as s) {
+  <p class="notice" role="status">
+    @switch (s.kind) {
+      @case ('timelines') {
+        {{ 'PROFILE.PROG.ANALYSING' | translate: { done: $any(s).done, total: $any(s).total } }}
+      }
+      @case ('busy') {
+        {{ 'PROFILE.PENDING' | translate: { seconds: $any(s).seconds } }}
+      }
+      @default {
+        {{ 'PROFILE.PROG.LOADING' | translate }}
+      }
+    }
+  </p>
+}
+@if (timelineCap(); as left) {
+  <p class="notice">{{ 'PROFILE.PROG.TIMELINE_CAP' | translate: { count: left } }}</p>
+}
+@if (error(); as e) {
+  <p class="notice notice--error" role="alert">{{ 'PROFILE.ERRORS.' + e | translate }}</p>
+}
+
+@if (d) {
+  @if (!d.games) {
+    <p class="empty">{{ (d.periodGames ? 'PROFILE.PROG.NO_ROLE_GAMES' : 'PROFILE.PROG.NO_GAMES') | translate: { queue: ('PROFILE.QUEUES.' + (queue() === 'flex' ? 'FLEX' : 'SOLO') | translate) } }}</p>
+  } @else {
+    @let r = role()!;
+    @let roleName = 'PROFILE.ROLES.' + r | translate;
+    @if (d.games < settings.indicativeGames) {
+      <p class="notice notice--warn">{{ 'PROFILE.PROG.INDICATIVE' | translate: { count: d.games } }}</p>
+    }
+
+    <div class="grid grid--top">
+      <!-- 1. Role profile: radar or percentile bars -->
+      <section class="card">
+        <div class="card__head">
+          <h2 class="card__title">{{ 'PROFILE.PROG.PROFILE_TITLE' | translate: { role: roleName } }}</h2>
+          <div class="segmented segmented--sm" role="group" [attr.aria-label]="'PROFILE.PROG.VIEW' | translate">
+            <button type="button" class="segmented__btn" [class.is-on]="view() === 'radar'" [attr.aria-pressed]="view() === 'radar'" (click)="setView('radar')">
+              {{ 'PROFILE.PROG.VIEW_RADAR' | translate }}
+            </button>
+            <button type="button" class="segmented__btn" [class.is-on]="view() === 'barres'" [attr.aria-pressed]="view() === 'barres'" (click)="setView('barres')">
+              {{ 'PROFILE.PROG.VIEW_BARS' | translate }}
+            </button>
+          </div>
+        </div>
+        @if (view() === 'radar') {
+          <div class="compare">
+            <span class="compare__label" id="compare-label">{{ 'PROFILE.PROG.COMPARE_TO' | translate }}</span>
+            <div class="segmented segmented--sm" role="group" aria-labelledby="compare-label">
+              @if (tier()) {
+                <button type="button" class="segmented__btn" [class.is-on]="refKind() === 'rank'" [attr.aria-pressed]="refKind() === 'rank'" (click)="setRef('rank')">
+                  {{ 'PROFILE.RANK_AVG' | translate: { tier: tierName() } }}
+                </button>
+              }
+              <button type="button" class="segmented__btn" [class.is-on]="refKind() === 'challenger'" [attr.aria-pressed]="refKind() === 'challenger'" (click)="setRef('challenger')">
+                {{ 'PROFILE.PROG.CHALLENGER' | translate }}
+              </button>
+              @if (prosActive()) {
+                <button type="button" class="segmented__btn" [class.is-on]="refKind() === 'pros'" [attr.aria-pressed]="refKind() === 'pros'" (click)="setRef('pros')">
+                  {{ 'PROFILE.PROG.PROS' | translate }}
+                </button>
+              }
+            </div>
+          </div>
+          <app-radar-chart
+            class="radar"
+            [showRef]="refComplete()"
+            [axes]="radarAxes()"
+            [label]="'PROFILE.PROG.RADAR_LABEL' | translate: { role: roleName, games: d.games, ref: refName() }"
+            [meName]="'PROFILE.ME' | translate"
+            [refName]="refName()"
+            [refKind]="refKind() === 'rank' ? 'rank' : refKind() === 'pros' ? 'pro' : 'challenger'"
+            [medianName]="'PROFILE.MEDIAN_KEY' | translate"
+          />
+        } @else {
+          <!-- Percentile bars: the 3 references at once, the player's dot above everything -->
+          <p class="bars-legend">
+            <span><i class="mark mark--me"></i>{{ 'PROFILE.ME' | translate }}</span>
+            @if (tier()) {
+              <span><i class="mark mark--rank"></i>{{ 'PROFILE.RANK_AVG' | translate: { tier: tierName() } }}</span>
+            }
+            <span><i class="mark mark--challenger"></i>{{ 'PROFILE.PROG.CHALLENGER' | translate }}</span>
+            @if (prosActive()) {
+              <span><i class="mark mark--pro"></i>{{ 'PROFILE.PROG.PROS' | translate }}</span>
+            }
+          </p>
+          <ul class="pbars">
+            @for (row of rows(); track row.stat) {
+              <li
+                class="pbar"
+                tabindex="0"
+                [attr.aria-label]="
+                  'PROFILE.PROG.BAR_LABEL'
+                    | translate
+                      : {
+                          stat: label(row.stat),
+                          value: row.value === null ? '—' : fmt(row.stat, row.value),
+                          pct: row.pct === null ? '—' : u.ordinal(row.pct),
+                          rank: row.rank === null ? '—' : fmt(row.stat, row.rank),
+                          challenger: row.challenger === null ? '—' : fmt(row.stat, row.challenger)
+                        }
+                "
+                (mouseenter)="activeBar.set(row.stat)"
+                (mouseleave)="activeBar.set(null)"
+                (focus)="activeBar.set(row.stat)"
+                (blur)="activeBar.set(null)"
+              >
+                <span class="pbar__name">{{ label(row.stat) }}</span>
+                <span class="pbar__value">{{ row.value === null ? '—' : fmt(row.stat, row.value) }}</span>
+                <span class="pbar__track" aria-hidden="true">
+                  <span class="pbar__fill" [style.width.%]="row.pct ?? 0"></span>
+                  <span class="pbar__median"></span>
+                  @if (row.rankPct !== null) {
+                    <span class="pbar__tick pbar__tick--rank" [style.left.%]="row.rankPct"></span>
+                  }
+                  @if (row.challengerPct !== null) {
+                    <span class="pbar__tick pbar__tick--challenger" [style.left.%]="row.challengerPct"></span>
+                  }
+                  @if (prosActive() && row.prosPct !== null) {
+                    <span class="pbar__diamond" [style.left.%]="row.prosPct"></span>
+                  }
+                  @if (row.pct !== null) {
+                    <span class="pbar__dot" [style.left.%]="row.pct"></span>
+                  }
+                </span>
+                <span class="pbar__pct">{{ row.pct === null ? '—' : u.ordinal(row.pct) }}</span>
+                @if (activeBar() === row.stat) {
+                  <span class="tip" aria-hidden="true">
+                    {{ 'PROFILE.ME' | translate }} <b>{{ row.value === null ? '—' : fmt(row.stat, row.value) }}</b> · {{ row.pct === null ? '—' : u.ordinal(row.pct) }}
+                    @if (row.rank !== null) {
+                      <br />{{ 'PROFILE.RANK_AVG' | translate: { tier: tierName() } }} <b>{{ fmt(row.stat, row.rank) }}</b> · {{ row.rankPct === null ? '—' : u.ordinal(row.rankPct) }}
+                    }
+                    @if (row.challenger !== null) {
+                      <br />{{ 'PROFILE.PROG.CHALLENGER' | translate }} <b>{{ fmt(row.stat, row.challenger) }}</b> · {{ row.challengerPct === null ? '—' : u.ordinal(row.challengerPct) }}
+                    }
+                    @if (prosActive() && row.pros !== null) {
+                      <br />{{ 'PROFILE.PROG.PROS' | translate }} <b>{{ fmt(row.stat, row.pros) }}</b> · {{ row.prosPct === null ? '—' : u.ordinal(row.prosPct) }}
+                    }
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+          <p class="pbars-scale" aria-hidden="true"><span>0</span><span>{{ 'PROFILE.PROG.MEDIAN' | translate }}</span><span>{{ 'PROFILE.PROG.TOP_PCT' | translate }}</span></p>
+        }
+        <p class="note">
+          {{ 'PROFILE.PROG.PERCENTILE_NOTE' | translate }}
+          @if (prosActive() && refs()?.pros; as pros) {
+            {{ 'PROFILE.PROG.PROS_NOTE' | translate: { competition: pros.competition, period: pros.period } }}
+          }
+        </p>
+      </section>
+
+      <!-- 2. The 6 stats that matter (also the accessible alternative of the radar) -->
+      <section class="card">
+        <div class="card__head">
+          <h2 class="card__title">{{ 'PROFILE.PROG.TABLE_TITLE' | translate: { role: roleName } }}</h2>
+          <span class="card__hint">{{ (period() === 'season' ? 'PROFILE.PROG.PERIOD_SEASON' : 'PROFILE.PROG.PERIOD_LAST') | translate: { count: period() } }} · {{ 'PROFILE.QUEUES.' + (queue() === 'flex' ? 'FLEX' : 'SOLO') | translate }}</span>
+        </div>
+        <div class="table-wrap">
+          <table class="stats">
+            <caption class="sr-only">{{ 'PROFILE.PROG.TABLE_CAPTION' | translate: { role: roleName } }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'PROFILE.PROG.COL_STAT' | translate }}</th>
+                <th scope="col">{{ 'PROFILE.PROG.COL_WEIGHT' | translate }}</th>
+                <th scope="col" class="num me">{{ 'PROFILE.ME' | translate }}</th>
+                <th scope="col" class="num">{{ tier() ? tierName() : ('PROFILE.PROG.RANK' | translate) }}</th>
+                <th scope="col" class="num">{{ 'PROFILE.PROG.CHALLENGER' | translate }}</th>
+                @if (prosActive()) {
+                  <th scope="col" class="num">{{ 'PROFILE.PROG.PROS' | translate }}</th>
+                }
+                <th scope="col" class="num">{{ (prosActive() ? 'PROFILE.PROG.VS_PROS' : 'PROFILE.PROG.VS_CHALLENGER') | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.stat) {
+                <tr>
+                  <th scope="row" class="stats__name">
+                    <span class="stats__label">{{ label(row.stat) }}</span>
+                    <span class="stats__desc">{{ description(row.stat) }}</span>
+                    <span class="mini-bar" aria-hidden="true"><span [style.width.%]="row.pct ?? 0"></span></span>
+                  </th>
+                  <td class="weight" [attr.aria-label]="'PROFILE.PROG.WEIGHT_LABEL' | translate: { weight: row.weight }">
+                    @for (i of [1, 2, 3]; track i) {
+                      <i class="weight__dot" [class.is-on]="i <= row.weight" aria-hidden="true"></i>
+                    }
+                  </td>
+                  <td class="num me" [attr.data-label]="'PROFILE.ME' | translate">{{ row.value === null ? '—' : fmt(row.stat, row.value) }}</td>
+                  <td class="num" [attr.data-label]="tierName()">{{ row.rank === null ? '—' : fmt(row.stat, row.rank) }}</td>
+                  <td class="num" [attr.data-label]="'PROFILE.PROG.CHALLENGER' | translate">{{ row.challenger === null ? '—' : fmt(row.stat, row.challenger) }}</td>
+                  @if (prosActive()) {
+                    <td class="num" [attr.data-label]="'PROFILE.PROG.PROS' | translate">{{ row.pros === null ? '—' : fmt(row.stat, row.pros) }}</td>
+                  }
+                  <td class="num gap" [attr.data-label]="(prosActive() ? 'PROFILE.PROG.VS_PROS' : 'PROFILE.PROG.VS_CHALLENGER') | translate" [class.is-good]="row.gap !== null && row.gapBetter" [class.is-low]="row.gap !== null && !row.gapBetter">
+                    {{ row.gap === null ? '—' : gap(row.stat, row.gap) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. Three priorities to reach the next tier -->
+    @if (target()) {
+      <section class="section">
+        <div class="section__head">
+          <h2 class="section__title">{{ 'PROFILE.PROG.PRIORITIES_TITLE' | translate: { target: targetName() } }}</h2>
+          <span class="card__hint">{{ 'PROFILE.PROG.PRIORITIES_HINT' | translate }}</span>
+        </div>
+        @if (priorityList().length) {
+          <ol class="priorities">
+            @for (p of priorityList(); track p.stat; let i = $index) {
+              <li class="card priority">
+                <span class="priority__rank" aria-hidden="true">{{ i + 1 }}</span>
+                <p class="card__eyebrow">{{ label(p.stat) }}</p>
+                <p class="priority__values">
+                  {{ fmt(p.stat, p.value) }} <span class="priority__arrow" aria-hidden="true">→</span> <b>{{ fmt(p.stat, p.target) }}</b>
+                  <span class="chip">{{ gap(p.stat, p.target - p.value) }}</span>
+                </p>
+                <span class="pbar__track pbar__track--solo" aria-hidden="true">
+                  <span class="pbar__fill" [style.width.%]="p.pct"></span>
+                  <span class="pbar__tick pbar__tick--target" [style.left.%]="p.targetPct"></span>
+                </span>
+                <p class="muted">{{ 'PROFILE.PROG.PRIORITY_PCT' | translate: { pct: u.ordinal(p.pct), target: targetName(), targetPct: u.ordinal(p.targetPct) } }}</p>
+                @if (p.guide) {
+                  <a class="priority__guide" [routerLink]="ctx.link(p.guide)">{{ 'PROFILE.PROG.GUIDE_' + p.guide.split('/').pop()!.toUpperCase() | translate }} →</a>
+                }
+              </li>
+            }
+          </ol>
+        } @else if (refs()) {
+          <p class="empty">{{ 'PROFILE.PROG.ABOVE_ALL' | translate: { target: targetName() } }}</p>
+        } @else {
+          <p class="empty">{{ 'PROFILE.PROG.NO_REFS' | translate }}</p>
+        }
+      </section>
+    }
+
+    <div class="grid grid--two">
+      <!-- 4. Lane phase against the direct opponent -->
+      <section class="card">
+        <div class="card__head">
+          <h2 class="card__title">{{ 'PROFILE.PROG.LANE_TITLE' | translate }}</h2>
+          <span class="card__hint">{{ 'PROFILE.PROG.LANE_HINT' | translate }}</span>
+        </div>
+        @if (d.lane.at15 || d.lane.at10) {
+          <div class="kpis">
+            <div class="kpi">
+              <p class="kpi__label">{{ 'PROFILE.PROG.AHEAD_15' | translate }}</p>
+              <p class="kpi__value">{{ rate(d.lane.ahead15) }}</p>
+              <p class="kpi__sub">{{ 'PROFILE.PROG.OF_GAMES' | translate: { count: d.lane.ahead15.games } }}</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi__label">{{ 'PROFILE.PROG.WIN_AHEAD' | translate }}</p>
+              <p class="kpi__value">{{ d.lane.winAhead.games ? rate(d.lane.winAhead) : '—' }}</p>
+              <p class="kpi__sub">{{ 'PROFILE.PROG.WIN_BEHIND' | translate: { rate: d.lane.winBehind.games ? rate(d.lane.winBehind) : '—' } }}</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi__label">{{ 'PROFILE.PROG.DEATHS_15' | translate }}</p>
+              @let deaths15 = d.stats.deaths15;
+              <p class="kpi__value" [class.is-good]="deaths15 && deaths15Target() !== null && deaths15.mean <= deaths15Target()!" [class.is-low]="deaths15 && deaths15Target() !== null && deaths15.mean > deaths15Target()!">
+                {{ deaths15 ? fmt('deaths15', deaths15.mean) : '—' }}
+              </p>
+              <p class="kpi__sub">
+                {{ 'PROFILE.PROG.PER_GAME' | translate }}
+                @if (deaths15Target(); as v) {
+                  · {{ 'PROFILE.PROG.TARGET_VALUE' | translate: { target: targetName(), value: fmt('deaths15', v) } }}
+                }
+              </p>
+            </div>
+          </div>
+          <table class="diffs">
+            <caption class="sr-only">{{ 'PROFILE.PROG.DIFF_CAPTION' | translate }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'PROFILE.PROG.DIFF_AVG' | translate }}</th>
+                <th scope="col">{{ 'PROFILE.PROG.AT_MIN' | translate: { min: 10 } }}</th>
+                <th scope="col">{{ 'PROFILE.PROG.AT_MIN' | translate: { min: 15 } }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (k of ['cs', 'gold', 'xp']; track k) {
+                <tr>
+                  <th scope="row">{{ 'PROFILE.PROG.DIFF_' + k.toUpperCase() | translate }}</th>
+                  @for (at of [d.lane.at10, d.lane.at15]; track $index) {
+                    <td>
+                      @if (at) {
+                        @let v = $any(at)[k];
+                        @let scale = k === 'cs' ? 30 : k === 'gold' ? 1500 : 1500;
+                        <span class="centered" aria-hidden="true">
+                          <span class="centered__bar" [class.is-neg]="v < 0" [style.width.%]="Math.min(50, (Math.abs(v) / scale) * 50)"></span>
+                        </span>
+                        <span class="centered__value" [class.is-good]="v > 0" [class.is-low]="v < 0">{{ u.signed(v, 0) }}</span>
+                      } @else {
+                        —
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="note">{{ 'PROFILE.PROG.LANE_NOTE' | translate }}</p>
+        } @else {
+          <p class="empty">{{ 'PROFILE.PROG.NEEDS_TIMELINES' | translate }}</p>
+        }
+      </section>
+
+      <!-- 5. Trend: 5-game moving average -->
+      <section class="card">
+        <div class="card__head">
+          <h2 class="card__title">{{ 'PROFILE.PROG.TREND_TITLE' | translate }}</h2>
+          <span class="card__hint">{{ 'PROFILE.PROG.TREND_HINT' | translate }}</span>
+        </div>
+        <div class="trend-head">
+          <div class="segmented segmented--sm" role="group" [attr.aria-label]="'PROFILE.PROG.TREND_STAT' | translate">
+            @for (s of trendStats(); track s) {
+              <button type="button" class="segmented__btn" [class.is-on]="trendStat() === s" [attr.aria-pressed]="trendStat() === s" (click)="trendChoice.set(s)">{{ label(s) }}</button>
+            }
+          </div>
+          @if (trend(); as t) {
+            <p class="trend-head__delta">
+              {{ 'PROFILE.PROG.FIRST_LAST' | translate: { n: t.n } }} {{ fmt(t.stat, t.first) }} →
+              <b [class.is-good]="!t.flat && t.better" [class.is-low]="!t.flat && !t.better">{{ fmt(t.stat, t.lastMean) }} <span aria-hidden="true">{{ t.lastMean > t.first ? '↗' : t.lastMean < t.first ? '↘' : '→' }}</span></b>
+            </p>
+          }
+        </div>
+        @if (trend(); as t) {
+          <div class="trend" role="img" [attr.aria-label]="'PROFILE.PROG.TREND_LABEL' | translate: { stat: label(t.stat), games: t.games, first: fmt(t.stat, t.first), last: fmt(t.stat, t.lastMean) }">
+            <svg viewBox="0 -6 600 166" preserveAspectRatio="none" aria-hidden="true">
+              <path class="trend__area" [attr.d]="t.area" />
+              @if (t.rank) {
+                <line class="trend__rank" x1="0" x2="600" [attr.y1]="t.rank.y" [attr.y2]="t.rank.y" />
+              }
+              @if (t.target) {
+                <line class="trend__target" x1="0" x2="600" [attr.y1]="t.target.y" [attr.y2]="t.target.y" />
+              }
+              <path class="trend__line" [attr.d]="t.path" />
+            </svg>
+            <span class="trend__dot" [style.left.%]="(t.last.x / 600) * 100" [style.top.%]="((t.last.y + 6) / 166) * 100"></span>
+            @if (t.rank) {
+              <span class="trend__label" [style.top.%]="((t.rank.y + 6) / 166) * 100">{{ tierName() }} {{ fmt(t.stat, t.rank.value) }}</span>
+            }
+            @if (t.target) {
+              <span class="trend__label trend__label--target" [style.top.%]="((t.target.y + 6) / 166) * 100">{{ targetName() }} {{ fmt(t.stat, t.target.value) }}</span>
+            }
+          </div>
+          <p class="trend-axis" aria-hidden="true"><span>{{ 'PROFILE.PROG.GAMES_AGO' | translate: { count: t.games } }}</span><span>{{ 'PROFILE.PROG.TODAY' | translate }}</span></p>
+        } @else {
+          <p class="empty">{{ 'PROFILE.PROG.TREND_EMPTY' | translate }}</p>
+        }
+      </section>
+    </div>
+
+    <div class="grid grid--three">
+      <!-- 6. Where you die -->
+      <section class="card">
+        <div class="card__head">
+          <h2 class="card__title">{{ 'PROFILE.PROG.DEATHS_TITLE' | translate }}</h2>
+          <span class="card__hint">{{ 'PROFILE.GAMES_COUNT' | translate: { count: d.games } }}</span>
+        </div>
+        <div class="segmented segmented--sm segmented--full" role="group" [attr.aria-label]="'PROFILE.PROG.DEATHS_FILTER' | translate">
+          @for (f of ['all', 'early', 'late']; track f) {
+            <button type="button" class="segmented__btn" [class.is-on]="deathFilter() === f" [attr.aria-pressed]="deathFilter() === f" (click)="deathFilter.set($any(f))">
+              {{ 'PROFILE.PROG.DEATHS_' + f.toUpperCase() | translate }}
+            </button>
+          }
+        </div>
+        @if (d.deaths.length) {
+          <div class="map" role="img" [attr.aria-label]="deathLabel()">
+            @if (mapUrl(); as src) {
+              <img class="map__img" [src]="src" alt="" width="512" height="512" loading="lazy" />
+            }
+            @for (p of deathPoints(); track $index) {
+              @let pos = point(p);
+              <span class="map__dot" [style.left.%]="pos.left" [style.top.%]="pos.top"></span>
+            }
+          </div>
+          @if (deathSummary(); as summary) {
+            <p class="map__summary">{{ summary }}</p>
+          }
+        } @else {
+          <p class="empty">{{ 'PROFILE.PROG.NEEDS_TIMELINES' | translate }}</p>
+        }
+      </section>
+
+      <!-- 7. Lane opponents (cached season) -->
+      <section class="card">
+        <div class="card__head">
+          <h2 class="card__title">{{ 'PROFILE.PROG.MATCHUPS_TITLE' | translate: { role: roleName } }}</h2>
+          <span class="card__hint">{{ 'PROFILE.PROG.MATCHUPS_HINT' | translate: { count: settings.minMatchupGames } }}</span>
+        </div>
+        @if (d.matchups.length) {
+          <table class="mu">
+            <caption class="sr-only">{{ 'PROFILE.PROG.MATCHUPS_CAPTION' | translate }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'PROFILE.PROG.OPPONENT' | translate }}</th>
+                <th scope="col" class="num">{{ 'PROFILE.WINS_SHORT' | translate }}</th>
+                <th scope="col" class="num">{{ 'PROFILE.PROG.GOLD_15' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of d.matchups; track m.champ) {
+                @let link = matchupLink(m.mine, m.champ);
+                <tr>
+                  <th scope="row">
+                    <span class="mu__champ">
+                      <img [src]="u.championIcon(m.champ)" alt="" width="32" height="32" loading="lazy" />
+                      <span
+                        ><b>{{ u.championName(m.champ) }}</b
+                        ><span class="muted"
+                          >{{ 'PROFILE.GAMES_COUNT' | translate: { count: m.games } }}
+                          @if (link) {
+                            · <a [routerLink]="link">{{ 'PROFILE.PROG.MATCHUP_GUIDE' | translate }} →</a>
+                          }
+                        </span></span
+                      >
+                    </span>
+                  </th>
+                  <td class="num"><b [class.is-good]="m.wins / m.games > 0.52" [class.is-low]="m.wins / m.games < 0.48">{{ u.pct(m.wins / m.games) }}</b></td>
+                  <td class="num" [class.is-good]="(m.gold15 ?? 0) > 0" [class.is-low]="(m.gold15 ?? 0) < 0">{{ m.gold15 === null ? '—' : u.signed(m.gold15, 0) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="empty">{{ 'PROFILE.PROG.MATCHUPS_EMPTY' | translate: { count: settings.minMatchupGames } }}</p>
+        }
+      </section>
+
+      <!-- 8. Constance -->
+      @if (constanceCells(); as c) {
+        <section class="card">
+          <div class="card__head">
+            <h2 class="card__title">{{ 'PROFILE.PROG.CONSTANCE_TITLE' | translate }}</h2>
+            <span class="card__hint">{{ 'PROFILE.PROG.CONSTANCE_HINT' | translate: { queue: ('PROFILE.QUEUES.' + (queue() === 'flex' ? 'FLEX' : 'SOLO') | translate) } }}</span>
+          </div>
+          <p class="card__eyebrow">{{ 'PROFILE.PROG.BY_PLACE' | translate }}</p>
+          <ul class="rates">
+            @for (cell of c.byPlace; track $index) {
+              @if (visible(cell)) {
+                <li class="rate" tabindex="0" [attr.title]="'PROFILE.GAMES_COUNT' | translate: { count: cell.games }">
+                  <span>{{ 'PROFILE.PROG.PLACE_' + ($index + 1) | translate }}</span>
+                  <span class="rate__track" aria-hidden="true"><span [class.is-low]="cell.wins / cell.games < 0.5" [style.width.%]="(cell.wins / cell.games) * 100"></span></span>
+                  <b [class.is-good]="cell.wins / cell.games > 0.52" [class.is-low]="cell.wins / cell.games < 0.48">{{ rate(cell) }}</b>
+                  <span class="rate__n">{{ 'PROFILE.GAMES_COUNT' | translate: { count: cell.games } }}</span>
+                </li>
+              }
+            }
+          </ul>
+          @if (visible(c.afterTwoLosses)) {
+            <p class="tilt" tabindex="0">
+              {{ 'PROFILE.PROG.AFTER_TWO_LOSSES' | translate: { rate: rate(c.afterTwoLosses), overall: rate(c.overall) } }}
+              <span class="rate__n">{{ 'PROFILE.GAMES_COUNT' | translate: { count: c.afterTwoLosses.games } }}</span>
+            </p>
+          }
+          <p class="card__eyebrow">{{ 'PROFILE.PROG.BY_DURATION' | translate }}</p>
+          <div class="kpis kpis--three">
+            @for (cell of c.byDuration; track $index) {
+              <div class="kpi" tabindex="0">
+                <p class="kpi__label">{{ 'PROFILE.PROG.DURATION_' + ($index + 1) | translate }}</p>
+                @if (visible(cell)) {
+                  <p class="kpi__value" [class.is-good]="cell.wins / cell.games > 0.52" [class.is-low]="cell.wins / cell.games < 0.48">{{ rate(cell) }}</p>
+                  <p class="kpi__sub rate__n">{{ 'PROFILE.GAMES_COUNT' | translate: { count: cell.games } }}</p>
+                } @else {
+                  <p class="kpi__value">—</p>
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+    <p class="note">{{ 'PROFILE.PROG.FOOTNOTE' | translate }}</p>
+  }
+}

@@ -1,4 +1,21 @@
 // Compact form of a match-v5 MatchDto: only what the profile page shows (the raw JSON is never stored).
+// Format `cv` 2 adds what the Progression tab needs (participantId, raw teamPosition, building damage, control
+// wards placed, wards killed, epic objectives per team); a stored v1 match is fetched again once (loadMatch).
+
+/** Version of the compact format. */
+export const COMPACT_VERSION = 2;
+const EPIC = ['dragon', 'baron', 'riftHerald', 'horde', 'atakhan'];
+
+/** Epic objectives taken by a team (types present in the DTO only), or undefined without objectives. */
+function epicOf(t) {
+  const o = t.objectives;
+  if (!o) return undefined;
+  const present = EPIC.filter((k) => o[k] && typeof o[k].kills === 'number');
+  return present.length ? present.reduce((s, k) => s + o[k].kills, 0) : undefined;
+}
+
+/** A number, or undefined when Riot did not send the field (the stat is then ignored for this game). */
+const opt = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
 
 const n = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
@@ -21,6 +38,7 @@ export function compactLolMatch(dto) {
   if (!info || !Array.isArray(info.participants) || !dto.metadata?.matchId) return null;
   const remake = info.participants.some((p) => p.gameEndedInEarlySurrender);
   return {
+    cv: COMPACT_VERSION,
     id: dto.metadata.matchId,
     queue: n(info.queueId),
     start: n(info.gameStartTimestamp || info.gameCreation),
@@ -37,15 +55,18 @@ export function compactLolMatch(dto) {
       towers: n(t.objectives?.tower?.kills),
       dragons: n(t.objectives?.dragon?.kills),
       barons: n(t.objectives?.baron?.kills),
+      epic: epicOf(t),
     })),
     players: info.participants.map((p) => ({
       puuid: String(p.puuid ?? ''),
+      pid: n(p.participantId),
       name: String(p.riotIdGameName ?? ''),
       tag: String(p.riotIdTagline ?? ''),
       team: n(p.teamId),
       champ: n(p.championId),
       level: n(p.champLevel),
       role: String(p.teamPosition || p.individualPosition || ''),
+      pos: String(p.teamPosition ?? ''),
       spells: [n(p.summoner1Id), n(p.summoner2Id)],
       runes: runesOf(p),
       k: n(p.kills),
@@ -59,6 +80,9 @@ export function compactLolMatch(dto) {
       wards: n(p.wardsPlaced),
       pinks: n(p.visionWardsBoughtInGame),
       obj: n(p.damageDealtToObjectives),
+      bld: opt(p.damageDealtToBuildings),
+      cw: opt(p.detectorWardsPlaced),
+      wk: opt(p.wardsKilled),
       items: [p.item0, p.item1, p.item2, p.item3, p.item4, p.item5].map(n),
       trinket: n(p.item6),
       multi: n(p.largestMultiKill),

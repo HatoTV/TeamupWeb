@@ -9,6 +9,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { handleTft } from '../../worker/riot/tft.js';
+import { buildProgression, extractTimeline } from '../../src/app/LeagueOfLegends/profile/progression/progression-calc.ts';
+import { LOL_ROLES, PROGRESSION_SETTINGS, STATS, STAT_KEYS } from '../../src/app/LeagueOfLegends/profile/progression/role-stats.config.ts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const staticDir = join(ROOT, 'public/data/lol/static');
@@ -36,14 +38,21 @@ function match(i, puuid) {
   const duration = int(1200, 2300);
   const meWin = rand() < 0.58;
   const players = [];
+  // The mock player plays mid, and support one game in four (Progression tab: two roles).
+  const meRole = i % 4 === 1 ? 4 : 2;
   for (let t = 0; t < 2; t++) {
     for (let r = 0; r < 5; r++) {
-      const isMe = t === 0 && r === 2;
+      const isMe = t === 0 && r === meRole;
       const team = t === 0 ? 100 : 200;
       const win = t === 0 ? meWin : !meWin;
       const name = isMe ? ME.gameName : NAMES[(t * 5 + r + (i % 3 === 0 && t === 0 && r === 1 ? 0 : i)) % NAMES.length];
       const k = int(0, isMe ? 12 : 9);
       players.push({
+        pid: t * 5 + r + 1,
+        pos: queue === 450 ? '' : ROLES[r],
+        bld: int(500, 9000),
+        cw: r === 4 ? int(4, 14) : int(0, 5),
+        wk: r === 4 ? int(3, 12) : int(0, 6),
         puuid: isMe ? puuid : puuidOf(name),
         name,
         tag: isMe ? ME.tagLine : 'EUW',
@@ -74,13 +83,14 @@ function match(i, puuid) {
   }
   const kills = (team) => players.filter((p) => p.team === team).reduce((s, p) => s + p.k, 0);
   return {
+    cv: 2,
     id: `EUW1_70000${String(1000 + i)}`,
     queue,
     start: Date.now() - (i + 1) * 3.2 * 3600_000,
     duration: i === 9 ? 200 : duration,
     version: '16.23',
     remake: i === 9,
-    teams: [100, 200].map((id) => ({ id, win: id === 100 ? meWin : !meWin, kills: kills(id), towers: int(1, 11), dragons: int(0, 4), barons: int(0, 2) })),
+    teams: [100, 200].map((id) => ({ id, win: id === 100 ? meWin : !meWin, kills: kills(id), towers: int(1, 11), dragons: int(0, 4), barons: int(0, 2), epic: int(1, 7) })),
     players,
   };
 }
@@ -94,8 +104,25 @@ function timeline(m) {
   for (let min = 0; min <= minutes; min++) {
     lead += int(-600, 700);
     const participantFrames = {};
-    for (let p = 1; p <= 10; p++) participantFrames[p] = { participantId: p, totalGold: 500 + min * 400 + (p <= 5 ? lead / 5 : -lead / 5) };
+    for (let p = 1; p <= 10; p++) {
+      const jungler = p === 2 || p === 7;
+      participantFrames[p] = {
+        participantId: p,
+        totalGold: Math.round(500 + min * 400 + (p <= 5 ? lead / 5 : -lead / 5)),
+        minionsKilled: jungler || p === 5 || p === 10 ? Math.round(min * 0.6) : Math.round(min * (6.2 + (p % 3) * 0.4)),
+        jungleMinionsKilled: jungler ? Math.round(min * 5) : 0,
+        xp: Math.round(min * (620 + p * 9)),
+      };
+    }
     const events = [];
+    // A few champion kills per minute, at random places of the map (the mock player dies now and then).
+    for (let k = 0; k < (min > 2 ? int(0, 2) : 0); k++) {
+      const killer = int(1, 10);
+      const victim = rand() < 0.25 ? m.players.findIndex((x) => x.puuid === mePuuid) + 1 || int(1, 10) : int(1, 10);
+      if (victim === killer || victim < 1) continue;
+      const assists = rand() < 0.4 ? [] : [((killer + 1) % 5) + (killer > 5 ? 6 : 1)].filter((a) => a !== killer && a !== victim);
+      events.push({ type: 'CHAMPION_KILL', timestamp: min * 60000 + int(1000, 59000), killerId: killer, victimId: victim, assistingParticipantIds: assists, position: { x: int(200, 14600), y: int(200, 14700) } });
+    }
     if (min === 0) events.push({ type: 'ITEM_PURCHASED', timestamp: 2000, participantId: 3, itemId: 1056 }, { type: 'ITEM_PURCHASED', timestamp: 2100, participantId: 3, itemId: 2003 });
     if (min > 0 && min % 6 === 0) events.push({ type: 'ITEM_PURCHASED', timestamp: min * 60000 + 1000, participantId: 3, itemId: pick(items) });
     if (min < 18) events.push({ type: 'SKILL_LEVEL_UP', timestamp: min * 60000 + 500, participantId: 3, skillSlot: [1, 2, 3, 1, 1, 4, 1, 3, 1, 3, 4, 3, 3, 2, 2, 4, 2, 2][min], levelUpType: 'NORMAL' });
@@ -103,6 +130,44 @@ function timeline(m) {
   }
   return { metadata: { matchId: m.id, participants: m.players.map((p) => p.puuid) }, info: { frames } };
 }
+
+// Timelines « stored » by /api/lol/timelines (the first opening of the Progression tab downloads them).
+const STORED_TIMELINES = new Set();
+const TIMELINES = new Map(MATCHES.map((m) => [m.id, extractTimeline(timeline(m), m.id)]));
+
+/** Synthetic references of the Progression tab (the real ones: tools/lol-stats/src/aggregate/role-refs.ts). */
+const REF_BASE = {
+  csPerMin: [6.5, 3], gold15: [5500, 1200], dmgPerMin: [650, 350], dmgShare: [0.22, 0.1], kp: [0.5, 0.2], deaths: [5.5, 3],
+  buildingsPerMin: [120, 100], soloKills: [0.8, 0.8], ka15: [3, 2.5], epicShare: [0.5, 0.3], visionPerMin: [1, 0.6], cs10: [65, 25],
+  goldPerMin: [420, 120], ctrlWards: [3, 3], wardsKilled: [3, 3], deaths15: [1.4, 1.2],
+};
+const LADDER = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
+const REFS = {
+  patch: '16.23',
+  patches: {},
+  generatedAt: new Date().toISOString(),
+  quantiles: Array.from({ length: 101 }, (_, i) => i),
+  challengerPlatforms: ['EUW1', 'KR'],
+  roles: Object.fromEntries(
+    LOL_ROLES.map((role) => [
+      role,
+      {
+        players: 4000,
+        stats: Object.fromEntries(
+          STAT_KEYS.map((k) => {
+            let [m, w] = REF_BASE[k];
+            if (k === 'visionPerMin' && role === 'UTILITY') [m, w] = [2.2, 1.2];
+            const lower = STATS[k].lowerIsBetter;
+            const tierMean = (i) => Math.round(m * (lower ? 1.25 - i * 0.05 : 0.75 + i * 0.05) * 1000) / 1000;
+            return [k, { q: Array.from({ length: 101 }, (_, p) => Math.max(0, Math.round((m + ((p - 50) / 50) * w) * 1000) / 1000)), players: 4000, tiers: Object.fromEntries(LADDER.map((t, i) => [t, tierMean(i)])), challenger: tierMean(9), challengerTop: tierMean(11) }];
+          })
+        ),
+      },
+    ])
+  ),
+  samples: {},
+  pros: null,
+};
 
 const send = (res, status, body, headers = {}) => {
   res.writeHead(status, { 'Content-Type': 'application/json', ...headers });
@@ -121,6 +186,8 @@ createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.searchParams;
   if (url.pathname.startsWith('/data/lol/norms/')) return send(res, 200, NORMS);
+  if (url.pathname === '/data/lol/refs/index.json') return send(res, 200, { patches: ['16.23'] });
+  if (url.pathname.startsWith('/data/lol/refs/')) return send(res, 200, REFS);
   if (url.pathname.startsWith('/data/tft/fixtures/')) {
     const file = join(ROOT, 'tools/tft-fixtures-site', decodeURIComponent(url.pathname.replace('/data/tft/fixtures/', '')));
     if (!existsSync(file)) return send(res, 404, {});
@@ -222,6 +289,25 @@ createServer((req, res) => {
       }
       case 'ladder':
         return send(res, 200, { position: 37 });
+      case 'timelines': {
+        const ids = (p.get('ids') ?? '').split(',').slice(0, 5);
+        for (const id of ids) STORED_TIMELINES.add(id);
+        return send(res, 200, { done: ids, missing: [], retryAfter: null });
+      }
+      case 'progression': {
+        const q = p.get('queue') === 'flex' ? 440 : 420;
+        const period = p.get('period') === 'season' ? 'season' : Number(p.get('period') ?? 20);
+        const rows = MATCHES.filter((m) => m.queue === q).map((m) => {
+          const me = m.players.find((x) => x.puuid === mePuuid);
+          return { id: m.id, q, t: m.start, dur: m.duration, w: m.remake ? 2 : me.win ? 1 : 0, r: me.role };
+        });
+        const source = (m) => ({ id: m.id, match: m, timeline: STORED_TIMELINES.has(m.id) ? TIMELINES.get(m.id) : null });
+        const games = MATCHES.filter((m) => m.queue === q);
+        const periodGames = (period === 'season' ? games : games.slice(0, period)).map(source);
+        const role = p.get('role');
+        const data = buildProgression({ puuid: mePuuid, period: periodGames, season: games.map(source), rows, role: role || null, minMatchupGames: 2, sessionGapMs: PROGRESSION_SETTINGS.sessionGapMs });
+        return send(res, 200, { queue: q === 440 ? 'flex' : 'solo', period, capped: null, ...data });
+      }
       case 'timeline': {
         const m = MATCHES.find((x) => x.id === p.get('id'));
         return m ? send(res, 200, timeline(m)) : send(res, 404, { error: 'not-found' });

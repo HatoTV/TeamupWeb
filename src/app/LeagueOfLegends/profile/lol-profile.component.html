@@ -101,7 +101,7 @@
           [routerLink]="[]"
           [queryParams]="{ onglet: t === 'apercu' ? null : t }"
           queryParamsHandling="merge"
-          >{{ 'PROFILE.TABS.' + t | translate }}</a
+          >{{ 'PROFILE.TABS.' + t | translate }}@if (newTab === t) {<span class="tabs__badge">{{ 'PROFILE.NEW' | translate }}</span>}</a
         >
       }
     </nav>
@@ -112,6 +112,13 @@
   }
 
   @switch (tab()) {
+    @case ('progression') {
+      @defer (on immediate) {
+        <app-lol-progression [region]="p.region" [puuid]="p.account.puuid" [ranked]="p.ranked" [ui]="u" [version]="version()" [reloadKey]="reloadKey()" />
+      } @placeholder {
+        <p class="notice">{{ 'PROFILE.PROG.LOADING' | translate }}</p>
+      }
+    }
     @case ('apercu') {
       <div class="layout">
         <aside class="side" [attr.aria-label]="'PROFILE.SIDE_LABEL' | translate">
@@ -179,8 +186,10 @@
                   @for (r of playedRoles(); track r.role; let first = $first) {
                     <tr>
                       <th scope="row" class="roles__name">
-                        <img [src]="'assets/img/site/' + ({ TOP: 'top', JUNGLE: 'jungle', MIDDLE: 'mid', BOTTOM: 'adc', UTILITY: 'support' })[r.role] + '.webp'" alt="" width="18" height="18" />
-                        {{ 'PROFILE.ROLES.' + r.role | translate }}
+                        <a class="roles__link" [routerLink]="[]" [queryParams]="{ onglet: 'progression', role: roleSlugs[r.role] }">
+                          <img [src]="'assets/img/site/' + ({ TOP: 'top', JUNGLE: 'jungle', MIDDLE: 'mid', BOTTOM: 'adc', UTILITY: 'support' })[r.role] + '.webp'" alt="" width="18" height="18" />
+                          {{ 'PROFILE.ROLES.' + r.role | translate }}
+                        </a>
                       </th>
                       <td class="roles__track" aria-hidden="true"><span class="roles__bar" [class.is-main]="first" [style.width.%]="r.width * 100"></span></td>
                       <td class="num">{{ u.pct(r.share) }} <span class="muted">· {{ r.games }}</span></td>
@@ -337,24 +346,31 @@
             <section class="card gameplay">
               <div class="card__head">
                 <h2 class="card__title">{{ 'PROFILE.GAMEPLAY' | translate }}</h2>
-                @if (radar(); as r) {
-                  <span class="card__hint">{{ 'PROFILE.GAMEPLAY_HINT' | translate: { role: ('PROFILE.ROLES.' + r.role | translate), count: recent().games } }}</span>
+                @if (roleRadar(); as r) {
+                  <span class="card__hint">{{ 'PROFILE.GAMEPLAY_HINT' | translate: { role: ('PROFILE.ROLES.' + r.role | translate), count: r.games } }}</span>
                 }
               </div>
               @let tierName = tier() ? ('PROFILE.TIERS.' + tier() | translate) : '';
               <div class="gameplay__body">
-                @if (radar(); as r) {
-                  <app-radar-chart
-                    class="gameplay__radar"
-                    [axes]="axisViews(r)"
-                    [label]="'PROFILE.RADAR_LABEL' | translate: { role: ('PROFILE.ROLES.' + r.role | translate), tier: tierName, games: r.games }"
-                    [meName]="'PROFILE.ME' | translate"
-                    [refName]="'PROFILE.RANK_AVG' | translate: { tier: tierName }"
-                    refKind="rank"
-                    [medianName]="'PROFILE.MEDIAN_KEY' | translate"
-                  />
+                @if (roleRadar(); as r) {
+                  @if (r.hasRefs) {
+                    <div class="gameplay__radar">
+                      <app-radar-chart
+                        [axes]="axisViews(r)"
+                        [label]="'PROFILE.RADAR_LABEL' | translate: { role: ('PROFILE.ROLES.' + r.role | translate), tier: tierName, games: r.games }"
+                        [meName]="'PROFILE.ME' | translate"
+                        [refName]="'PROFILE.RANK_AVG' | translate: { tier: tierName }"
+                        refKind="rank"
+                        [showRef]="r.rankComplete"
+                        [medianName]="'PROFILE.MEDIAN_KEY' | translate"
+                      />
+                      <a class="card__more" [routerLink]="[]" [queryParams]="{ onglet: 'progression', role: roleSlugs[r.role] }">{{ 'PROFILE.SEE_PROGRESSION' | translate }} →</a>
+                    </div>
+                  } @else {
+                    <p class="card__empty gameplay__radar">{{ 'PROFILE.NO_NORMS' | translate }}</p>
+                  }
                 } @else {
-                  <p class="card__empty gameplay__radar">{{ (tier() ? 'PROFILE.NO_NORMS' : 'PROFILE.NO_TIER') | translate }}</p>
+                  <p class="card__empty gameplay__radar">{{ (tier() ? 'PROFILE.NO_RADAR_GAMES' : 'PROFILE.NO_TIER') | translate }}</p>
                 }
                 <div class="tiles">
                   <div class="indicators">
@@ -398,16 +414,16 @@
                   </p>
                 </div>
               </div>
-              @if (radar(); as r) {
-                @if (radarExtremes(); as x) {
+              @if (roleRadar(); as r) {
+                @if (r.strength && r.weakness) {
                   <div class="verdicts">
                     <p class="verdict verdict--good">
                       <b>{{ 'PROFILE.STRENGTH' | translate }}</b>
-                      {{ verdict(x.strength, r, true) }}
+                      {{ verdict(r.strength, r.role, true) }}
                     </p>
                     <p class="verdict verdict--bad">
                       <b>{{ 'PROFILE.WEAKNESS' | translate }}</b>
-                      {{ verdict(x.weakness, r, false) }}
+                      {{ verdict(r.weakness, r.role, false) }}
                     </p>
                   </div>
                 }

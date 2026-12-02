@@ -40,6 +40,11 @@ export class ProfileUi {
     return this.core()?.champions[id]?.name ?? '';
   }
 
+  /** Data Dragon id of a champion (« MonkeyKing »), null before the static data. */
+  championKey(id: number): string | null {
+    return this.core()?.champions[id]?.id ?? null;
+  }
+
   championIcon(id: number): string {
     const c = this.core()?.champions[id];
     const v = this.version();

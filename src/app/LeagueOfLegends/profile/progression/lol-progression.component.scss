@@ -1,0 +1,1078 @@
+// Progression tab: same tokens and patterns as the profile (cards, segmented controls, tables, badges), its own
+// stylesheet because the tab is loaded on demand. Chart colours: --chart-* / --result-* (src/styles/_tokens.scss).
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 36px 0;
+}
+
+.muted {
+  color: var(--color-text-subtle);
+}
+
+.is-good {
+  color: var(--diff-2-text);
+}
+
+.is-low {
+  color: var(--diff-5-text);
+}
+
+// ---------- Filters ----------
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+
+  &--sm .segmented__btn {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  &--full {
+    display: flex;
+    margin-bottom: 12px;
+
+    .segmented__btn {
+      flex: 1;
+    }
+  }
+}
+
+.segmented__btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-control-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+
+  &.is-on {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: inset 0 -2px 0 var(--game-accent);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.segmented--roles {
+  flex-wrap: nowrap;
+}
+
+.role-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-align: left;
+}
+
+.role-btn__text {
+  display: grid;
+  line-height: 1.15;
+}
+
+.role-btn__name {
+  text-transform: capitalize;
+}
+
+.role-btn__games {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-subtle);
+}
+
+.select select {
+  min-height: var(--touch-target);
+  padding: 0 34px 0 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 600 14px var(--font-body);
+  appearance: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.select {
+  position: relative;
+  margin-left: auto;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    width: 7px;
+    height: 7px;
+    border: solid var(--color-text-muted);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+}
+
+// ---------- Notices ----------
+.notice {
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  font-size: 14px;
+  color: var(--color-text-secondary);
+
+  &--warn {
+    border-color: var(--diff-3);
+    background: var(--diff-3-bg);
+    color: var(--color-text);
+  }
+
+  &--error {
+    border-color: var(--diff-5);
+    background: var(--diff-5-bg);
+  }
+}
+
+.empty {
+  padding: 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+  font-size: 14px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.note {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--color-text-subtle);
+}
+
+// ---------- Cards and grids ----------
+.grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+
+  &--top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  }
+
+  &--two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  &--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  position: relative;
+  min-width: 0;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+
+.card__head,
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.card__title,
+.section__title {
+  font: 700 17px var(--font-display);
+  font-stretch: var(--stretch-heading);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.card__eyebrow,
+.kpi__label {
+  margin: 4px 0 8px;
+  font: 700 11px var(--font-display);
+  font-stretch: var(--stretch-heading);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.card__hint {
+  font-size: 12px;
+  color: var(--color-text-subtle);
+}
+
+// ---------- 1. Role profile ----------
+.compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.compare__label {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.radar {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.bars-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.mark {
+  display: inline-block;
+
+  &--me {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--chart-me);
+  }
+
+  &--rank,
+  &--challenger {
+    width: 2px;
+    height: 12px;
+    background: var(--chart-rank);
+  }
+
+  &--challenger {
+    background: var(--chart-challenger);
+  }
+
+  &--pro {
+    width: 8px;
+    height: 8px;
+    background: var(--chart-pro);
+    transform: rotate(45deg);
+  }
+}
+
+.pbars {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pbar {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(90px, 1.1fr) 64px minmax(0, 2fr) 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  border-radius: var(--radius-control-sm);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-surface-plus);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.pbar__name {
+  font-weight: 700;
+}
+
+.pbar__value {
+  font-weight: 800;
+  text-align: right;
+}
+
+.pbar__pct {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.pbar__track {
+  position: relative;
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+
+  &--solo {
+    margin: 10px 0 8px;
+  }
+}
+
+.pbar__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--chart-me) 35%, transparent);
+}
+
+.pbar__median {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 1px;
+  height: 14px;
+  background: var(--color-line-strong);
+}
+
+.pbar__tick {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--chart-rank);
+
+  &--challenger {
+    background: var(--chart-challenger);
+  }
+
+  &--target {
+    background: var(--chart-rank);
+  }
+}
+
+.pbar__diamond {
+  position: absolute;
+  top: -1px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  background: var(--chart-pro);
+  transform: rotate(45deg);
+}
+
+// The player's dot above everything, ringed with the card colour.
+.pbar__dot {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--chart-me);
+  box-shadow: 0 0 0 3px var(--color-surface);
+}
+
+.pbars-scale {
+  display: grid;
+  grid-template-columns: minmax(90px, 1.1fr) 64px minmax(0, 2fr) 40px;
+  gap: 10px;
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--color-text-subtle);
+
+  span:first-child {
+    grid-column: 3;
+    justify-self: start;
+    grid-row: 1;
+  }
+
+  span:nth-child(2) {
+    grid-column: 3;
+    justify-self: center;
+    grid-row: 1;
+  }
+
+  span:last-child {
+    grid-column: 3;
+    justify-self: end;
+    grid-row: 1;
+  }
+}
+
+.tip {
+  position: absolute;
+  right: 6px;
+  top: calc(100% - 2px);
+  z-index: 3;
+  padding: 6px 10px;
+  border-radius: var(--radius-control-sm);
+  background: var(--color-surface-active);
+  border: 1px solid var(--color-line-strong);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+
+  b {
+    color: var(--color-text);
+  }
+}
+
+// ---------- 2. Table of the 6 stats ----------
+.table-wrap {
+  overflow-x: auto;
+}
+
+.stats {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--color-separator);
+    text-align: left;
+  }
+
+  thead th {
+    font: 700 11px var(--font-display);
+    font-stretch: var(--stretch-heading);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .me {
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .gap {
+    font-weight: 700;
+  }
+}
+
+.stats__name {
+  min-width: 170px;
+}
+
+.stats__label {
+  display: block;
+  font-weight: 700;
+}
+
+.stats__desc {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-subtle);
+}
+
+.mini-bar {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--chart-me);
+  }
+}
+
+.weight {
+  white-space: nowrap;
+}
+
+.weight__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--chart-me);
+
+  &.is-on {
+    background: var(--chart-me);
+  }
+}
+
+// ---------- 3. Priorities ----------
+.priorities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.priority__rank {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  font: italic 800 40px/1 var(--font-display);
+  color: var(--color-surface-raised);
+}
+
+.priority__values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font: 800 22px var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+
+  b {
+    color: var(--diff-2-text);
+  }
+}
+
+.priority__arrow {
+  font-size: 16px;
+  color: var(--color-text-subtle);
+}
+
+.chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-tag);
+  background: var(--diff-2-bg);
+  font: 700 12px var(--font-body);
+  color: var(--diff-2-text);
+}
+
+.priority .muted {
+  font-size: 12px;
+}
+
+.priority__guide {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--game-accent);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// ---------- 4. Lane phase ----------
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.kpi {
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-line);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.kpi__label {
+  margin: 0;
+}
+
+.kpi__value {
+  font: 800 24px var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi__sub {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.diffs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 7px 4px;
+    text-align: left;
+  }
+
+  thead th {
+    font: 700 11px var(--font-display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+  }
+
+  td {
+    width: 40%;
+  }
+}
+
+// Bars centred on 0: right = ahead, left = behind.
+.centered {
+  position: relative;
+  display: inline-block;
+  width: calc(100% - 56px);
+  height: 8px;
+  vertical-align: middle;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 1px;
+    height: 14px;
+    background: var(--color-line-strong);
+  }
+}
+
+.centered__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-radius: var(--radius-pill);
+  background: var(--diff-2);
+
+  &.is-neg {
+    left: auto;
+    right: 50%;
+    background: var(--diff-5);
+  }
+}
+
+.centered__value {
+  display: inline-block;
+  width: 52px;
+  margin-left: 4px;
+  font-weight: 700;
+  text-align: right;
+}
+
+// ---------- 5. Trend ----------
+.trend-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.trend-head__delta {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend {
+  position: relative;
+  height: 170px;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+
+.trend__area {
+  fill: color-mix(in srgb, var(--chart-me) 14%, transparent);
+}
+
+.trend__line {
+  fill: none;
+  stroke: var(--chart-me);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.trend__rank,
+.trend__target {
+  stroke: var(--chart-rank);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.trend__target {
+  stroke: var(--chart-challenger);
+}
+
+.trend__dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--chart-me);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.trend__label {
+  position: absolute;
+  left: 4px;
+  transform: translateY(-120%);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+
+  &--target {
+    left: auto;
+    right: 4px;
+  }
+}
+
+.trend-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--color-text-subtle);
+}
+
+// ---------- 6. Deaths map ----------
+.map {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+}
+
+.map__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+  filter: grayscale(0.5);
+}
+
+.map__dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--result-loss);
+  box-shadow: 0 0 0 1.5px var(--color-surface-sunken);
+  opacity: 0.85;
+}
+
+.map__summary {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+// ---------- 7. Lane opponents ----------
+.mu {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--color-separator);
+    text-align: left;
+  }
+
+  thead th {
+    font: 700 11px var(--font-display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.mu__champ {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  img {
+    border-radius: var(--radius-control-sm);
+  }
+
+  b {
+    display: block;
+  }
+
+  .muted {
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  a {
+    color: var(--color-text-muted);
+
+    &:hover {
+      color: var(--game-accent);
+      text-decoration: underline;
+    }
+  }
+}
+
+// ---------- 8. Constance ----------
+.rates {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.rate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+
+  b {
+    text-align: right;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.rate__track {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--diff-2);
+
+    &.is-low {
+      background: var(--diff-5);
+    }
+  }
+}
+
+// Numbers of games: shown on hover or focus.
+.rate__n {
+  display: none;
+  grid-column: 1 / -1;
+  font-size: 11px;
+  color: var(--color-text-subtle);
+
+  .rate:hover &,
+  .rate:focus-visible &,
+  .tilt:hover &,
+  .tilt:focus-visible &,
+  .kpi:hover &,
+  .kpi:focus-visible & {
+    display: block;
+  }
+}
+
+.tilt {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--diff-5-bg);
+  border: 1px solid var(--diff-5);
+  font-size: 13px;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.kpis--three {
+  margin-bottom: 0;
+}
+
+// ---------- Responsive ----------
+@media (max-width: 1099px) {
+  .grid--top,
+  .grid--two,
+  .grid--three,
+  .priorities {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .select {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  :host {
+    padding: 16px var(--container-gutter) 0;
+  }
+
+  // Role filters scroll inside their box; the page never scrolls sideways.
+  .segmented--roles {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .role-btn {
+    flex: none;
+  }
+
+  .pbar,
+  .pbars-scale {
+    grid-template-columns: minmax(80px, 1fr) 56px minmax(0, 1.4fr) 34px;
+    gap: 6px;
+  }
+
+  // The table becomes a list of cards: stat, You, then a line of references.
+  .stats {
+    thead {
+      display: none;
+    }
+
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--color-separator);
+    }
+
+    th,
+    td {
+      padding: 0;
+      border: 0;
+    }
+
+    .stats__name {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+
+    .weight {
+      display: none;
+    }
+
+    .num {
+      text-align: left;
+      font-size: 13px;
+
+      &::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--color-text-subtle);
+      }
+    }
+
+    .me {
+      grid-column: 1 / -1;
+      font-size: 18px;
+    }
+  }
+
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpis--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

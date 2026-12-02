@@ -2,6 +2,8 @@ import type { SampledTier } from '../config.ts';
 import { isGameInPatch } from '../patch.ts';
 import { RANKED_SOLO_QUEUE_ID, type MatchDto, type ParticipantDto, type TimelineDto, type TimelineEventDto } from '../riot/api.ts';
 import type { ItemCatalog } from './items.ts';
+import { extractTimeline, gameStats, type CalcMatch, type RawTimeline } from '../../../../src/app/LeagueOfLegends/profile/progression/progression-calc.ts';
+import type { StatKey } from '../../../../src/app/LeagueOfLegends/profile/progression/role-stats.config.ts';
 import { itemPhases, purchaseOrder } from './purchases.ts';
 import { skillOrder } from './skills.ts';
 
@@ -42,6 +44,11 @@ export interface ParticipantRecord {
   tier?: SampledTier;
   /** End-of-game performance (records from 2026-12-02): reference values of the player profiles (aggregate/norms.ts). */
   perf?: PerfRecord;
+  /**
+   * Stats of the Progression tab (records from 2026-12-03), same formulas as the site (progression-calc.ts); timeline
+   * stats only when the timeline was downloaded. References: aggregate/role-refs.ts.
+   */
+  rs?: Partial<Record<StatKey, number>>;
 }
 
 /** Totals of one participant: cs, champion damage, vision score, gold, kills, deaths, assists, team kills, objective damage. */
@@ -126,6 +133,9 @@ export function extractGame(match: MatchDto, timeline: TimelineDto, options: Ext
   const gold15 = goldAt15(timeline);
   const events: TimelineEventDto[] = timeline.info.frames.flatMap((f) => f.events).sort((a, b) => a.timestamp - b.timestamp);
 
+  const calc = calcMatchOf(match);
+  const extract = timeline.info.frames.length ? extractTimeline(timeline as RawTimeline, match.metadata.matchId) : null;
+
   const teamKills = new Map<number, number>();
   for (const p of info.participants) teamKills.set(p.teamId, (teamKills.get(p.teamId) ?? 0) + (p.kills ?? 0));
 
@@ -157,6 +167,7 @@ export function extractGame(match: MatchDto, timeline: TimelineDto, options: Ext
       ...goldDiffOf(gold15, p.participantId, opponent?.participantId),
       ...(tierOfPlayer(options, p.puuid) ? { tier: tierOfPlayer(options, p.puuid) } : {}),
       ...(perf ? { perf } : {}),
+      ...(perf ? roleStatsOf(calc, extract, p.puuid) : {}),
     };
   });
 
@@ -171,6 +182,60 @@ export function extractGame(match: MatchDto, timeline: TimelineDto, options: Ext
     bans,
     participants,
   };
+}
+
+const EPIC = ['dragon', 'baron', 'riftHerald', 'horde', 'atakhan'];
+const opt = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+
+/** Same compact shape as the site's matches (worker/riot/lol-compact.js, format 2), for the shared formulas. */
+export function calcMatchOf(match: MatchDto): CalcMatch {
+  const { info } = match;
+  return {
+    id: match.metadata.matchId,
+    queue: info.queueId,
+    start: info.gameCreation,
+    duration: info.gameDuration,
+    remake: info.participants.some((p) => p.gameEndedInEarlySurrender),
+    cv: 2,
+    teams: info.teams.map((t) => {
+      const present = EPIC.filter((k) => typeof t.objectives?.[k]?.kills === 'number');
+      return {
+        id: t.teamId,
+        win: t.win,
+        kills: t.objectives?.['champion']?.kills ?? 0,
+        epic: present.length ? present.reduce((s, k) => s + t.objectives![k]!.kills, 0) : undefined,
+      };
+    }),
+    players: info.participants.map((p) => ({
+      puuid: p.puuid,
+      pid: p.participantId,
+      team: p.teamId,
+      champ: p.championId,
+      pos: p.teamPosition ?? '',
+      role: p.teamPosition ?? '',
+      k: p.kills ?? 0,
+      d: p.deaths ?? 0,
+      a: p.assists ?? 0,
+      cs: (p.totalMinionsKilled ?? 0) + (p.neutralMinionsKilled ?? 0),
+      gold: p.goldEarned ?? 0,
+      dmg: p.totalDamageDealtToChampions ?? 0,
+      vision: p.visionScore ?? 0,
+      bld: opt(p.damageDealtToBuildings),
+      cw: opt(p.detectorWardsPlaced),
+      wk: opt(p.wardsKilled),
+      win: p.win,
+    })),
+  };
+}
+
+/** `{ rs }`: the participant's Progression stats, rounded (records stay small), or {} without performance fields. */
+function roleStatsOf(calc: CalcMatch, extract: ReturnType<typeof extractTimeline>, puuid: string): { rs?: Partial<Record<StatKey, number>> } {
+  const p = calc.players.find((x) => x.puuid === puuid);
+  if (!p) return {};
+  const s = gameStats(calc, extract, puuid);
+  if (!s) return {};
+  const rs = Object.fromEntries(Object.entries(s.stats).map(([k, v]) => [k, Math.round(v * 1000) / 1000]));
+  return Object.keys(rs).length ? { rs } : {};
 }
 
 /** Snapshot of the minute 15 (within 30 s), as participantId → totalGold; null without such a frame. */

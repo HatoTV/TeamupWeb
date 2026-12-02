@@ -132,6 +132,14 @@ export interface Config {
   tierListDir: string;
   /** Reference values of the player profiles: `{normsDir}/{patch}.json` (kept in Git). */
   normsDir: string;
+  /** References of the Progression tab: `{refsDir}/{patch}.json` (kept in Git, aggregate/role-refs.ts). */
+  refsDir: string;
+  /** Sampled bands: share of their games whose timeline is downloaded anyway (timeline stats of the references). */
+  bandTimelineShare: number;
+  /** Platforms of the « Challenger » reference (Progression tab). */
+  challengerPlatforms: string[];
+  /** References: a role with fewer players than this on the current patch also takes the previous patch. */
+  refsMinPlayers: number;
 }
 
 const num = (value: string | undefined, fallback: number) => (value && Number.isFinite(Number(value)) ? Number(value) : fallback);
@@ -178,6 +186,10 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     outputDir: env.LOL_STATS_OUTPUT_DIR ?? `${REPO_DIR}public/data/lol/builds`,
     tierListDir: env.LOL_STATS_TIERLIST_DIR ?? `${REPO_DIR}public/data/lol/tierlist`,
     normsDir: env.LOL_STATS_NORMS_DIR ?? `${REPO_DIR}public/data/lol/norms`,
+    refsDir: env.LOL_STATS_REFS_DIR ?? `${REPO_DIR}public/data/lol/refs`,
+    bandTimelineShare: num(env.LOL_STATS_BAND_TIMELINE_SHARE, 0.25),
+    challengerPlatforms: (env.LOL_STATS_CHALLENGER_PLATFORMS ?? 'EUW1,KR').split(',').map((p) => p.trim()).filter(Boolean),
+    refsMinPlayers: num(env.LOL_STATS_REFS_MIN_PLAYERS, 300),
     ...overrides,
   };
 }

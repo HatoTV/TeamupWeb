@@ -58,6 +58,9 @@ export interface ParticipantDto {
   visionScore?: number;
   goldEarned?: number;
   damageDealtToObjectives?: number;
+  damageDealtToBuildings?: number;
+  detectorWardsPlaced?: number;
+  wardsKilled?: number;
 }
 
 export interface MatchDto {
@@ -68,7 +71,7 @@ export interface MatchDto {
     gameCreation: number;
     queueId: number;
     participants: ParticipantDto[];
-    teams: { teamId: number; win: boolean; bans: { championId: number; pickTurn: number }[] }[];
+    teams: { teamId: number; win: boolean; bans: { championId: number; pickTurn: number }[]; objectives?: Record<string, { kills: number } | undefined> }[];
   };
 }
 
@@ -85,7 +88,7 @@ export interface TimelineDto {
       timestamp: number;
       events: TimelineEventDto[];
       /** Per participant (key = participantId), one snapshot per minute. */
-      participantFrames?: Record<string, { participantId: number; totalGold: number }>;
+      participantFrames?: Record<string, { participantId: number; totalGold: number; minionsKilled?: number; jungleMinionsKilled?: number; xp?: number }>;
     }[];
   };
 }

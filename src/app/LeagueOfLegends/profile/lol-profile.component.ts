@@ -109,8 +109,18 @@ export class LolProfileComponent {
     return !!s && this.history.favorites().some((f) => f.game === 'lol' && f.region === s.region && f.gameName === s.gameName && f.tagLine === s.tagLine);
   });
 
-  /** Tier used for the reference values: solo/duo, else flex. */
-  protected readonly tier = computed<Tier | null>(() => this.profile()?.ranked.solo?.tier ?? this.profile()?.ranked.flex?.tier ?? null);
+  /** Ranked queues, the one with the most games first (shown in large; solo/duo first on a tie). */
+  protected readonly rankOrder = computed<Array<'solo' | 'flex'>>(() => {
+    const r = this.profile()?.ranked;
+    const games = (e: { wins: number; losses: number } | null | undefined) => (e ? e.wins + e.losses : 0);
+    return games(r?.flex) > games(r?.solo) ? ['flex', 'solo'] : ['solo', 'flex'];
+  });
+  /** Tier used for the reference values: the main queue's, else the other one's. */
+  protected readonly tier = computed<Tier | null>(() => {
+    const r = this.profile()?.ranked;
+    const [main, other] = this.rankOrder();
+    return r?.[main]?.tier ?? r?.[other]?.tier ?? null;
+  });
 
   /** Rows of the loaded matches (newest first), filtered by champion. */
   protected readonly visibleMatches = computed(() => {
@@ -140,7 +150,11 @@ export class LolProfileComponent {
   protected readonly tags = computed(() => playerTags(this.recentRows(), this.season(), this.radar()?.scores.vision ?? null));
   protected readonly mates = computed(() => playedWith(this.matches().slice(0, PAGE), this.puuid()));
   protected readonly seasonAll = computed(() => summarize(this.season()));
-  protected readonly seasonSolo = computed(() => summarize(this.season().filter((r) => r.q === 420)));
+  /** Season champions of the main ranked queue (solo/duo 420 or flex 440). */
+  protected readonly seasonMain = computed(() => {
+    const q = this.rankOrder()[0] === 'flex' ? 440 : 420;
+    return summarize(this.season().filter((r) => r.q === q));
+  });
 
   protected readonly sortedChampions = computed(() => {
     const { key, desc } = this.championSort();

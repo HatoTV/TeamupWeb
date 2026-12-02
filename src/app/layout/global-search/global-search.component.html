@@ -20,7 +20,7 @@
     (focus)="onFocus()"
     (blur)="close()"
   />
-  @if (typingRiotId()) {
+  @if (showRegion()) {
     <select class="search__region" [attr.aria-label]="'SEARCH.REGION' | translate" [value]="history.region()" (change)="setRegion($any($event.target).value)" (mousedown)="$event.stopPropagation()">
       @for (p of platforms; track p.slug) {
         <option [value]="p.slug" [selected]="p.slug === history.region()">{{ p.label }}</option>

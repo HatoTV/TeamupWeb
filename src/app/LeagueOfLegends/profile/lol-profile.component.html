@@ -115,37 +115,37 @@
     @case ('apercu') {
       <div class="layout">
         <aside class="side" [attr.aria-label]="'PROFILE.SIDE_LABEL' | translate">
-          <!-- Ranked solo/duo -->
-          <section class="card rank-card">
-            <h2 class="card__eyebrow">{{ 'PROFILE.RANKED_SOLO' | translate }}</h2>
-            @if (p.ranked.solo; as r) {
-              <div class="rank">
-                <img [src]="u.emblem(r.tier)" alt="" width="84" height="84" />
-                <div class="rank__text">
-                  <p class="rank__tier">{{ 'PROFILE.TIERS.' + r.tier | translate }} {{ r.rank && !positions().solo && !['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(r.tier ?? '') ? r.rank : '' }}</p>
-                  <p class="rank__lp">{{ r.lp }} LP @if (positions().solo; as pos) {<span class="rank__pos">· #{{ u.int(pos) }}</span>}</p>
-                </div>
-                <app-win-ring [value]="r.wins / (r.wins + r.losses || 1)" [text]="u.pct(r.wins / (r.wins + r.losses || 1))" [label]="'PROFILE.WIN_RING_LABEL' | translate: { rate: u.pct(r.wins / (r.wins + r.losses || 1)), games: r.wins + r.losses }" [size]="64" />
-              </div>
-              <p class="rank__record"><span class="win">{{ r.wins }} {{ 'PROFILE.W' | translate }}</span> · <span class="loss">{{ r.losses }} {{ 'PROFILE.L' | translate }}</span> · {{ 'PROFILE.GAMES_COUNT' | translate: { count: r.wins + r.losses } }}</p>
-            } @else {
-              <p class="card__empty">{{ 'PROFILE.UNRANKED' | translate }}</p>
-            }
-          </section>
-
-          <!-- Ranked flex -->
-          <section class="card rank-card rank-card--small">
-            <h2 class="card__eyebrow">{{ 'PROFILE.RANKED_FLEX' | translate }}</h2>
-            @if (p.ranked.flex; as r) {
-              <div class="rank rank--small">
-                <img [src]="u.emblem(r.tier)" alt="" width="52" height="52" />
-                <p class="rank__tier rank__tier--small">{{ 'PROFILE.TIERS.' + r.tier | translate }} {{ !['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(r.tier ?? '') ? r.rank : '' }} · {{ r.lp }} LP @if (positions().flex; as pos) {<span class="rank__pos">#{{ u.int(pos) }}</span>}</p>
-                <p class="rank__mini">{{ u.pct(r.wins / (r.wins + r.losses || 1)) }}<br /><span class="muted">{{ r.wins }} {{ 'PROFILE.W' | translate }} · {{ r.losses }} {{ 'PROFILE.L' | translate }}</span></p>
-              </div>
-            } @else {
-              <p class="card__empty">{{ 'PROFILE.UNRANKED' | translate }}</p>
-            }
-          </section>
+          <!-- Ranked cards: the queue with the most games first, in large -->
+          @for (q of rankOrder(); track q; let main = $first) {
+            @let r = p.ranked[q];
+            @let pos = positions()[q];
+            <section class="card rank-card" [class.rank-card--small]="!main">
+              <h2 class="card__eyebrow">{{ (q === 'solo' ? 'PROFILE.RANKED_SOLO' : 'PROFILE.RANKED_FLEX') | translate }}</h2>
+              @if (r) {
+                @let apex = ['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(r.tier ?? '');
+                @let rate = r.wins / (r.wins + r.losses || 1);
+                @if (main) {
+                  <div class="rank">
+                    <img [src]="u.emblem(r.tier)" alt="" width="84" height="84" />
+                    <div class="rank__text">
+                      <p class="rank__tier">{{ 'PROFILE.TIERS.' + r.tier | translate }} {{ r.rank && !apex ? r.rank : '' }}</p>
+                      <p class="rank__lp">{{ r.lp }} LP @if (pos) {<span class="rank__pos">· #{{ u.int(pos) }}</span>}</p>
+                    </div>
+                    <app-win-ring [value]="rate" [text]="u.pct(rate)" [label]="'PROFILE.WIN_RING_LABEL' | translate: { rate: u.pct(rate), games: r.wins + r.losses }" [size]="64" />
+                  </div>
+                  <p class="rank__record"><span class="win">{{ r.wins }} {{ 'PROFILE.W' | translate }}</span> · <span class="loss">{{ r.losses }} {{ 'PROFILE.L' | translate }}</span> · {{ 'PROFILE.GAMES_COUNT' | translate: { count: r.wins + r.losses } }}</p>
+                } @else {
+                  <div class="rank rank--small">
+                    <img [src]="u.emblem(r.tier)" alt="" width="52" height="52" />
+                    <p class="rank__tier rank__tier--small">{{ 'PROFILE.TIERS.' + r.tier | translate }} {{ !apex ? r.rank : '' }} · {{ r.lp }} LP @if (pos) {<span class="rank__pos">#{{ u.int(pos) }}</span>}</p>
+                    <p class="rank__mini">{{ u.pct(rate) }}<br /><span class="muted">{{ r.wins }} {{ 'PROFILE.W' | translate }} · {{ r.losses }} {{ 'PROFILE.L' | translate }}</span></p>
+                  </div>
+                }
+              } @else {
+                <p class="card__empty">{{ 'PROFILE.UNRANKED' | translate }}</p>
+              }
+            </section>
+          }
 
           <!-- Roles of the season -->
           <section class="card">
@@ -172,11 +172,11 @@
           <section class="card">
             <div class="card__head">
               <h2 class="card__title">{{ 'PROFILE.SEASON_CHAMPIONS' | translate }}</h2>
-              <span class="card__hint">{{ 'PROFILE.QUEUES.SOLO' | translate }}</span>
+              <span class="card__hint">{{ (rankOrder()[0] === 'flex' ? 'PROFILE.QUEUES.FLEX' : 'PROFILE.QUEUES.SOLO') | translate }}</span>
             </div>
-            @if (seasonSolo().champions.length) {
+            @if (seasonMain().champions.length) {
               <ul class="champ-list">
-                @for (c of seasonSolo().champions.slice(0, 7); track c.champ) {
+                @for (c of seasonMain().champions.slice(0, 7); track c.champ) {
                   <li class="champ-line">
                     <img [src]="u.championIcon(c.champ)" alt="" width="32" height="32" loading="lazy" />
                     <span class="champ-line__name">{{ u.championName(c.champ) }}<span class="muted">{{ 'PROFILE.CS' | translate }} {{ u.num(c.csPerMin) }}/min</span></span>

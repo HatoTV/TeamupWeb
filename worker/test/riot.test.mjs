@@ -228,3 +228,28 @@ test('matches: Riot busy → the missing ids and Retry-After (« update in progr
     globalThis.fetch = original;
   }
 });
+
+test('suggest: a name without tag is checked with the region default tag, misses cached', async () => {
+  globalThis.caches = { default: memoryCache() };
+  const original = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return String(url).includes('/by-riot-id/Hato/EUW') ? Response.json({ puuid: 'p'.repeat(78), gameName: 'Hato', tagLine: 'EUW' }) : new Response('{}', { status: 404 });
+  };
+  try {
+    const env = { RIOT_API_KEY: KEY };
+    const found = await (await call('/api/lol/suggest?region=euw&q=Hato', env)).json();
+    assert.deepEqual(found.players, [{ gameName: 'Hato', tagLine: 'EUW' }]);
+    const none = await (await call('/api/lol/suggest?region=euw&q=Nobody', env)).json();
+    assert.deepEqual(none.players, []);
+    const before = calls.length;
+    await call('/api/lol/suggest?region=euw&q=Nobody', env);
+    assert.equal(calls.length, before, 'miss served from the cache');
+    assert.deepEqual((await (await call('/api/lol/suggest?region=euw&q=ab', env)).json()).players, [], 'under 3 characters: no call');
+    assert.ok(calls.every((u) => u.includes('/riot/account/v1/accounts/by-riot-id/')));
+  } finally {
+    globalThis.fetch = original;
+    delete globalThis.caches;
+  }
+});

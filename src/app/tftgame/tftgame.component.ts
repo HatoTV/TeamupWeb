@@ -13,8 +13,12 @@ import { SafeHtmlPipe } from '../safe-html.pipe';
 import { CalloutComponent } from '../shared/ui/callout.component';
 import { GuideLayoutComponent, TocEntry } from '../shared/ui/guide-layout/guide-layout.component';
 import { TftCatalog, TftDataService } from '../tft/tft-data.service';
-import { TftChampComponent, costColor } from '../tft/ui/tft-ui.components';
+import { TftChampComponent, TftItemComponent, TftTraitComponent, costColor } from '../tft/ui/tft-ui.components';
+import { GUIDE_IMG, GameIconComponent } from './game-icon.component';
 import { GuidePlacementComponent } from './guide-placement.component';
+import { GuideRoundsComponent } from './guide-rounds.component';
+import { GuideScoreboardComponent } from './guide-scoreboard.component';
+import { GuideShopComponent } from './guide-shop.component';
 import { GUIDE_VIDEO_ID, GuideVideoComponent } from './guide-video.component';
 import { HealthBudgetComponent } from './health-budget.component';
 import { TFT_GUIDE, advisedLevel, championsSeen } from './tft-guide.data';
@@ -52,6 +56,14 @@ const SECTIONS: { id: string; key: string; level: 1 | 2; marker?: string }[] = [
 
 /** Champions of the fight example (ids of the guide's set; shown only while it is the current one). */
 const EXAMPLE = { front: ['DA_Annie19', 'DA_Elise19'], back: ['DA_Lux19'], trait: 'DA_IonicSpark19' };
+const UNLOCK = { from: 'DA_Annie19', to: 'DA_Tibbers19', item: 'DA_RabadonsDeathcap' };
+/** Two recipes per family: [item, component, component]. Same items in every set. */
+const RECIPES = [
+  { key: 'DAMAGE', icon: 'swords', rows: [['DA_InfinityEdge', 'DA_Component_BFSword', 'DA_Component_SparringGloves'], ['DA_GuinsoosRageblade', 'DA_Component_RecurveBow', 'DA_Component_NeedlesslyLargeRod'], ['DA_RabadonsDeathcap', 'DA_Component_NeedlesslyLargeRod', 'DA_Component_NeedlesslyLargeRod']] },
+  { key: 'DEFENCE', icon: 'armor', rows: [['DA_BrambleVest', 'DA_Component_ChainVest', 'DA_Component_ChainVest'], ['DA_DragonsClaw', 'DA_Component_NegatronCloak', 'DA_Component_NegatronCloak'], ['DA_WarmogsArmor', 'DA_Component_GiantsBelt', 'DA_Component_GiantsBelt']] },
+];
+/** Champions of the placement board, in the order of its places: three tanks, two ranged champions, the carry. */
+const PLACEMENT = ['DA_Leona19', 'DA_Garen19', 'DA_Braum19', 'DA_Lux19', 'DA_Ashe19', 'DA_Jinx19'];
 
 /** « 1er janvier 2027 » / « January 1, 2027 ». */
 function longDate(iso: string, lang: Lang): string {
@@ -65,6 +77,12 @@ function longDate(iso: string, lang: Lang): string {
   imports: [SrcsetPipe, ImgFallbackPipe, 
     TranslateModule,
     TftChampComponent,
+    TftItemComponent,
+    TftTraitComponent,
+    GameIconComponent,
+    GuideRoundsComponent,
+    GuideScoreboardComponent,
+    GuideShopComponent,
     GuidePlacementComponent,
     GuideVideoComponent,
     HealthBudgetComponent,
@@ -89,22 +107,17 @@ export class TFTGameComponent {
     { value: 'TFTPAGE.FACT_HP_VALUE', label: 'TFTPAGE.FACT_HP' },
     { value: 'TFTPAGE.FACT_TOP4_VALUE', label: 'TFTPAGE.FACT_TOP4' },
   ];
-  /** Round phases (TFT.LIST1.CONTENT0…3) with their accent: PvP, carousel, PvP, PvE. */
-  protected readonly phases = ['tft', 'gold', 'tft', 'pve'].map((tone, i) => ({ key: `TFT.LIST1.CONTENT${i}`, step: `TFTGUIDE.ROUNDS.S${i}`, tone }));
-  protected readonly tiers = TFT_GUIDE.pool.map((p, i) => ({ key: `TFT.LIST3.CONTENT${i}`, cost: p.cost, copies: p.copies }));
+  /** Round phases (TFT.LIST1.CONTENT0…3) with their accent and icon: PvP, carousel, PvP, PvE (picture). */
+  protected readonly phases = ['tft', 'gold', 'tft', 'pve'].map((tone, i) => ({ key: `TFT.LIST1.CONTENT${i}`, step: `TFTGUIDE.ROUNDS.S${i}`, tone, icon: ['swords', 'carousel', 'swords', null][i] }));
+  protected readonly tiers = TFT_GUIDE.pool.map((p, i) => ({ key: `TFT.LIST3.CONTENT${i}`, cost: p.cost, copies: p.copies, art: TFT_GUIDE.costArt[p.cost] }));
   protected readonly interest = [10, 20, 30, 40, 50].map((gold, i) => ({ gold, bonus: i + 1, last: gold === 50 }));
   protected readonly interestNotes = keys('TFT.LIST6.CONTENT', 0, 1);
   protected readonly tips = keys('TFT.LIST9.CONTENT', 0, 5);
 
   protected readonly videoId = GUIDE_VIDEO_ID;
   protected readonly guide = TFT_GUIDE;
+  protected readonly img = GUIDE_IMG;
   protected readonly costColor = costColor;
-  /** Rounds X-1 to X-7 of a stage. */
-  protected readonly rounds = ['PLAYER', 'PLAYER', 'PLAYER', 'CAROUSEL', 'PLAYER', 'PLAYER', 'MONSTERS'].map((kind, i) => ({
-    name: `X-${i + 1}`,
-    label: `TFTGUIDE.ROUNDS.${kind}`,
-    tone: kind === 'CAROUSEL' ? 'gold' : kind === 'MONSTERS' ? 'pve' : 'tft',
-  }));
   /** Stages whose typical loss is known; widths in % of the longest bar. */
   protected readonly damage = (() => {
     const rows = TFT_GUIDE.damage.flatMap((d) => (d.typicalLoss === null ? [] : [{ stage: d.stage, base: d.base, units: d.typicalLoss - d.base, total: d.typicalLoss }]));
@@ -140,6 +153,12 @@ export class TFTGameComponent {
   protected readonly timeline = keys('TFTGUIDE.TIMELINE.S', 0, 4);
   protected readonly mistakes = keys('TFTGUIDE.MISTAKES.S', 0, 8);
   protected readonly routine = keys('TFTGUIDE.ROUTINE.S', 0, 4);
+  /** Icons and pictures of the lists above, in the same order. */
+  protected readonly planIcons = ['reroll', 'xp', 'crown'];
+  protected readonly timelineArt = ['minions', 'krugs', 'wolves', 'raptors', 'dragon'];
+  protected readonly mistakeIcons = ['sack', 'reroll', 'xp', 'items', 'items', 'traits', 'eye', 'health', 'star'];
+  protected readonly tipIcons = ['reroll', 'time', 'eye', 'crown', 'traits', 'coins'];
+  protected readonly routineIcons = ['health', 'swords', 'items', 'xp', 'eye'];
   protected readonly sources = [
     { name: 'Riot Games', url: TFT_GUIDE.sources.system },
     { name: 'MetaTFT', url: TFT_GUIDE.sources.odds },
@@ -159,6 +178,23 @@ export class TFTGameComponent {
     const pick = (ids: readonly string[]) => ids.map((id) => ({ id, champion: catalog?.champion(id) }));
     return { front: pick(EXAMPLE.front), back: pick(EXAMPLE.back), traitIcon: catalog?.trait(EXAMPLE.trait)?.icon ?? null };
   });
+
+  protected readonly unlockExample = computed(() => {
+    const catalog = this.catalog();
+    return catalog && this.upToDate() ? { from: catalog.champion(UNLOCK.from), to: catalog.champion(UNLOCK.to), item: catalog.item(UNLOCK.item) } : null;
+  });
+  protected readonly recipes = computed(() => {
+    const catalog = this.catalog();
+    return RECIPES.map((g) => ({ ...g, rows: g.rows.map(([id, a, b]) => ({ id, item: catalog?.item(id), a: catalog?.item(a), b: catalog?.item(b) })) }));
+  });
+  /** Trait of the fight example, with its tiers and its champions. */
+  protected readonly synergy = computed(() => {
+    const catalog = this.catalog();
+    const trait = this.upToDate() ? catalog?.trait(EXAMPLE.trait) : undefined;
+    return catalog && trait ? { trait, champions: catalog.championsOfTrait(trait.id) } : null;
+  });
+  /** Empty after a set change: the board then shows the roles only. */
+  protected readonly placement = computed(() => (this.upToDate() ? PLACEMENT.map((id) => this.catalog()?.champion(id)) : []));
 
   protected readonly pct = (v: number) => (this.ctx.lang() === 'fr' ? `${v}\u00a0%` : `${v}%`);
   protected readonly dec = (v: number, digits?: number) => {

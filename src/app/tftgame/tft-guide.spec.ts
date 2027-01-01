@@ -36,4 +36,11 @@ describe('Health budget', () => {
   it('zones', () => {
     expect([10, 4, 3, 2, 1, 0].map(healthZone)).toEqual(['invest', 'invest', 'stabilise', 'stabilise', 'spend', 'spend']);
   });
+
+  it('follows the Set 19 schedule: augments at 2-1, 3-2 and 4-2, a carousel at X-4 and monsters at X-7', () => {
+    const at = (kind: string) => TFT_GUIDE.rounds.flatMap((rounds, s) => rounds.flatMap((r, i) => (r === kind ? [`${s + 1}-${i + 1}`] : [])));
+    expect(at('augment')).toEqual(['2-1', '3-2', '4-2']);
+    expect(at('carousel')).toEqual(['2-4', '3-4', '4-4', '5-4', '6-4']);
+    expect(TFT_GUIDE.rounds.slice(1).map((r) => r[6])).toEqual(['krugs', 'wolves', 'raptors', 'dragon', 'elder']);
+  });
 });

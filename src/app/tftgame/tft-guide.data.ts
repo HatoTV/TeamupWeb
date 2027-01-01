@@ -31,6 +31,13 @@ export interface PaceRow {
   bottom4: { level: number; health: number | null };
 }
 
+/** Kinds of round, named after their picture in assets/img/tft/guide. */
+export type RoundKind = 'encounter' | 'minions' | 'combat' | 'augment' | 'carousel' | 'krugs' | 'wolves' | 'raptors' | 'dragon' | 'elder';
+
+/** Stages 2 and later: seven rounds, an augment in place of one of the first three fights, and monsters at the end. */
+const stage = (monsters: RoundKind, augment?: number): readonly RoundKind[] =>
+  (['combat', 'combat', 'combat', 'carousel', 'combat', 'combat', monsters] as RoundKind[]).map((kind, i) => (i + 1 === augment ? 'augment' : kind));
+
 export const TFT_GUIDE = {
   set: 19,
   patch: '19.2',
@@ -46,6 +53,17 @@ export const TFT_GUIDE = {
     { level: 9, xpToNext: 68, odds: [10, 17, 25, 33, 15] },
     { level: 10, xpToNext: null, odds: [5, 10, 20, 40, 25] },
   ] as readonly ShopLevel[],
+  /** Rounds of each stage, the last row being stage 6 and later (game files: set_19/content/rounds/da_stage_*.json). */
+  rounds: [['encounter', 'minions', 'minions', 'minions'], stage('krugs', 1), stage('wolves', 2), stage('raptors', 2), stage('dragon'), stage('elder')] as readonly (readonly RoundKind[])[],
+  /** Champions whose shop picture illustrates a cost (tools/tft-static/guide-images.mjs). */
+  costArt: { 1: 'elise', 2: 'annie', 3: 'ekko', 4: 'ahri', 5: 'missfortune', 7: 'baronnashor' } as Readonly<Record<number, string>>,
+  shopExample: [
+    { name: 'Elise', art: 'elise', cost: 1 },
+    { name: 'Lux', art: 'lux', cost: 2 },
+    { name: 'Ekko', art: 'ekko', cost: 3 },
+    { name: 'Garen', art: 'garen', cost: 4 },
+    { name: 'Ahri', art: 'ahri', cost: 4 },
+  ],
   pool: [
     { cost: 1, copies: 30, champions: 15, locked: 1 },
     { cost: 2, copies: 25, champions: 18, locked: 5 },

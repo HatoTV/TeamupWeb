@@ -1811,15 +1811,32 @@
       "NOTE": "La vidéo se charge depuis YouTube quand vous cliquez."
     },
     "ROUNDS": {
-      "TITLE": "Une étape, round par round",
-      "PLAYER": "Joueur",
-      "CAROUSEL": "Carrousel",
-      "MONSTERS": "Monstres",
-      "NOTE": "Rythme à partir de l’étape 2. L’étape 1 se joue contre des monstres.",
+      "TITLE": "Une partie, round par round",
+      "NOTE": "Calendrier officiel du set 19. Un round d’augment est aussi un combat contre un joueur. À partir de l’étape 6, le rythme reste le même, avec le Dragon ancestral à la fin.",
       "S0": "Rounds 1 à 3",
       "S1": "Round 4",
       "S2": "Rounds 5 et 6",
-      "S3": "Round 7"
+      "S3": "Round 7",
+      "STAGE": "Étape",
+      "KIND": {
+        "encounter": "Rencontre",
+        "minions": "Sbires",
+        "combat": "Combat contre un joueur",
+        "augment": "Choix d’un augment, puis combat contre un joueur",
+        "carousel": "Carrousel",
+        "krugs": "Krugs",
+        "wolves": "Loups",
+        "raptors": "Raptors",
+        "dragon": "Dragon",
+        "elder": "Dragon ancestral"
+      },
+      "LEGEND": {
+        "combat": "Combat",
+        "augment": "Augment + combat",
+        "carousel": "Carrousel",
+        "krugs": "Monstres",
+        "encounter": "Rencontre (effet de départ)"
+      }
     },
     "DAMAGE": {
       "TITLE": "Ce que coûte une défaite",
@@ -1852,7 +1869,8 @@
       "N0": "Un champion débloqué s’ajoute à votre boutique : les autres deviennent un peu plus rares.",
       "N1": "La réserve reste commune : si plusieurs joueurs débloquent le même champion, ils piochent dans les mêmes exemplaires.",
       "N2": "Pour un champion verrouillé à 4 ou 5 PO, les exemplaires se font plus rares après le troisième, tant que moins de quatre joueurs l’ont débloqué.",
-      "REMEMBER": "Ne sacrifiez pas vos PV pour un déblocage. Visez ceux que votre équipe remplit presque toute seule."
+      "REMEMBER": "Ne sacrifiez pas vos PV pour un déblocage. Visez ceux que votre équipe remplit presque toute seule.",
+      "ALT": "Une Annie 2 étoiles qui porte un objet débloque Tibbers."
     },
     "STREAK": {
       "RANGE": "{{a}} ou {{b}} victoires ou défaites d’affilée",
@@ -2005,7 +2023,10 @@
       "S0": "<bold>2-1 :</bold> l’économie a toute la partie pour payer.",
       "S1": "<bold>3-2 :</bold> comparez avec vos PV. À 90, vous pouvez attendre. À 50, il faut gagner les prochains combats.",
       "S2": "<bold>4-2 :</bold> cherchez surtout de la <term k=\"TEMPO\">puissance immédiate</term>.",
-      "S3": "Relancez d’abord celui qui ne vous sert à rien."
+      "S3": "Relancez d’abord celui qui ne vous sert à rien.",
+      "T1": "Argent",
+      "T2": "Or",
+      "T3": "Prismatique"
     },
     "SCOUT": {
       "TITLE": "Lire les autres joueurs",
@@ -2050,6 +2071,36 @@
       "S2": "Ai-je des objets ou des paires à utiliser ?",
       "S3": "Niveau, boutique ou économie : quel achat répond au problème ?",
       "S4": "Qui puis-je affronter, et mon carry est-il bien placé ?"
+    },
+    "SCOREBOARD": {
+      "YOU": "Vous",
+      "POSSIBLE": "Possible",
+      "NOT": "Pas ce round",
+      "CAPTION": "Les épées croisées, sous les PV : vous pouvez tomber sur ce joueur au prochain combat. Reconstitution avec les images du jeu.",
+      "ALT": "Liste des joueurs en jeu : deux adversaires sur quatre portent l’icône d’épées croisées sous leurs PV, ce sont les adversaires possibles du prochain combat."
+    },
+    "SHOP": {
+      "XP": "Acheter de l’XP",
+      "REROLL": "Actualiser",
+      "ALT": "La boutique du jeu : à gauche, les boutons pour acheter de l’XP (4 PO) et actualiser (2 PO) ; à droite, cinq champions à vendre, dont la couleur indique le coût.",
+      "N_XP": "4 PO pour 4 XP : vous montez de niveau plus vite.",
+      "N_REROLL": "2 PO pour remplacer les cinq champions proposés.",
+      "N_COLOUR": "La couleur de la carte indique le coût : gris 1, vert 2, bleu 3, violet 4, or 5.",
+      "N_LEVEL": "Plus votre niveau monte, plus les cartes violettes et or apparaissent."
+    },
+    "SHOTS": {
+      "CAROUSEL": "Le carrousel : chaque champion porte un composant. Le plus souvent, choisissez-le pour son composant.",
+      "ITEMS": "Deux composants posés sur un champion fusionnent en un objet complet. Image du tutoriel du jeu.",
+      "LEVEL": "Niveau 4 : quatre champions sur le plateau, le cinquième attend sur le banc. Image du tutoriel du jeu.",
+      "INTEREST": "50 PO en réserve : 5 PO d’intérêts par round, le maximum."
+    },
+    "RECIPES": {
+      "DAMAGE": "Pour faire des dégâts",
+      "DEFENCE": "Pour tenir debout"
+    },
+    "SYNERGY": {
+      "TITLE": "Un exemple : {{name}}",
+      "NOTE": "Chaque palier demande plus de champions différents et change de couleur : bronze, argent, or, puis prismatique."
     }
   }
 }

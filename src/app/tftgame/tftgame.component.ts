@@ -5,7 +5,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { startWith, switchMap } from 'rxjs';
 import { GuideBulletsComponent, keys } from '../LeagueOfLegends/guide-shared/guide-blocks';
-import { formatInt } from '../LeagueOfLegends/builds/build-utils';
 import { LeadPipe, ParagraphsPipe } from '../LeagueOfLegends/guide-shared/guide-text';
 import { RouteContextService } from '../core/route-context.service';
 import { Lang } from '../core/site.config';
@@ -21,7 +20,7 @@ import { GuideScoreboardComponent } from './guide-scoreboard.component';
 import { GuideShopComponent } from './guide-shop.component';
 import { GUIDE_VIDEO_ID, GuideVideoComponent } from './guide-video.component';
 import { HealthBudgetComponent } from './health-budget.component';
-import { TFT_GUIDE, advisedLevel, championsSeen } from './tft-guide.data';
+import { TFT_GUIDE, advisedLevel } from './tft-guide.data';
 
 const SECTIONS: { id: string; key: string; level: 1 | 2; marker?: string }[] = [
   { id: 'WhatIsTFT', key: 'TFT.TITLE0', level: 1, marker: '01' },
@@ -35,14 +34,12 @@ const SECTIONS: { id: string; key: string; level: 1 | 2; marker?: string }[] = [
   { id: 'Concepts_Synergies', key: 'TFT.SUBTITLE5', level: 2 },
   { id: 'Concepts_Economy', key: 'TFT.SUBTITLE6', level: 2 },
   { id: 'Concepts_Level', key: 'TFTGUIDE.LEVEL.TITLE', level: 2 },
-  { id: 'Concepts_Odds', key: 'TFTGUIDE.ODDS.TITLE', level: 2 },
   { id: 'Understand', key: 'TFTGUIDE.UNDERSTAND.TITLE', level: 1, marker: '04' },
   { id: 'Understand_Early', key: 'TFTGUIDE.EARLY.TITLE', level: 2 },
   { id: 'Understand_Plans', key: 'TFTGUIDE.PLANS.TITLE', level: 2 },
   { id: 'Understand_Health', key: 'TFTGUIDE.HEALTH.TITLE', level: 2 },
   { id: 'Understand_Same', key: 'TFTGUIDE.SAME.TITLE', level: 2 },
   { id: 'Understand_Roll', key: 'TFTGUIDE.ROLL.TITLE', level: 2 },
-  { id: 'Understand_Pace', key: 'TFTGUIDE.PACE.TITLE', level: 2 },
   { id: 'Understand_Streak', key: 'TFTGUIDE.LOSING.TITLE', level: 2 },
   { id: 'Understand_Flex', key: 'TFTGUIDE.FLEX.TITLE', level: 2 },
   { id: 'Understand_Augments', key: 'TFTGUIDE.AUGMENTS.TITLE', level: 2 },
@@ -115,26 +112,15 @@ export class TFTGameComponent {
   protected readonly tips = keys('TFT.LIST9.CONTENT', 0, 5);
 
   protected readonly videoId = GUIDE_VIDEO_ID;
-  protected readonly guide = TFT_GUIDE;
   protected readonly img = GUIDE_IMG;
   protected readonly costColor = costColor;
-  /** Stages whose typical loss is known; widths in % of the longest bar. */
+  /** Fixed damage of a loss, from stage 2; widths in % of the longest bar. */
   protected readonly damage = (() => {
-    const rows = TFT_GUIDE.damage.flatMap((d) => (d.typicalLoss === null ? [] : [{ stage: d.stage, base: d.base, units: d.typicalLoss - d.base, total: d.typicalLoss }]));
-    const max = Math.max(...rows.map((r) => r.total));
-    return rows.map((r) => ({ ...r, baseWidth: (r.base / max) * 100, unitsWidth: (r.units / max) * 100 }));
+    const rows = TFT_GUIDE.damage.filter((d) => d.base > 0);
+    const max = Math.max(...rows.map((d) => d.base));
+    return rows.map((d) => ({ ...d, width: (d.base / max) * 100 }));
   })();
   protected readonly levels = TFT_GUIDE.levels.map((l) => ({ ...l, cells: l.odds.map((value, i) => ({ value, cost: i + 1, advised: advisedLevel(i + 1) === l.level })) }));
-  protected readonly starGold = (() => {
-    const max = Math.max(...TFT_GUIDE.threeStarGold.map((r) => r.gold));
-    return TFT_GUIDE.threeStarGold.map((r) => ({ ...r, width: (r.gold / max) * 100 }));
-  })();
-  /** 4-cost champions seen with 30 gold at levels 6 to 8. */
-  protected readonly rollSeen = (() => {
-    const rows = [6, 7, 8].map((level) => ({ level, seen: championsSeen(4, level, 30) }));
-    const max = Math.max(...rows.map((r) => r.seen));
-    return rows.map((r) => ({ ...r, width: (r.seen / max) * 100 }));
-  })();
   /** Streak rows: « 3 or 4 », « 5 », « 6 or more ». */
   protected readonly streaks = TFT_GUIDE.streakGold.map((s, i, all) => {
     const next = all[i + 1]?.from;
@@ -163,6 +149,7 @@ export class TFTGameComponent {
     { name: 'Riot Games', url: TFT_GUIDE.sources.system },
     { name: 'MetaTFT', url: TFT_GUIDE.sources.odds },
     { name: 'TFTAcademy', url: TFT_GUIDE.sources.tables },
+    { name: 'Little Buddy Bot', url: TFT_GUIDE.sources.damage },
     { name: 'MetaBot.gg', url: TFT_GUIDE.sources.measured },
   ];
 
@@ -197,15 +184,11 @@ export class TFTGameComponent {
   protected readonly placement = computed(() => (this.upToDate() ? PLACEMENT.map((id) => this.catalog()?.champion(id)) : []));
 
   protected readonly pct = (v: number) => (this.ctx.lang() === 'fr' ? `${v}\u00a0%` : `${v}%`);
-  protected readonly dec = (v: number, digits?: number) => {
-    const text = digits === undefined ? String(v) : v.toFixed(digits);
-    return this.ctx.lang() === 'fr' ? text.replace('.', ',') : text;
-  };
   /** Figures inserted in the texts (every number of the guide data quoted in a sentence). */
   protected readonly fig = computed(() => {
     const lang = this.ctx.lang();
     const level = (n: number) => TFT_GUIDE.levels.find((l) => l.level === n)!;
-    const loss = (stage: number) => TFT_GUIDE.damage.find((d) => d.stage === stage)!.typicalLoss!;
+    const loss = (stage: number) => TFT_GUIDE.damage.find((d) => d.stage === stage)!.base;
     const sum = (key: 'champions' | 'locked') => TFT_GUIDE.pool.reduce((n, p) => n + p[key], 0);
     return {
       set: TFT_GUIDE.set,
@@ -216,14 +199,11 @@ export class TFTGameComponent {
       odds47: this.pct(level(7).odds[3]),
       odds48: this.pct(level(8).odds[3]),
       xp9: level(8).xpToNext,
-      find48: this.pct(TFT_GUIDE.findThirdCopy.find((r) => r.cost === 4 && r.level === 8 && !r.taken)!.gold30),
+      loss2: loss(2),
+      loss3: loss(3),
       loss4: loss(4),
       five2: 5 * loss(2),
       five3: 5 * loss(3),
-      streakTop4: this.pct(TFT_GUIDE.lossStreak.top4),
-      streakLast: this.pct(TFT_GUIDE.lossStreak.last),
-      n3: formatInt(TFT_GUIDE.top4Samples.afterStage3, lang),
-      n4: formatInt(TFT_GUIDE.top4Samples.afterStage4, lang),
     };
   });
 

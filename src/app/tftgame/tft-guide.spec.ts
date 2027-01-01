@@ -1,4 +1,4 @@
-import { TFT_GUIDE, championsSeen } from './tft-guide.data';
+import { TFT_GUIDE } from './tft-guide.data';
 import { healthZone, lossesLeft } from './tft-guide.logic';
 
 describe('TFT guide figures', () => {
@@ -9,10 +9,6 @@ describe('TFT guide figures', () => {
   it('pool: 94 champions, 32 of them locked', () => {
     expect(TFT_GUIDE.pool.reduce((n, p) => n + p.champions, 0)).toBe(94);
     expect(TFT_GUIDE.pool.reduce((n, p) => n + p.locked, 0)).toBe(32);
-  });
-
-  it('4-cost champions seen with 30 gold', () => {
-    expect([6, 7, 8].map((level) => championsSeen(4, level, 30))).toEqual([3.75, 7.5, 22.5]);
   });
 });
 

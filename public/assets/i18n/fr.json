@@ -1840,13 +1840,11 @@
     },
     "DAMAGE": {
       "TITLE": "Ce que coûte une défaite",
-      "TEXT": "Une défaite coûte les dégâts fixes de l’étape, plus 1 PV par unité adverse encore en vie. Perdre à l’étape 2 fait peu de dégâts. À partir de l’étape 3, une défaite typique coûte deux fois plus cher.",
-      "CARD": "PV perdus sur une défaite typique",
+      "TEXT": "Une défaite coûte les dégâts fixes de l’étape, plus 1 PV par unité adverse encore en vie. Exemple : perdre à l’étape 4 contre 3 unités encore debout coûte {{loss4}} + 3 PV. Le saut se fait à l’étape 3 : les dégâts fixes passent de {{loss2}} à {{loss3}} PV.",
+      "CARD": "Dégâts fixes d’une défaite, par étape",
       "STAGE": "Étape {{n}}",
-      "VALUE": "≈ {{n}} PV",
-      "BASE": "Dégâts fixes de l’étape",
-      "UNITS": "Unités adverses encore en vie (1 PV chacune), défaite typique",
-      "NOTE": "Défaites typiques mesurées par MetaBot.gg sur des parties classées du set {{set}} (décembre 2026)."
+      "VALUE": "{{n}} PV",
+      "NOTE": "À ajouter : 1 PV par unité adverse encore en vie."
     },
     "TIER_COPIES": "{{n}} exemplaires",
     "POWER": "À étoiles égales, un champion à 4 PO est bien plus fort qu’un champion à 1 PO.",
@@ -1890,18 +1888,6 @@
       "NOTE": "En surbrillance : le niveau conseillé pour chercher chaque coût. Set {{set}}.",
       "TEXT": "Chaque case de la boutique tire d’abord un coût, selon votre niveau. Un repère simple : le prix du champion, plus 4. Un champion à 3 PO se cherche au niveau 7, un champion à 4 PO au niveau 8.",
       "INTRO": "Le niveau est tout aussi important. Vous gagnez 2 XP gratuitement à chaque round, et vous pouvez acheter de l’expérience : 4 PO pour 4 XP. Votre niveau (10 au maximum, sauf effet rare du set) fixe le nombre de champions que vous pouvez placer sur le plateau : au niveau 5, vous pouvez en placer 5. Il change aussi les chances d’obtenir chaque rareté dans la boutique : plus votre niveau est élevé, plus vous voyez de champions rares."
-    },
-    "ODDS": {
-      "TITLE": "Ce que votre or peut vraiment acheter",
-      "CARD": "Trouver le troisième exemplaire avec 30 PO",
-      "ROW": "{{cost}} PO, niveau {{level}}",
-      "ROW_TAKEN": "{{cost}} PO, niveau {{level}}, {{taken}} déjà pris",
-      "NOTE": "Vous avez déjà deux exemplaires. Estimation TeamUpp sans champion débloqué : chaque déblocage au même prix fait un peu baisser la chance.",
-      "TEXT": "À chaque niveau, certaines améliorations sont faciles et d’autres presque impossibles. Avant de dépenser, demandez-vous dans quelle catégorie tombe la vôtre.",
-      "STAR_CARD": "De 2 à 3 étoiles : l’or pour une chance sur deux",
-      "GOLD": "≈ {{n}} PO",
-      "STAR_NOTE": "Au niveau conseillé, sans concurrent. Mesures MetaBot.gg.",
-      "STAR_TEXT": "Pour passer de 2 à 3 étoiles, il manque encore six exemplaires. Comptez une centaine de PO pour une chance sur deux jusqu’à 3 PO, et plus de 200 pour un champion à 4 PO."
     },
     "UNDERSTAND": {
       "TITLE": "Comprendre le jeu",
@@ -1954,7 +1940,7 @@
       "STAGE": "Étape en cours",
       "LOSS": "défaite encaissable",
       "LOSSES": "défaites encaissables",
-      "NOTE": "Estimation au début de l’étape, avec des défaites typiques."
+      "NOTE": "Estimation au début de l’étape, avec des défaites typiques mesurées par MetaBot.gg (décembre 2026)."
     },
     "ZONES": {
       "invest": {
@@ -1983,34 +1969,12 @@
     "ROLL": {
       "TITLE": "Monter de niveau ou actualiser ?",
       "TEXT": "Montez de niveau quand votre équipe tient et que vous cherchez des champions plus chers. Actualisez quand vous êtes au bon niveau et que deux ou trois améliorations vous feraient gagner.",
-      "CARD": "30 PO de boutique, selon le niveau",
-      "LEVEL": "Niveau {{n}}",
-      "NOTE": "Nombre moyen de champions à 4 PO vus en 15 actualisations (75 cases), hors effets du set.",
-      "COST": "Perdre un palier d’intérêts coûte 1 PO par round. Une défaite à l’étape 4 coûte environ {{loss4}} PV. Si 10 PO vous font gagner un combat, dépensez-les.",
+      "COST": "Perdre un palier d’intérêts coûte 1 PO par round. Une défaite à l’étape 4 coûte {{loss4}} PV, plus 1 par unité adverse en vie. Si 10 PO vous font gagner un combat, dépensez-les.",
       "LIMIT": "Fixez votre limite avant de cliquer. Vous avez le temps : arrêtez-vous à 50 PO. Vous devez vous stabiliser : vers 20 ou 30. Vous êtes à une défaite de la fin : ne gardez rien."
-    },
-    "PACE": {
-      "TITLE": "Êtes-vous dans le rythme ?",
-      "TEXT": "Les joueurs du top 4 et ceux du bas montent de niveau presque au même moment. La différence se voit sur les PV.",
-      "CARD": "Niveau moyen et PV médians, round par round",
-      "ROUND": "Round",
-      "LEVEL": "Niveau moyen",
-      "HEALTH": "PV médians",
-      "TOP": "Top 4",
-      "BOTTOM": "Bas de tableau",
-      "OUT": "éliminé",
-      "RATE_CARD": "PV restants et chances de top 4",
-      "LEFT": "PV restants",
-      "RANGE": "{{from}} à {{to}}",
-      "AFTER3": "Fin étape 3",
-      "AFTER4": "Fin étape 4",
-      "NONE": "non mesuré",
-      "RATE_NOTE": "Parties classées du set {{set}} mesurées par MetaBot.gg : {{n3}} à la fin de l’étape 3, {{n4}} à la fin de l’étape 4.",
-      "END": "Moins de 20 PV à la fin de l’étape 4 ? Environ une partie sur six finit encore dans le top 4. N’abandonnez pas."
     },
     "LOSING": {
       "TITLE": "Perdre exprès, une bonne idée ?",
-      "TEXT": "Une série de défaites rapporte quelques PO, mais son prix change. Cinq défaites coûtent environ {{five2}} PV à l’étape 2, et environ {{five3}} à l’étape 3. Même à l’étape 2, c’est un pari : {{streakTop4}} de ces parties finissent dans le top 4, et {{streakLast}} à la dernière place (sets 18 et 19, MetaBot.gg). Une série subie n’est pas une stratégie : si vous ne savez pas quand vous l’arrêterez, renforcez-vous.",
+      "TEXT": "Une série de défaites rapporte quelques PO, mais son prix change. Sans compter les unités adverses en vie, cinq défaites coûtent déjà {{five2}} PV à l’étape 2, et {{five3}} à l’étape 3. Une série subie n’est pas une stratégie : si vous ne savez pas quand vous l’arrêterez, renforcez-vous.",
       "WIN": "À l’inverse, protégez une série de victoires : elle rapporte de l’or et garde vos PV."
     },
     "FLEX": {
@@ -2048,7 +2012,7 @@
       "TITLE": "Une partie, étape par étape",
       "S0": "<bold>Étape 1 :</bold> prenez ce qu’on vous donne, gardez les doubles.",
       "S1": "<bold>Étape 2 :</bold> une défaite coûte peu. Posez vos objets, construisez vos intérêts, protégez une série de victoires.",
-      "S2": "<bold>Étape 3 :</bold> le prix des défaites double. Choisissez votre plan : qui fait vos dégâts, et qui le protège ?",
+      "S2": "<bold>Étape 3 :</bold> les défaites coûtent nettement plus cher. Choisissez votre plan : qui fait vos dégâts, et qui le protège ?",
       "S3": "<bold>Étape 4 :</bold> le tournant. Comptez vos défaites et décidez quand dépenser.",
       "S4": "<bold>Étape 5 et plus :</bold> chaque PO doit vous rendre plus fort bientôt. Regardez aussi les PV des autres : si deux joueurs sont plus près de la fin que vous, jouez la sécurité."
     },
@@ -2061,8 +2025,8 @@
       "S4": "<bold>Éparpiller ses objets :</bold> trois objets sur votre carry valent mieux qu’un objet sur trois champions.",
       "S5": "<bold>Empiler une synergie :</bold> un palier de plus ne sert à rien s’il ajoute un champion inutile. Partez du carry.",
       "S6": "<bold>Ne jamais regarder les autres :</bold> si deux joueurs cherchent votre champion, vous payez plus cher pour la même équipe.",
-      "S7": "<bold>Abandonner trop tôt :</bold> chaque place compte en classé, et un retour depuis 9 PV reste possible.",
-      "S8": "<bold>Juger une décision sur son résultat :</bold> un pari à {{find48}} peut rater et rester le bon choix. Demandez-vous quelles étaient vos chances au moment de cliquer."
+      "S7": "<bold>Abandonner trop tôt :</bold> chaque place compte en classé, même avec très peu de PV.",
+      "S8": "<bold>Juger une décision sur son résultat :</bold> un bon choix peut rater et rester le bon choix. Demandez-vous quelles étaient vos chances au moment de cliquer."
     },
     "ROUTINE": {
       "TITLE": "Votre routine à chaque round",

@@ -1840,13 +1840,11 @@
     },
     "DAMAGE": {
       "TITLE": "What a loss costs",
-      "TEXT": "A loss costs the stage’s fixed damage, plus 1 health per enemy unit still alive. Losing in Stage 2 hurts very little. From Stage 3 onwards, a typical loss costs twice as much.",
-      "CARD": "Health lost in a typical defeat",
+      "TEXT": "A loss costs the stage’s fixed damage, plus 1 health per enemy unit still alive. For example, losing in Stage 4 with 3 enemy units still standing costs {{loss4}} + 3 health. The jump comes in Stage 3: fixed damage goes from {{loss2}} to {{loss3}}.",
+      "CARD": "Fixed damage of a loss, by stage",
       "STAGE": "Stage {{n}}",
-      "VALUE": "≈ {{n}} HP",
-      "BASE": "Fixed damage of the stage",
-      "UNITS": "Enemy units still alive (1 HP each), typical loss",
-      "NOTE": "Typical losses measured by MetaBot.gg on Set {{set}} ranked games (December 2026)."
+      "VALUE": "{{n}} HP",
+      "NOTE": "Add 1 HP per enemy unit still alive."
     },
     "TIER_COPIES": "{{n}} copies",
     "POWER": "At the same star level, a 4-cost champion is far stronger than a 1-cost.",
@@ -1890,18 +1888,6 @@
       "NOTE": "Highlighted: the recommended level to look for each cost. Set {{set}}.",
       "TEXT": "Each Shop slot first rolls a cost, based on your level. A simple rule of thumb: the champion’s price, plus 4. Look for a 3-cost at level 7, and a 4-cost at level 8.",
       "INTRO": "Your level matters just as much. You gain 2 XP for free every round, and you can buy experience: 4 gold for 4 XP. Your level (10 at most, barring a rare set effect) sets how many champions you can field on the board: at level 5, you can field 5. It also changes the odds of each rarity in the shop: the higher your level, the more rare champions you see."
-    },
-    "ODDS": {
-      "TITLE": "What your gold can really buy",
-      "CARD": "Finding the third copy with 30 gold",
-      "ROW": "{{cost}}-cost, level {{level}}",
-      "ROW_TAKEN": "{{cost}}-cost, level {{level}}, {{taken}} already taken",
-      "NOTE": "You already own two copies. TeamUpp estimate with no unlocked champion: each unlock at the same cost lowers the odds a little.",
-      "TEXT": "At every level, some upgrades are easy and others nearly impossible. Before you spend, ask yourself which kind yours is.",
-      "STAR_CARD": "From 2 to 3 stars: gold for a one-in-two chance",
-      "GOLD": "≈ {{n}} gold",
-      "STAR_NOTE": "At the recommended level, uncontested. Measured by MetaBot.gg.",
-      "STAR_TEXT": "Going from 2 to 3 stars still takes six more copies. Expect to spend around a hundred gold for a one-in-two chance up to 3-cost, and more than 200 for a 4-cost champion."
     },
     "UNDERSTAND": {
       "TITLE": "Understanding the game",
@@ -1954,7 +1940,7 @@
       "STAGE": "Current stage",
       "LOSS": "loss you can take",
       "LOSSES": "losses you can take",
-      "NOTE": "Estimate from the start of the stage, with typical losses."
+      "NOTE": "Estimate from the start of the stage, with typical losses measured by MetaBot.gg (December 2026)."
     },
     "ZONES": {
       "invest": {
@@ -1983,34 +1969,12 @@
     "ROLL": {
       "TITLE": "Level up or reroll?",
       "TEXT": "Level up when your team is holding and you are looking for more expensive champions. Reroll when you are at the right level and two or three upgrades would make you win.",
-      "CARD": "30 gold in the Shop, by level",
-      "LEVEL": "Level {{n}}",
-      "NOTE": "Average number of 4-cost champions seen in 15 rerolls (75 slots), set effects aside.",
-      "COST": "Dropping an interest threshold costs 1 gold per round. A loss in Stage 4 costs about {{loss4}} health. If 10 gold wins you a fight, spend it.",
+      "COST": "Dropping an interest threshold costs 1 gold per round. A loss in Stage 4 costs {{loss4}} health, plus 1 per enemy unit alive. If 10 gold wins you a fight, spend it.",
       "LIMIT": "Set your limit before you click. You have time: stop at 50 gold. You need to stabilize: around 20 or 30. You are one loss from the end: keep nothing."
-    },
-    "PACE": {
-      "TITLE": "Are you on pace?",
-      "TEXT": "Top 4 players and bottom 4 players level up at almost the same time. The difference shows in their health.",
-      "CARD": "Average level and median health, round by round",
-      "ROUND": "Round",
-      "LEVEL": "Average level",
-      "HEALTH": "Median health",
-      "TOP": "Top 4",
-      "BOTTOM": "Bottom 4",
-      "OUT": "eliminated",
-      "RATE_CARD": "Health left and top 4 chances",
-      "LEFT": "Health left",
-      "RANGE": "{{from}} to {{to}}",
-      "AFTER3": "End of Stage 3",
-      "AFTER4": "End of Stage 4",
-      "NONE": "not measured",
-      "RATE_NOTE": "Set {{set}} ranked games measured by MetaBot.gg: {{n3}} at the end of Stage 3, {{n4}} at the end of Stage 4.",
-      "END": "Under 20 health at the end of Stage 4? About one game in six still finishes in the top 4. Do not give up."
     },
     "LOSING": {
       "TITLE": "Losing on purpose: a good idea?",
-      "TEXT": "A loss streak earns a few gold, but its price changes. Five losses cost about {{five2}} health in Stage 2, and about {{five3}} in Stage 3. Even in Stage 2 it is a gamble: {{streakTop4}} of those games finish in the top 4, and {{streakLast}} in last place (Sets 18 and 19, MetaBot.gg). A streak you did not choose is not a strategy: if you do not know when you will end it, get stronger.",
+      "TEXT": "A loss streak earns a few gold, but its price changes. Before counting enemy units still alive, five losses already cost {{five2}} health in Stage 2, and {{five3}} in Stage 3. A streak you did not choose is not a strategy: if you do not know when you will end it, get stronger.",
       "WIN": "On the other hand, protect a win streak: it earns gold and preserves your health."
     },
     "FLEX": {
@@ -2048,7 +2012,7 @@
       "TITLE": "A game, stage by stage",
       "S0": "<bold>Stage 1:</bold> take what you are given, keep your pairs.",
       "S1": "<bold>Stage 2:</bold> a loss costs little. Use your items, build up your interest, protect a win streak.",
-      "S2": "<bold>Stage 3:</bold> the price of a loss doubles. Choose your plan: who deals your damage, and who protects them?",
+      "S2": "<bold>Stage 3:</bold> losses cost much more. Choose your plan: who deals your damage, and who protects them?",
       "S3": "<bold>Stage 4:</bold> the turning point. Count your losses and decide when to spend.",
       "S4": "<bold>Stage 5 and beyond:</bold> every gold must make you stronger soon. Watch the others' health too: if two players are closer to the end than you, play it safe."
     },
@@ -2061,8 +2025,8 @@
       "S4": "<bold>Spreading your items:</bold> three items on your carry are better than one item on three champions.",
       "S5": "<bold>Stacking a trait:</bold> one more breakpoint is useless if it adds a useless champion. Start from the carry.",
       "S6": "<bold>Never looking at the others:</bold> if two players want your champion, you pay more for the same team.",
-      "S7": "<bold>Giving up too early:</bold> every place counts in ranked, and a comeback from 9 health is still possible.",
-      "S8": "<bold>Judging a decision by its result:</bold> a {{find48}} bet can fail and still be the right choice. Ask yourself what your odds were when you clicked."
+      "S7": "<bold>Giving up too early:</bold> every place counts in ranked, even with very little health left.",
+      "S8": "<bold>Judging a decision by its result:</bold> a good choice can fail and still be the right one. Ask yourself what your odds were when you clicked."
     },
     "ROUTINE": {
       "TITLE": "Your routine every round",

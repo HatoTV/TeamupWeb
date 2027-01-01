@@ -70,23 +70,19 @@
         <app-callout variant="tip"><span [innerHTML]="'TFT.LIST1.OUTRO1' | translate | safeHtml"></span></app-callout>
 
         <h3 id="Structure_Damage"><app-game-icon name="health" [size]="24" />{{ 'TFTGUIDE.DAMAGE.TITLE' | translate }}</h3>
-        <p>{{ 'TFTGUIDE.DAMAGE.TEXT' | translate }}</p>
+        <p>{{ 'TFTGUIDE.DAMAGE.TEXT' | translate: fig() }}</p>
         <div class="card">
           <p class="card__title">{{ 'TFTGUIDE.DAMAGE.CARD' | translate }}</p>
           <ul class="bars">
             @for (d of damage; track d.stage) {
               <li class="bar">
                 <span>{{ 'TFTGUIDE.DAMAGE.STAGE' | translate: { n: d.stage } }}</span>
-                <span class="bar__track" aria-hidden="true"><i [style.width.%]="d.baseWidth">{{ d.base }}</i><i class="bar__units" [style.width.%]="d.unitsWidth">{{ d.units }}</i></span>
-                <b>{{ 'TFTGUIDE.DAMAGE.VALUE' | translate: { n: d.total } }}</b>
+                <span class="bar__track" aria-hidden="true"><i [style.width.%]="d.width"></i></span>
+                <b>{{ 'TFTGUIDE.DAMAGE.VALUE' | translate: { n: d.base } }}</b>
               </li>
             }
           </ul>
-          <ul class="legend">
-            <li><i></i>{{ 'TFTGUIDE.DAMAGE.BASE' | translate }}</li>
-            <li><i class="bar__units"></i>{{ 'TFTGUIDE.DAMAGE.UNITS' | translate }}</li>
-          </ul>
-          <p class="card__note">{{ 'TFTGUIDE.DAMAGE.NOTE' | translate: fig() }}</p>
+          <p class="card__note">{{ 'TFTGUIDE.DAMAGE.NOTE' | translate }}</p>
         </div>
       </section>
 
@@ -297,11 +293,6 @@
 
         <h3 id="Concepts_Level"><app-game-icon name="xp" [size]="24" />{{ 'TFTGUIDE.LEVEL.TITLE' | translate }}</h3>
         <p>{{ 'TFTGUIDE.LEVEL.INTRO' | translate }}</p>
-        <app-guide-shop />
-        <figure class="shot">
-          <img [src]="img + 'shot-level.webp'" alt="" width="1104" height="624" loading="lazy" decoding="async" />
-          <figcaption>{{ 'TFTGUIDE.SHOTS.LEVEL' | translate }}</figcaption>
-        </figure>
         <div class="card">
           <table class="grid grid--odds">
             <caption class="card__title">{{ 'TFTGUIDE.LEVEL.CARD' | translate }}</caption>
@@ -334,36 +325,12 @@
           <p class="card__note">{{ 'TFTGUIDE.LEVEL.NOTE' | translate: fig() }}</p>
         </div>
         <p class="spaced">{{ 'TFTGUIDE.LEVEL.TEXT' | translate }}</p>
+        <app-guide-shop />
+        <figure class="shot">
+          <img [src]="img + 'shot-level.webp'" alt="" width="1104" height="624" loading="lazy" decoding="async" />
+          <figcaption>{{ 'TFTGUIDE.SHOTS.LEVEL' | translate }}</figcaption>
+        </figure>
 
-        <h3 id="Concepts_Odds"><app-game-icon name="sack" [size]="24" />{{ 'TFTGUIDE.ODDS.TITLE' | translate }}</h3>
-        <div class="card">
-          <p class="card__title">{{ 'TFTGUIDE.ODDS.CARD' | translate }}</p>
-          <ul class="bars bars--wide">
-            @for (r of guide.findThirdCopy; track $index) {
-              <li class="bar">
-                <span>{{ (r.taken ? 'TFTGUIDE.ODDS.ROW_TAKEN' : 'TFTGUIDE.ODDS.ROW') | translate: r }}</span>
-                <span class="bar__track" aria-hidden="true"><i [style.width.%]="r.gold30" [style.background]="costColor(r.cost)"></i></span>
-                <b>≈ {{ pct(r.gold30) }}</b>
-              </li>
-            }
-          </ul>
-          <p class="card__note">{{ 'TFTGUIDE.ODDS.NOTE' | translate }}</p>
-        </div>
-        <p class="spaced">{{ 'TFTGUIDE.ODDS.TEXT' | translate }}</p>
-        <div class="card">
-          <p class="card__title">{{ 'TFTGUIDE.ODDS.STAR_CARD' | translate }}</p>
-          <ul class="bars bars--wide">
-            @for (r of starGold; track r.cost) {
-              <li class="bar">
-                <span>{{ 'TFTGUIDE.ODDS.ROW' | translate: r }}</span>
-                <span class="bar__track" aria-hidden="true"><i [style.width.%]="r.width" [style.background]="costColor(r.cost)"></i></span>
-                <b>{{ 'TFTGUIDE.ODDS.GOLD' | translate: { n: r.gold } }}</b>
-              </li>
-            }
-          </ul>
-          <p class="card__note">{{ 'TFTGUIDE.ODDS.STAR_NOTE' | translate }}</p>
-        </div>
-        <p class="spaced">{{ 'TFTGUIDE.ODDS.STAR_TEXT' | translate }}</p>
       </section>
 
       <section class="chapter-block" aria-labelledby="Understand">
@@ -422,85 +389,8 @@
 
         <h3 id="Understand_Roll"><app-game-icon name="reroll" [size]="24" />{{ 'TFTGUIDE.ROLL.TITLE' | translate }}</h3>
         <p>{{ 'TFTGUIDE.ROLL.TEXT' | translate }}</p>
-        <div class="card">
-          <p class="card__title">{{ 'TFTGUIDE.ROLL.CARD' | translate }}</p>
-          <ul class="bars">
-            @for (r of rollSeen; track r.level) {
-              <li class="bar">
-                <span>{{ 'TFTGUIDE.ROLL.LEVEL' | translate: { n: r.level } }}</span>
-                <span class="bar__track" aria-hidden="true"><i [style.width.%]="r.width" [style.background]="costColor(4)"></i></span>
-                <b>≈ {{ dec(r.seen) }}</b>
-              </li>
-            }
-          </ul>
-          <p class="card__note">{{ 'TFTGUIDE.ROLL.NOTE' | translate }}</p>
-        </div>
         <p class="spaced">{{ 'TFTGUIDE.ROLL.COST' | translate: fig() }}</p>
         <p>{{ 'TFTGUIDE.ROLL.LIMIT' | translate }}</p>
-
-        <h3 id="Understand_Pace"><app-game-icon name="time" [size]="24" />{{ 'TFTGUIDE.PACE.TITLE' | translate }}</h3>
-        <p>{{ 'TFTGUIDE.PACE.TEXT' | translate }}</p>
-        <div class="card">
-          <table class="grid">
-            <caption class="card__title">{{ 'TFTGUIDE.PACE.CARD' | translate }}</caption>
-            <colgroup><col /></colgroup>
-            <colgroup span="2"></colgroup>
-            <colgroup span="2"></colgroup>
-            <thead>
-              <tr>
-                <th scope="col" rowspan="2">{{ 'TFTGUIDE.PACE.ROUND' | translate }}</th>
-                <th scope="colgroup" colspan="2">{{ 'TFTGUIDE.PACE.LEVEL' | translate }}</th>
-                <th scope="colgroup" colspan="2">{{ 'TFTGUIDE.PACE.HEALTH' | translate }}</th>
-              </tr>
-              <tr>
-                <th scope="col">{{ 'TFTGUIDE.PACE.TOP' | translate }}</th>
-                <th scope="col">{{ 'TFTGUIDE.PACE.BOTTOM' | translate }}</th>
-                <th scope="col">{{ 'TFTGUIDE.PACE.TOP' | translate }}</th>
-                <th scope="col">{{ 'TFTGUIDE.PACE.BOTTOM' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (r of guide.pace; track r.round) {
-                <tr>
-                  <th scope="row">{{ r.round }}</th>
-                  <td class="is-muted">{{ dec(r.top4.level, 1) }}</td>
-                  <td class="is-muted">{{ dec(r.bottom4.level, 1) }}</td>
-                  <td class="is-strong">{{ r.top4.health ?? ('TFTGUIDE.PACE.OUT' | translate) }}</td>
-                  <td class="is-strong">{{ r.bottom4.health ?? ('TFTGUIDE.PACE.OUT' | translate) }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        <div class="card">
-          <table class="grid">
-            <caption class="card__title">{{ 'TFTGUIDE.PACE.RATE_CARD' | translate }}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{{ 'TFTGUIDE.PACE.LEFT' | translate }}</th>
-                <th scope="col">{{ 'TFTGUIDE.PACE.AFTER3' | translate }}</th>
-                <th scope="col">{{ 'TFTGUIDE.PACE.AFTER4' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (r of guide.top4RateByHealth; track r.from) {
-                <tr>
-                  <th scope="row">{{ 'TFTGUIDE.PACE.RANGE' | translate: r }}</th>
-                  <td class="is-strong">
-                    @if (r.afterStage3 === null) {
-                      <span aria-hidden="true">–</span><span class="sr-only">{{ 'TFTGUIDE.PACE.NONE' | translate }}</span>
-                    } @else {
-                      {{ pct(r.afterStage3) }}
-                    }
-                  </td>
-                  <td class="is-strong">{{ pct(r.afterStage4) }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-          <p class="card__note">{{ 'TFTGUIDE.PACE.RATE_NOTE' | translate: fig() }}</p>
-        </div>
-        <p class="spaced">{{ 'TFTGUIDE.PACE.END' | translate }}</p>
 
         <h3 id="Understand_Streak"><app-game-icon name="fire" [size]="24" />{{ 'TFTGUIDE.LOSING.TITLE' | translate }}</h3>
         <p>{{ 'TFTGUIDE.LOSING.TEXT' | translate: fig() }}</p>

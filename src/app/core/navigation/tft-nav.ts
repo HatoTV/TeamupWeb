@@ -25,7 +25,6 @@ export const TFT_GUIDE_GROUPS: readonly LolGuideGroup[] = [
       { fragment: 'Concepts_Unlocks', labelKey: 'TFTGUIDE.UNLOCKS.TITLE' },
       { fragment: 'Concepts_Economy', labelKey: 'TFT.SUBTITLE6' },
       { fragment: 'Concepts_Level', labelKey: 'TFTGUIDE.LEVEL.TITLE' },
-      { fragment: 'Concepts_Odds', labelKey: 'TFTGUIDE.ODDS.TITLE' },
       { fragment: 'Understand', labelKey: 'TFTGUIDE.UNDERSTAND.TITLE' },
       { fragment: 'Mistakes', labelKey: 'TFTGUIDE.MISTAKES.TITLE' },
       { fragment: 'Tips', labelKey: 'TFT.TITLE9' },

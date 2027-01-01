@@ -207,6 +207,14 @@
   .guide--toc-start .guide__aside {
     order: -1;
   }
+
+  // A long table of contents scrolls inside the sticky column (see revealActive).
+  .guide__aside {
+    max-height: calc(100dvh - 88px - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
 }
 
 .toc__link--sub {

@@ -5,8 +5,8 @@ import { RouteContextService } from '../../core/route-context.service';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { TftChampion, TftItem, TftTrait, TraitStyle } from '../logic/tft-types';
 
-/** CSS colour of a champion cost (1 to 5). */
-export const costColor = (cost: number) => `var(--tft-cost-${Math.min(5, Math.max(1, cost))})`;
+/** CSS colour of a champion cost (1 to 5, and 7). */
+export const costColor = (cost: number) => `var(--tft-cost-${cost > 5 ? 7 : Math.max(1, cost)})`;
 
 /** Item icon (title = name). */
 @Component({

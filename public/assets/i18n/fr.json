@@ -390,57 +390,53 @@
   "TFT": {
     "BIGTITLE": "TEAMFIGHT TACTICS",
     "SUBBIGTITLE": "Assimilez les bases et dominez la partie",
-    "TITLE0": "Qu'est-ce que Teamfight Tactics ?",
-    "CONTENT0": "Bienvenue sur notre guide complet de Teamfight Tactics (TFT), cette page est conçue pour vous aider à comprendre les bases de ce jeu et à améliorer votre expérience de jeu. Que vous soyez un novice cherchant à débuter ou un joueur souhaitant approfondir ses connaissances, vous êtes au bon endroit !",
+    "TITLE0": "Qu'est-ce que Teamfight Tactics ?",
+    "CONTENT0": "Bienvenue sur notre guide complet de Teamfight Tactics (TFT), cette page est conçue pour vous aider à comprendre les bases de ce jeu et à améliorer votre expérience de jeu. Que vous soyez un novice cherchant à débuter ou un joueur souhaitant approfondir ses connaissances, vous êtes au bon endroit !",
     "TITLE1": "Structure du Jeu",
-    "CONTENT1": "TFT est un jeu de stratégie de type « auto-battler » : vous recrutez une équipe de champions de l’univers de League of Legends, vous les placez sur un plateau, et ils combattent automatiquement les équipes des autres joueurs.<br><br>Chaque partie réunit huit joueurs, qui commencent avec 100 points de vie (PV). Quand vous perdez un combat, vous perdez des PV : un nombre fixe qui augmente au fil des étapes, plus 1 PV par unité adverse encore en vie.<br>À 0 PV, vous êtes éliminé. Votre classement dépend de l’ordre d’élimination : le dernier joueur en vie finit 1er, et finir dans les 4 premiers est considéré comme une victoire.<br><br>La partie se découpe en étapes, elles-mêmes découpées en rounds (2-1, 2-2…). Après une première étape contre des monstres, chaque étape suit le même déroulé :",
+    "CONTENT1": "TFT est un jeu de stratégie de type « auto-battler » : vous recrutez une équipe de champions de l’univers de League of Legends, vous les placez sur un plateau, et ils combattent automatiquement les équipes des autres joueurs.<br><br>Chaque partie réunit huit joueurs, qui commencent avec 100 points de vie (PV). Quand vous perdez un combat, vous perdez des PV : un nombre fixe qui augmente au fil des étapes, plus 1 PV par unité adverse encore en vie.<br>À 0 PV, vous êtes éliminé. Votre classement dépend de l’ordre d’élimination : le dernier joueur en vie finit 1er, et finir dans les 4 premiers est considéré comme une victoire.<br><br>La partie se découpe en étapes, elles-mêmes découpées en rounds (2-1, 2-2…). Après une première étape contre des monstres, chaque étape suit le même déroulé :",
     "LIST1": {
-      "CONTENT0": "<bold>3 combats PvP :</bold> trois combats contre d’autres joueurs, tirés au sort en évitant ceux que vous venez d’affronter.",
-      "CONTENT1": "<bold>Carrousel :</bold> chaque joueur choisit à son tour un champion équipé d’un composant. Les joueurs qui ont le moins de PV choisissent en premier.",
-      "CONTENT2": "<bold>2 combats PvP :</bold> deux nouveaux combats contre d’autres joueurs.",
-      "CONTENT3": "<bold>Round PvE :</bold> l’étape se termine contre des monstres, qui rapportent de l’or, des composants ou des champions.",
-      "OUTRO": "L’objectif : composer la meilleure équipe possible pour battre les autres joueurs et survivre le plus longtemps.<br><br>Aux rounds 2-1, 3-2 et 4-2, vous choisissez aussi un <term k=\"AUGMENT\">augment</term> parmi trois propositions : un bonus permanent qui peut orienter toute votre partie.",
-      "OUTRO1": "Dans la liste des joueurs, une icône apparaît à côté des adversaires que vous n’avez pas encore affrontés pendant l’étape en cours : ce sont vos prochains adversaires possibles. Regardez leurs plateaux pour adapter votre placement."
+      "CONTENT0": "<bold>3 combats PvP :</bold> trois combats contre d’autres joueurs, tirés au sort en évitant ceux que vous venez d’affronter.",
+      "CONTENT1": "<bold>Carrousel :</bold> chaque joueur choisit à son tour un champion équipé d’un composant. Les joueurs qui ont le moins de PV choisissent en premier.",
+      "CONTENT2": "<bold>2 combats PvP :</bold> deux nouveaux combats contre d’autres joueurs.",
+      "CONTENT3": "<bold>Round PvE :</bold> l’étape se termine contre des monstres, qui rapportent de l’or, des composants ou des champions.",
+      "OUTRO": "L’objectif : composer la meilleure équipe possible pour battre les autres joueurs et survivre le plus longtemps.<br><br>Aux rounds 2-1, 3-2 et 4-2, vous choisissez aussi un <term k=\"AUGMENT\">augment</term> parmi trois propositions : un bonus permanent qui peut orienter toute votre partie.",
+      "OUTRO1": "Dans la liste des joueurs, l’icône d’épées croisées signale un adversaire possible au prochain combat. Regardez son plateau pour adapter votre placement."
     },
     "TITLE2": "Concepts Clés de TFT",
-    "CONTENT2": "TFT repose sur quatre notions fondamentales :",
+    "CONTENT2": "TFT repose sur quelques notions fondamentales :",
     "SUBTITLE3": "Les Champions",
-    "CONTENT3": "Dans le set actuel, il existe cinq raretés de champions.<br>Plus un champion est rare, plus il est cher et puissant, et moins il y en a d’exemplaires dans la réserve commune :",
+    "CONTENT3": "Les champions coûtent de 1 à 5 PO. Le set {{set}} ajoute quatre champions à 7 PO, tous à débloquer. Jusqu’à 5 PO, plus un champion est cher, moins il existe d’exemplaires dans la réserve commune.",
     "LIST3": {
-      "CONTENT0": "<bold>Tier 1 :</bold> Champion à 1 PO.",
-      "CONTENT1": "<bold>Tier 2 :</bold> Champion à 2 PO.",
-      "CONTENT2": "<bold>Tier 3 :</bold> Champion à 3 PO.",
-      "CONTENT3": "<bold>Tier 4 :</bold> Champion à 4 PO.",
-      "CONTENT4": "<bold>Tier 5 :</bold> Champion à 5 PO.",
-      "OUTRO0": "Faire évoluer vos champions est essentiel pour maximiser leur efficacité.<br><br>Chaque champion arrive à <bold>1 étoile</bold> quand vous l’achetez. Avec <bold>trois exemplaires du même champion à 1 étoile</bold>, ils fusionnent automatiquement en un champion <bold>2 étoiles</bold>, nettement plus fort : plus de <bold>points de vie</bold>, plus de <bold>dégâts</bold>, et souvent un <bold>sort plus puissant</bold>. Même principe pour la suite : <bold>trois exemplaires à 2 étoiles</bold> forment un champion <bold>3 étoiles</bold>, sa version la plus puissante.<br>La <bold>rareté</bold> compte beaucoup : plus un champion est rare, plus ses <bold>statistiques de base</bold> sont élevées, donc faire évoluer un champion rare (Tier 4, par exemple) a bien plus d’impact que faire évoluer un champion commun (Tier 1).",
-      "OUTRO1": "Comprendre l’évolution ne suffit pas : il faut aussi regarder les <bold>équipes de vos adversaires</bold>. Les huit joueurs piochent dans la même <bold>réserve de champions</bold>, qui contient un <bold>nombre limité d’exemplaires</bold> de chacun. Chaque exemplaire acheté par un adversaire est un exemplaire de moins pour vous : si plusieurs joueurs cherchent le même champion, il devient très difficile de le faire évoluer.",
-      "OUTRO2": "La clé : <bold>surveillez les compositions de vos adversaires</bold> pour viser des champions moins disputés, que vous aurez plus de chances de monter en étoiles. Une bonne <bold>gestion de votre économie</bold> et une <bold>observation attentive des autres joueurs</bold> vous éviteront de bloquer votre progression."
+      "CONTENT0": "<bold>Tier 1 :</bold> Champion à 1 PO.",
+      "CONTENT1": "<bold>Tier 2 :</bold> Champion à 2 PO.",
+      "CONTENT2": "<bold>Tier 3 :</bold> Champion à 3 PO.",
+      "CONTENT3": "<bold>Tier 4 :</bold> Champion à 4 PO.",
+      "CONTENT4": "<bold>Tier 5 :</bold> Champion à 5 PO.",
+      "CONTENT5": "<bold>7 PO :</bold> Champion à débloquer.",
+      "OUTRO0": "Faire évoluer vos champions est essentiel pour maximiser leur efficacité.<br><br>Chaque champion arrive à <bold>1 étoile</bold> quand vous l’achetez. Avec <bold>trois exemplaires du même champion à 1 étoile</bold>, ils fusionnent automatiquement en un champion <bold>2 étoiles</bold>, nettement plus fort : plus de <bold>points de vie</bold>, plus de <bold>dégâts</bold>, et souvent un <bold>sort plus puissant</bold>. Même principe pour la suite : <bold>trois exemplaires à 2 étoiles</bold> forment un champion <bold>3 étoiles</bold>, sa version la plus puissante. Le 4 étoiles existe, mais seulement grâce à des effets spéciaux du set.<br>La <bold>rareté</bold> compte beaucoup : plus un champion est rare, plus ses <bold>statistiques de base</bold> sont élevées, donc faire évoluer un champion rare (Tier 4, par exemple) a bien plus d’impact que faire évoluer un champion commun (Tier 1).",
+      "OUTRO1": "Comprendre l’évolution ne suffit pas : il faut aussi regarder les <bold>équipes de vos adversaires</bold>. Les huit joueurs piochent dans la même <bold>réserve de champions</bold>, qui contient un <bold>nombre limité d’exemplaires</bold> de chacun. Chaque exemplaire acheté par un adversaire est un exemplaire de moins pour vous : si plusieurs joueurs cherchent le même champion, il devient très difficile de le faire évoluer.",
+      "OUTRO2": "La clé : <bold>surveillez les compositions de vos adversaires</bold> pour viser des champions moins disputés, que vous aurez plus de chances de monter en étoiles. Une bonne <bold>gestion de votre économie</bold> et une <bold>observation attentive des autres joueurs</bold> vous éviteront de bloquer votre progression."
     },
     "SUBTITLE4": "Les Objets",
-    "CONTENT4": "Les <bold>composants</bold> sont des mini-objets. En combinant deux composants sur un champion, vous créez un <bold>objet</bold> complet. Chaque champion peut porter jusqu’à trois objets. Selon le set, il existe aussi des objets spéciaux : les objets radiants (versions améliorées), les artefacts, ou les emblèmes, créés avec une Spatule, qui donnent une synergie supplémentaire au champion qui les porte.<br><br>Chaque champion a un rôle (tank, dégâts physiques, dégâts magiques…), indiqué en jeu pour vous aider à l’équiper. Les objets se rangent en grandes familles, comme les objets de <bold>dégâts</bold> et les objets de <bold>défense</bold>.<br>Placez vos objets sur les champions les plus importants de votre équipe, vos <term k=\"CARRY\">carrys</term>, en respectant leur rôle : un objet défensif sur un tank, un objet de dégâts sur un champion qui attaque. Cette logique est la base d’une équipe efficace.<br><br>Regardez aussi les objets de vos adversaires : cela vous aide à anticiper leurs stratégies et à choisir des objets qui les contrent.",
+    "CONTENT4": "Les <bold>composants</bold> sont des mini-objets. En combinant deux composants sur un champion, vous créez un <bold>objet</bold> complet. Chaque champion peut porter jusqu’à trois objets. Selon le set, il existe aussi des objets spéciaux : les objets radiants (versions améliorées), les artefacts, ou les emblèmes, créés avec une Spatule ou une Poêle à frire, qui donnent une synergie supplémentaire au champion qui les porte.<br><br>Chaque champion a un rôle (tank, dégâts physiques, dégâts magiques…), indiqué en jeu pour vous aider à l’équiper. Les objets se rangent en grandes familles, comme les objets de <bold>dégâts</bold> et les objets de <bold>défense</bold>.<br>Placez vos objets sur les champions les plus importants de votre équipe, vos <term k=\"CARRY\">carrys</term>, en respectant leur rôle : un objet défensif sur un tank, un objet de dégâts sur un champion qui attaque. Cette logique est la base d’une équipe efficace.<br><br>Regardez aussi les objets de vos adversaires : cela vous aide à anticiper leurs stratégies et à choisir des objets qui les contrent.<br><br>Pour reconnaître un tank, ouvrez la fiche du champion en jeu : son rôle y est écrit. L’épée, la baguette et l’arc servent surtout à faire des dégâts. La cotte de mailles, le manteau et la ceinture servent surtout à tenir debout.<br><br>Certains objets aident toute l’équipe : ils réduisent l’armure, la résistance magique ou les soins des ennemis. Un seul de chaque suffit en général, l’effet ne se cumule pas.<br><br>Vendre un champion vous rend ses objets. Vous pouvez donc équiper un champion temporaire en attendant votre vrai carry.",
     "SUBTITLE5": "Les Synergies",
     "CONTENT5": "Chaque champion a généralement deux ou trois synergies. Cette partie est un peu plus délicate à aborder, car tout dépend de la méta et des différents sets. Ce n'est pas parce que vous avez tous vos champions avec la même synergie que votre équipe sera nécessairement forte. L'idée est d'optimiser votre équipe selon les synergies en fonction de votre carry principal.<br><br>Personnellement, je choisis mes synergies en fonction de mon carry principal. En raisonnant de cette manière, votre équipe variera chaque fois que votre carry changera, ce qui apportera une flexibilité essentielle pour améliorer votre niveau de jeu. Cette compétence viendra avec le temps, et n’hésitez pas à demander plus d’informations à ce sujet si vous avez des questions.",
     "SUBTITLE6": "L'Économie",
-    "CONTENT6": "Bien gérer votre or vous permet de contrôler votre partie. À chaque round, vous recevez un revenu de base de 5 PO (un peu moins pendant les tout premiers rounds). S’y ajoutent les <bold>intérêts</bold> : de l’or bonus selon l’or que vous gardez en réserve.",
+    "CONTENT6": "Bien gérer votre or vous permet de contrôler votre partie. À chaque round, vous recevez un revenu de base de 5 PO (un peu moins pendant les tout premiers rounds). S’y ajoutent les <bold>intérêts</bold> : de l’or bonus selon l’or que vous gardez en réserve.",
     "LIST6": {
-      "CONTENT0": "1 PO d’intérêt par tranche de 10 PO, jusqu’à 5 PO à partir de 50 PO. Au-delà de 50 PO, garder plus d’or ne rapporte rien de plus.",
-      "CONTENT1": "Gagner un combat contre un joueur rapporte 1 PO de plus, ce qui aide souvent à atteindre le palier suivant."
+      "CONTENT0": "1 PO d’intérêt par tranche de 10 PO, jusqu’à 5 PO à partir de 50 PO. Au-delà de 50 PO, garder plus d’or ne rapporte rien de plus.",
+      "CONTENT1": "Gagner un combat contre un joueur rapporte 1 PO de plus, ce qui aide souvent à atteindre le palier suivant."
     },
-    "CONTENT7": "Enchaîner les victoires ou les défaites rapporte aussi de l’or bonus (une série de 2 ne rapporte rien) :",
-    "LIST7": {
-      "CONTENT0": "<bold>3 ou 4 victoires ou défaites d’affilée :</bold> +1 PO.",
-      "CONTENT1": "<bold>5 victoires ou défaites d’affilée :</bold> +2 PO.",
-      "CONTENT2": "<bold>6 victoires ou défaites d’affilée ou plus :</bold> +3 PO."
-    },
-    "CONTENT8": "Le niveau est tout aussi important. Vous gagnez 2 XP gratuitement à chaque round, et vous pouvez acheter de l’expérience : 4 PO pour 4 XP. Votre niveau (10 au maximum) fixe le nombre de champions que vous pouvez placer sur le plateau : au niveau 5, vous pouvez en placer 5. Il change aussi les chances d’obtenir chaque rareté dans la boutique : plus votre niveau est élevé, plus vous voyez de champions rares.<br><br>Il existe différentes stratégies d’économie. Certains joueurs préfèrent économiser et accepter quelques défaites pour revenir avec beaucoup d’or, d’autres, comme moi, choisissent une approche agressive pour garder un maximum de PV. Gardez en tête qu’avoir 80 PO en poche ne sert à rien si vous êtes éliminé.<br><br>Les débutants ont souvent peur de dépenser leur or. Mon conseil : surveillez avant tout votre barre de PV, c’est elle qui compte le plus. Si votre équipe est trop faible, n’hésitez pas à dépenser.<br><br>Prenez des décisions réfléchies. Quand acheter de l’XP ? Quand actualiser la boutique (on dit « roll ») ? Il n’y a pas de moment parfait : tout dépend de votre partie et de vos PV.<br>Posez-vous la question à <bold>chaque round</bold> : est-ce rentable d’acheter de l’XP ? Oui ou non ? Pourquoi ? Est-ce rentable d’actualiser la boutique avec mon niveau et mes PV ? Avec l’expérience, les réponses viendront naturellement.",
+    "CONTENT7": "Enchaîner les victoires ou les défaites rapporte aussi de l’or bonus (une série de 2 ne rapporte rien) :",
+    "CONTENT8": "Il existe différentes stratégies d’économie. Certains joueurs préfèrent économiser et accepter quelques défaites pour revenir avec beaucoup d’or, d’autres, comme moi, choisissent une approche agressive pour garder un maximum de PV. Gardez en tête qu’avoir 80 PO en poche ne sert à rien si vous êtes éliminé.<br><br>Les débutants ont souvent peur de dépenser leur or. Mon conseil : surveillez avant tout votre barre de PV, c’est elle qui compte le plus. Si votre équipe est trop faible, n’hésitez pas à dépenser.<br><br>Prenez des décisions réfléchies. Quand acheter de l’XP ? Quand actualiser la boutique (on dit « <term k=\"ROLL\">roll</term> ») ? Il n’y a pas de moment parfait : tout dépend de votre partie et de vos PV.<br>Posez-vous la question à <bold>chaque round</bold> : est-ce rentable d’acheter de l’XP ? Oui ou non ? Pourquoi ? Est-ce rentable d’actualiser la boutique avec mon niveau et mes PV ? Avec l’expérience, les réponses viendront naturellement.",
     "TITLE9": "Conseils pour Progresser",
     "LIST9": {
-      "CONTENT0": "<bold>Ne blâmez pas la chance :</bold> la boutique a une part d’aléatoire, mais sur plusieurs parties ce sont vos décisions qui font la différence. Après une mauvaise partie, cherchez ce que vous auriez pu faire autrement.",
-      "CONTENT1": "<bold>Prenez du recul à chaque round :</bold> analysez la situation pour faire le choix le plus logique.<br>Pourquoi acheter de l’XP ? Pourquoi actualiser la boutique ? Pourquoi ne rien faire ?",
-      "CONTENT2": "<bold>Observez et apprenez :</bold> dans TFT, regarder de bons joueurs (sur YouTube ou en stream) apprend énormément, parfois plus que jouer soi-même. Accumulez des connaissances, puis appliquez-les dans vos parties.",
-      "CONTENT3": "<bold>Top 4 = victoire :</bold> ne visez pas la 1re place à chaque partie. Finir dans le top 4 est une victoire : la clé, c’est la régularité.",
-      "CONTENT4": "<bold>Soyez flexible :</bold> ne vous bloquez pas sur une seule composition ou un seul champion. Si vous êtes au-dessus d’un palier d’intérêts, achetez des champions même s’ils ne servent pas à votre composition : un champion 1 étoile se revend au prix d’achat, donc cela ne vous coûte rien, et cela peut vous permettre de changer de composition bien plus facilement. Un très bon joueur voit des transitions qu’un débutant ne voit pas : c’est comme ça qu’on améliore efficacement son équipe.",
-      "CONTENT5": "<bold>Influencez la boutique :</bold> comme tous les joueurs piochent dans la même réserve, acheter d’autres champions du même coût que celui que vous cherchez augmente très légèrement vos chances de tomber dessus."
+      "CONTENT0": "<bold>Ne blâmez pas la chance :</bold> la boutique a une part d’aléatoire, mais sur plusieurs parties ce sont vos décisions qui font la différence. Après une mauvaise partie, cherchez ce que vous auriez pu faire autrement.",
+      "CONTENT1": "<bold>Prenez du recul à chaque round :</bold> analysez la situation pour faire le choix le plus logique.<br>Pourquoi acheter de l’XP ? Pourquoi actualiser la boutique ? Pourquoi ne rien faire ?",
+      "CONTENT2": "<bold>Observez et apprenez :</bold> dans TFT, regarder de bons joueurs (sur YouTube ou en stream) apprend énormément, parfois plus que jouer soi-même. Accumulez des connaissances, puis appliquez-les dans vos parties.",
+      "CONTENT3": "<bold>Top 4 = victoire :</bold> ne visez pas la 1re place à chaque partie. Finir dans le top 4 est une victoire : la clé, c’est la régularité.",
+      "CONTENT4": "<bold>Soyez flexible :</bold> ne vous bloquez pas sur une seule composition ou un seul champion. Si vous êtes au-dessus d’un palier d’intérêts, achetez des champions même s’ils ne servent pas à votre composition : un champion 1 étoile se revend au prix d’achat, donc cela ne vous coûte rien, et cela peut vous permettre de changer de composition bien plus facilement. Un très bon joueur voit des transitions qu’un débutant ne voit pas : c’est comme ça qu’on améliore efficacement son équipe.",
+      "CONTENT5": "<bold>Influencez la boutique :</bold> comme tous les joueurs piochent dans la même réserve, acheter d’autres champions du même coût que celui que vous cherchez augmente très légèrement vos chances de tomber dessus."
     }
   },
   "CGU": {
@@ -500,7 +496,7 @@
     },
     "COOKIES": {
       "TITLE": "Cookies et consentement",
-      "DESCRIPTION": "Les cookies publicitaires de Google AdSense ne sont déposés qu'après votre accord, recueilli via la fenêtre de consentement RGPD de Google affichée lors de votre visite. Vous pouvez accepter, refuser ou personnaliser vos choix, et les modifier ou retirer votre consentement à tout moment grâce au lien « Gérer les cookies » en bas de chaque page. Pour en savoir plus : <a href=\"https://policies.google.com/technologies/ads?hl=fr\" target=\"_blank\" rel=\"noopener noreferrer\">fonctionnement des publicités Google</a>."
+      "DESCRIPTION": "Les cookies publicitaires de Google AdSense ne sont déposés qu'après votre accord, recueilli via la fenêtre de consentement RGPD de Google affichée lors de votre visite. Vous pouvez accepter, refuser ou personnaliser vos choix, et les modifier ou retirer votre consentement à tout moment grâce au lien « Gérer les cookies » en bas de chaque page. Pour en savoir plus : <a href=\"https://policies.google.com/technologies/ads?hl=fr\" target=\"_blank\" rel=\"noopener noreferrer\">fonctionnement des publicités Google</a>.<br><strong>Vidéos YouTube :</strong> quand une page propose une vidéo, rien n'est chargé depuis YouTube avant votre clic sur « Lire la vidéo ». Le lecteur s'ouvre alors en mode de confidentialité avancée (youtube-nocookie.com) et Google reçoit votre adresse IP."
     },
     "DATA_USE": {
       "TITLE": "Finalités et bases légales",
@@ -801,18 +797,12 @@
     "FACT_HP": "PV au départ",
     "FACT_TOP4_VALUE": "Top 4",
     "FACT_TOP4": "= une victoire",
-    "STEP": "Étape {{n}}",
     "STARS_LABEL": "Trois copies 1 étoile forment un champion 2 étoiles ; trois copies 2 étoiles forment un champion 3 étoiles.",
     "INTEREST_TITLE": "Intérêts",
     "INTEREST_ROW": "{{gold}} or",
     "INTEREST_LAST": "{{gold}} or et plus",
     "STREAKS_TITLE": "Séries de victoires ou défaites",
-    "HATO_OPINION": "L'avis de Hato",
-    "ALT": {
-      "DURATION": "Durée des différentes phases d'une partie de TFT",
-      "CHAMPION_POWER": "Puissance des champions selon leur rareté et leur niveau d'étoiles",
-      "CHAMPION_POOL": "La réserve de champions dans TFT"
-    }
+    "HATO_OPINION": "L'avis de Hato"
   },
   "RLPAGE": {
     "TITLE": "Les mécaniques,",
@@ -903,8 +893,8 @@
     "MATCHUP_DESC": "Comment jouer {{a}} contre {{b}} sur League of Legends : difficulté du matchup et conseils de joueurs expérimentés.",
     "PICKER_DESC": "Explore tous les champions de League of Legends, filtre par rôle et difficulté, ou tire un champion au hasard.",
     "GUIDE_SUFFIX": "Guide League of Legends",
-    "TFT_TITLE": "Guide Teamfight Tactics pour bien débuter",
-    "TFT_DESC": "Les bases de Teamfight Tactics : déroulement d'une partie, champions et raretés, objets, synergies, économie et conseils pour progresser.",
+    "TFT_TITLE": "Comment jouer à TFT ? Le guide complet (set {{set}})",
+    "TFT_DESC": "Règles, économie, niveaux, champions à débloquer, et surtout comment décider selon vos PV : le guide TFT pour débuter et progresser.",
     "MATCHUPS_ME_TITLE": "Matchups de {{a}} : counters et matchups favorables",
     "MATCHUPS_ME_DESC": "Tous les matchups de {{a}} sur League of Legends, classés de Extrême à Très facile, avec les conseils de joueurs expérimentés.",
     "MATCHUPS_VS_TITLE": "Counters de {{b}} : qui le contre le mieux ?",
@@ -1147,7 +1137,12 @@
     "CLEAR": "Clear : tuer tous les monstres d’un camp, ou tous les camps d’un parcours.",
     "INVADE": "Invade : entrer dans la jungle adverse pour voler ses camps ou surprendre le jungler ennemi.",
     "CARRY": "Carry : le champion qui « porte » l’équipe, celui qui inflige l’essentiel des dégâts et sur qui reposent les combats.",
-    "AUGMENT": "Augment : un bonus permanent choisi parmi trois propositions à certains rounds. Il peut renforcer votre économie, vos objets ou vos synergies."
+    "AUGMENT": "Augment : un bonus permanent choisi parmi trois propositions à certains rounds. Il peut renforcer votre économie, vos objets ou vos synergies.",
+    "ROLL": "Roll : actualiser la boutique pour 2 PO et voir cinq nouveaux champions.",
+    "TEMPO": "Tempo : être plus fort que les autres maintenant, quitte à garder moins d’or pour plus tard.",
+    "SCOUT": "Scout : regarder le plateau et le banc des autres joueurs pour adapter vos choix.",
+    "PIVOT": "Pivot : changer de carry ou de composition en cours de partie.",
+    "FRONTLINE": "Frontline : la ligne avant, les champions solides qui encaissent les dégâts pour protéger ceux de derrière."
   },
   "PROFILE": {
     "SEO_TITLE": "{{name}} — Profil LoL",
@@ -1804,5 +1799,257 @@
     "NO_GAMES": "Aucune partie de ce set dans cette file.",
     "FIRST": "1er",
     "NTH": "{{n}}e"
+  },
+  "TFTGUIDE": {
+    "STATUS": {
+      "OK": "Chiffres du set {{set}}, vérifiés le {{date}}",
+      "OLD": "Chiffres du set {{set}}, mise à jour en cours"
+    },
+    "VIDEO": {
+      "TITLE": "Comment jouer à TFT ?",
+      "PLAY": "Lire la vidéo",
+      "NOTE": "La vidéo se charge depuis YouTube quand vous cliquez."
+    },
+    "ROUNDS": {
+      "TITLE": "Une étape, round par round",
+      "PLAYER": "Joueur",
+      "CAROUSEL": "Carrousel",
+      "MONSTERS": "Monstres",
+      "NOTE": "Rythme à partir de l’étape 2. L’étape 1 se joue contre des monstres.",
+      "S0": "Rounds 1 à 3",
+      "S1": "Round 4",
+      "S2": "Rounds 5 et 6",
+      "S3": "Round 7"
+    },
+    "DAMAGE": {
+      "TITLE": "Ce que coûte une défaite",
+      "TEXT": "Une défaite coûte les dégâts fixes de l’étape, plus 1 PV par unité adverse encore en vie. Perdre à l’étape 2 fait peu de dégâts. À partir de l’étape 3, une défaite typique coûte deux fois plus cher.",
+      "CARD": "PV perdus sur une défaite typique",
+      "STAGE": "Étape {{n}}",
+      "VALUE": "≈ {{n}} PV",
+      "BASE": "Dégâts fixes de l’étape",
+      "UNITS": "Unités adverses encore en vie (1 PV chacune), défaite typique",
+      "NOTE": "Défaites typiques mesurées par MetaBot.gg sur des parties classées du set {{set}} (décembre 2026)."
+    },
+    "TIER_COPIES": "{{n}} exemplaires",
+    "POWER": "À étoiles égales, un champion à 4 PO est bien plus fort qu’un champion à 1 PO.",
+    "POWER_LABEL": "{{name}}, {{cost}} PO, 2 étoiles",
+    "COMBAT": {
+      "TITLE": "Ce qui se passe pendant un combat",
+      "TEXT": "Vos champions attaquent seuls. En attaquant, ils remplissent leur barre de mana, puis lancent leur compétence. Votre équipe a donc besoin de temps : les tanks encaissent devant, le <term k=\"CARRY\">carry</term> fait les dégâts derrière. La fiche d’un champion indique s’il est physique ou magique. Pour celui qui fait vos dégâts : physique, dégâts d’attaque ; magique, puissance.",
+      "GESTURES": "Glissez un champion du banc au plateau pour le jouer, sur la boutique pour le vendre, et un objet sur un champion pour l’équiper. Votre niveau fixe le nombre de champions sur le plateau. Vous avez une trentaine de secondes entre deux combats.",
+      "EXAMPLE": "Un exemple simple",
+      "FRONT": "Devant : les tanks",
+      "BACK": "Derrière : le carry magique",
+      "TRAIT": "Trois champions Ionic Spark : le premier palier s’active."
+    },
+    "UNLOCKS": {
+      "TITLE": "Les champions à débloquer",
+      "TEXT": "Sur les {{total}} champions du set {{set}}, {{locked}} sont verrouillés au début de la partie. Ils n’apparaissent en boutique qu’après une condition remplie pendant la partie.",
+      "S0": "<bold>Remplir la condition :</bold> Chaque champion verrouillé a la sienne. Tibbers : une Annie 2 étoiles portant 1 objet.",
+      "S1": "<bold>Le voir arriver :</bold> Il occupe la case la plus à droite de votre prochaine boutique.",
+      "S2": "<bold>L’acheter, ou le perdre de vue :</bold> Sans exemplaire chez vous, il apparaît de moins en moins, jusqu’à {{floor}} de sa fréquence normale.",
+      "N0": "Un champion débloqué s’ajoute à votre boutique : les autres deviennent un peu plus rares.",
+      "N1": "La réserve reste commune : si plusieurs joueurs débloquent le même champion, ils piochent dans les mêmes exemplaires.",
+      "N2": "Pour un champion verrouillé à 4 ou 5 PO, les exemplaires se font plus rares après le troisième, tant que moins de quatre joueurs l’ont débloqué.",
+      "REMEMBER": "Ne sacrifiez pas vos PV pour un déblocage. Visez ceux que votre équipe remplit presque toute seule."
+    },
+    "STREAK": {
+      "RANGE": "{{a}} ou {{b}} victoires ou défaites d’affilée",
+      "ONE": "{{a}} victoires ou défaites d’affilée",
+      "MORE": "{{a}} victoires ou défaites d’affilée ou plus",
+      "GOLD": "+{{n}} PO",
+      "BANK": "Avec une banque vide, vous touchez 5 PO par round. Avec 50 PO de côté, 10."
+    },
+    "LEVEL": {
+      "TITLE": "Le niveau et la boutique",
+      "CARD": "Chances par case de boutique",
+      "LEVEL": "Niveau",
+      "COST": "{{n}} PO",
+      "XP": "XP suivant",
+      "MAX": "max",
+      "ADVISED": "niveau conseillé",
+      "NOTE": "En surbrillance : le niveau conseillé pour chercher chaque coût. Set {{set}}.",
+      "TEXT": "Chaque case de la boutique tire d’abord un coût, selon votre niveau. Un repère simple : le prix du champion, plus 4. Un champion à 3 PO se cherche au niveau 7, un champion à 4 PO au niveau 8.",
+      "INTRO": "Le niveau est tout aussi important. Vous gagnez 2 XP gratuitement à chaque round, et vous pouvez acheter de l’expérience : 4 PO pour 4 XP. Votre niveau (10 au maximum, sauf effet rare du set) fixe le nombre de champions que vous pouvez placer sur le plateau : au niveau 5, vous pouvez en placer 5. Il change aussi les chances d’obtenir chaque rareté dans la boutique : plus votre niveau est élevé, plus vous voyez de champions rares."
+    },
+    "ODDS": {
+      "TITLE": "Ce que votre or peut vraiment acheter",
+      "CARD": "Trouver le troisième exemplaire avec 30 PO",
+      "ROW": "{{cost}} PO, niveau {{level}}",
+      "ROW_TAKEN": "{{cost}} PO, niveau {{level}}, {{taken}} déjà pris",
+      "NOTE": "Vous avez déjà deux exemplaires. Estimation TeamUpp sans champion débloqué : chaque déblocage au même prix fait un peu baisser la chance.",
+      "TEXT": "À chaque niveau, certaines améliorations sont faciles et d’autres presque impossibles. Avant de dépenser, demandez-vous dans quelle catégorie tombe la vôtre.",
+      "STAR_CARD": "De 2 à 3 étoiles : l’or pour une chance sur deux",
+      "GOLD": "≈ {{n}} PO",
+      "STAR_NOTE": "Au niveau conseillé, sans concurrent. Mesures MetaBot.gg.",
+      "STAR_TEXT": "Pour passer de 2 à 3 étoiles, il manque encore six exemplaires. Comptez une centaine de PO pour une chance sur deux jusqu’à 3 PO, et plus de 200 pour un champion à 4 PO."
+    },
+    "UNDERSTAND": {
+      "TITLE": "Comprendre le jeu",
+      "INTRO": "Il n’existe pas de bon coup valable dans toutes les parties. Le même achat peut être excellent à 80 PV et vous faire perdre à 10 PV. Ce chapitre vous donne la méthode pour décider.",
+      "SOURCES": "Sources :"
+    },
+    "EARLY": {
+      "TITLE": "Vos premiers rounds",
+      "TEXT": "Au début, votre seul but est de poser l’équipe la plus forte avec ce que le jeu vous donne.",
+      "S0": "Achetez d’abord les champions que vous avez déjà en un ou deux exemplaires. Un 2 étoiles imprévu vaut mieux qu’un 1 étoile rêvé.",
+      "S1": "Un ou deux tanks devant, des dégâts derrière, et toutes les places remplies.",
+      "S2": "Regardez les dizaines : avec 31 PO, gardez-les. Avec 38, vous pouvez en dépenser 8 sans perdre d’intérêts.",
+      "S3": "Regardez la fin de vos combats. Un seul ennemi debout : vous êtes tout près. Cinq : votre équipe a un vrai problème."
+    },
+    "PLANS": {
+      "TITLE": "Les trois plans de jeu",
+      "H_PLAN": "Plan",
+      "H_GOAL": "Vous cherchez",
+      "H_WHEN": "Choisissez-le si",
+      "H_PRICE": "Son prix",
+      "P0": {
+        "NAME": "Reroll",
+        "SUB": "Niveau 5, 6 ou 7",
+        "GOAL": "Un champion à 1, 2 ou 3 PO en 3 étoiles",
+        "WHEN": "Vous avez plusieurs copies tôt, les bons objets, et personne ne le joue",
+        "PRICE": "Moins d’unités que les autres pendant la recherche"
+      },
+      "P1": {
+        "NAME": "Niveau 8",
+        "SUB": "Le plus classique",
+        "GOAL": "Un carry à 4 PO en 2 étoiles",
+        "WHEN": "Votre équipe tient et vous avez de l’or",
+        "PRICE": "Y arriver trop tard, sans PV ni or"
+      },
+      "P2": {
+        "NAME": "Niveau 9",
+        "SUB": "Le plus cher",
+        "GOAL": "Des champions à 5 PO",
+        "WHEN": "Vous gagnez déjà, avec beaucoup de PV",
+        "PRICE": "{{xp9}} XP de plus, puis l’or pour chercher"
+      },
+      "TEXT": "Vous n’avez pas besoin de choisir au premier round. Beaucoup de copies d’un champion peu cher mènent au reroll. Une équipe correcte et de l’or mènent au niveau 8. Une longue série de victoires peut ouvrir le niveau 9.",
+      "SLOW": "<term k=\"ROLL\">Slow roll</term> : montez à 50 PO, ne dépensez que ce qui dépasse, recommencez au round suivant."
+    },
+    "HEALTH": {
+      "TITLE": "Combien de défaites vous reste-t-il ?",
+      "TEXT": "Ne lisez pas vos PV comme un score. Comptez combien de défaites ils peuvent encaisser : vous saurez de combien de temps vous disposez.",
+      "CARD": "Vos PV sont un budget",
+      "SLIDER": "Vos points de vie :",
+      "STAGE": "Étape en cours",
+      "LOSS": "défaite encaissable",
+      "LOSSES": "défaites encaissables",
+      "NOTE": "Estimation au début de l’étape, avec des défaites typiques."
+    },
+    "ZONES": {
+      "invest": {
+        "TITLE": "Investir",
+        "TEXT": "Vous avez le temps. Gardez vos intérêts, montez de niveau et préparez une équipe plus forte."
+      },
+      "stabilise": {
+        "TITLE": "Stabiliser",
+        "TEXT": "Chaque défaite compte. Dépensez assez pour gagner des combats, puis reconstruisez votre or."
+      },
+      "spend": {
+        "TITLE": "Tout dépenser",
+        "TEXT": "L’or gardé ne servira peut-être jamais. Cherchez ce qui vous rend plus fort dès ce combat."
+      },
+      "LATE": "À ce stade, la partie touche à sa fin : transformez votre or en puissance."
+    },
+    "SAME": {
+      "TITLE": "Même situation, trois décisions",
+      "TEXT": "Étape 4, niveau 7, 50 PO. Il vous manque un carry à 4 PO.",
+      "HP": "{{n}} PV",
+      "invest": "Avancez vers le niveau 8 sans vider votre banque. Chaque case y a {{odds48}} de chances de montrer un champion à 4 PO, contre {{odds47}} au niveau 7.",
+      "stabilise": "Actualisez jusqu’à améliorer deux ou trois champions, puis arrêtez-vous. Vous achetez du temps.",
+      "spend": "La prochaine défaite vous élimine presque à coup sûr. Oubliez le carry idéal : cherchez vos paires et tout ce qui gagne ce combat.",
+      "END": "L’or n’a de valeur que si vous vivez assez longtemps pour le dépenser."
+    },
+    "ROLL": {
+      "TITLE": "Monter de niveau ou actualiser ?",
+      "TEXT": "Montez de niveau quand votre équipe tient et que vous cherchez des champions plus chers. Actualisez quand vous êtes au bon niveau et que deux ou trois améliorations vous feraient gagner.",
+      "CARD": "30 PO de boutique, selon le niveau",
+      "LEVEL": "Niveau {{n}}",
+      "NOTE": "Nombre moyen de champions à 4 PO vus en 15 actualisations (75 cases), hors effets du set.",
+      "COST": "Perdre un palier d’intérêts coûte 1 PO par round. Une défaite à l’étape 4 coûte environ {{loss4}} PV. Si 10 PO vous font gagner un combat, dépensez-les.",
+      "LIMIT": "Fixez votre limite avant de cliquer. Vous avez le temps : arrêtez-vous à 50 PO. Vous devez vous stabiliser : vers 20 ou 30. Vous êtes à une défaite de la fin : ne gardez rien."
+    },
+    "PACE": {
+      "TITLE": "Êtes-vous dans le rythme ?",
+      "TEXT": "Les joueurs du top 4 et ceux du bas montent de niveau presque au même moment. La différence se voit sur les PV.",
+      "CARD": "Niveau moyen et PV médians, round par round",
+      "ROUND": "Round",
+      "LEVEL": "Niveau moyen",
+      "HEALTH": "PV médians",
+      "TOP": "Top 4",
+      "BOTTOM": "Bas de tableau",
+      "OUT": "éliminé",
+      "RATE_CARD": "PV restants et chances de top 4",
+      "LEFT": "PV restants",
+      "RANGE": "{{from}} à {{to}}",
+      "AFTER3": "Fin étape 3",
+      "AFTER4": "Fin étape 4",
+      "NONE": "non mesuré",
+      "RATE_NOTE": "Parties classées du set {{set}} mesurées par MetaBot.gg : {{n3}} à la fin de l’étape 3, {{n4}} à la fin de l’étape 4.",
+      "END": "Moins de 20 PV à la fin de l’étape 4 ? Environ une partie sur six finit encore dans le top 4. N’abandonnez pas."
+    },
+    "LOSING": {
+      "TITLE": "Perdre exprès, une bonne idée ?",
+      "TEXT": "Une série de défaites rapporte quelques PO, mais son prix change. Cinq défaites coûtent environ {{five2}} PV à l’étape 2, et environ {{five3}} à l’étape 3. Même à l’étape 2, c’est un pari : {{streakTop4}} de ces parties finissent dans le top 4, et {{streakLast}} à la dernière place (sets 18 et 19, MetaBot.gg). Une série subie n’est pas une stratégie : si vous ne savez pas quand vous l’arrêterez, renforcez-vous.",
+      "WIN": "À l’inverse, protégez une série de victoires : elle rapporte de l’or et garde vos PV."
+    },
+    "FLEX": {
+      "TITLE": "Garder son plan ou changer ?",
+      "TEXT": "Posez-vous trois questions. Mes objets vont-ils à ce champion ? Est-il encore libre chez les autres joueurs ? Ai-je assez de PV et d’or pour la transition ? Trois oui : foncez. Deux : gardez l’idée sans tout miser dessus. Un seul : améliorez l’équipe que vous avez."
+    },
+    "AUGMENTS": {
+      "TITLE": "Choisir un augment",
+      "TEXT": "La couleur indique jusqu’où un <term k=\"AUGMENT\">augment</term> peut aller, pas s’il est bon pour vous.",
+      "S0": "<bold>2-1 :</bold> l’économie a toute la partie pour payer.",
+      "S1": "<bold>3-2 :</bold> comparez avec vos PV. À 90, vous pouvez attendre. À 50, il faut gagner les prochains combats.",
+      "S2": "<bold>4-2 :</bold> cherchez surtout de la <term k=\"TEMPO\">puissance immédiate</term>.",
+      "S3": "Relancez d’abord celui qui ne vous sert à rien."
+    },
+    "SCOUT": {
+      "TITLE": "Lire les autres joueurs",
+      "TEXT": "Cliquez sur un joueur pour <term k=\"SCOUT\">voir son plateau et son banc</term>. Trois questions : joue-t-il les mêmes champions ? Est-il plus fort que moi ? D’où viennent ses dégâts ?",
+      "PIVOT": "Si vous devez <term k=\"PIVOT\">changer</term>, changez de carry avant de changer de tout : un champion qui utilise les mêmes objets, derrière les mêmes tanks."
+    },
+    "POSITION": {
+      "TITLE": "Le placement",
+      "TEXT": "Les <term k=\"FRONTLINE\">tanks devant</term>, les champions à distance derrière, le carry dans un coin plutôt qu’au centre. Ensuite, regardez votre prochain adversaire et déplacez votre carry loin de sa principale menace. Contre des champions qui sautent sur la ligne arrière, décalez-le du coin d’une case et mettez-y un champion solide. Contre de gros dégâts de zone, écartez vos champions.",
+      "ALT": "Exemple de placement sur un plateau de 4 lignes de 7 cases : trois tanks sur la ligne avant, deux champions à distance sur la ligne arrière et le carry dans le coin arrière droit, du même côté que les tanks.",
+      "TANK": "Tank",
+      "RANGED": "Champion à distance",
+      "CARRY": "Carry",
+      "TANK_SHORT": "T",
+      "RANGED_SHORT": "D",
+      "CARRY_SHORT": "C"
+    },
+    "TIMELINE": {
+      "TITLE": "Une partie, étape par étape",
+      "S0": "<bold>Étape 1 :</bold> prenez ce qu’on vous donne, gardez les doubles.",
+      "S1": "<bold>Étape 2 :</bold> une défaite coûte peu. Posez vos objets, construisez vos intérêts, protégez une série de victoires.",
+      "S2": "<bold>Étape 3 :</bold> le prix des défaites double. Choisissez votre plan : qui fait vos dégâts, et qui le protège ?",
+      "S3": "<bold>Étape 4 :</bold> le tournant. Comptez vos défaites et décidez quand dépenser.",
+      "S4": "<bold>Étape 5 et plus :</bold> chaque PO doit vous rendre plus fort bientôt. Regardez aussi les PV des autres : si deux joueurs sont plus près de la fin que vous, jouez la sécurité."
+    },
+    "MISTAKES": {
+      "TITLE": "Les erreurs fréquentes",
+      "S0": "<bold>Mourir riche :</bold> 50 PO en banque ne gagnent aucun combat. Quand il vous reste une ou deux défaites, l’or doit partir.",
+      "S1": "<bold>Actualiser sans but :</bold> avant de cliquer, nommez les champions que vous cherchez. Vous ne savez pas ? Gardez votre or.",
+      "S2": "<bold>Monter de niveau avec un plateau faible :</bold> une place de plus ne compense pas une équipe restée à 1 étoile.",
+      "S3": "<bold>Garder ses composants :</bold> un objet correct posé maintenant vaut mieux qu’un objet parfait trois défaites plus tard.",
+      "S4": "<bold>Éparpiller ses objets :</bold> trois objets sur votre carry valent mieux qu’un objet sur trois champions.",
+      "S5": "<bold>Empiler une synergie :</bold> un palier de plus ne sert à rien s’il ajoute un champion inutile. Partez du carry.",
+      "S6": "<bold>Ne jamais regarder les autres :</bold> si deux joueurs cherchent votre champion, vous payez plus cher pour la même équipe.",
+      "S7": "<bold>Abandonner trop tôt :</bold> chaque place compte en classé, et un retour depuis 9 PV reste possible.",
+      "S8": "<bold>Juger une décision sur son résultat :</bold> un pari à {{find48}} peut rater et rester le bon choix. Demandez-vous quelles étaient vos chances au moment de cliquer."
+    },
+    "ROUTINE": {
+      "TITLE": "Votre routine à chaque round",
+      "S0": "Combien de défaites me reste-t-il ?",
+      "S1": "Mon équipe gagne-t-elle le prochain combat ?",
+      "S2": "Ai-je des objets ou des paires à utiliser ?",
+      "S3": "Niveau, boutique ou économie : quel achat répond au problème ?",
+      "S4": "Qui puis-je affronter, et mon carry est-il bien placé ?"
+    }
   }
 }

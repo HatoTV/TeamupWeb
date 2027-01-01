@@ -1343,15 +1343,6 @@ export const IMAGE_MANIFEST: Record<string, ImageEntry> = {
     ],
     "opt": "assets/img/opt/site/support"
   },
-  "assets/img/site/tft_championpool.webp": {
-    "w": 900,
-    "h": 436,
-    "widths": [
-      640,
-      900
-    ],
-    "opt": "assets/img/opt/site/tft_championpool"
-  },
   "assets/img/site/tft_logo.webp": {
     "w": 600,
     "h": 176,
@@ -1444,36 +1435,6 @@ export const IMAGE_MANIFEST: Record<string, ImageEntry> = {
       32
     ],
     "opt": "assets/img/opt/structure"
-  },
-  "assets/img/tftDuration.jpg": {
-    "w": 1855,
-    "h": 140,
-    "widths": [
-      640,
-      1024,
-      1600
-    ],
-    "opt": "assets/img/opt/tftDuration"
-  },
-  "assets/img/tft_championpool.jpg": {
-    "w": 1200,
-    "h": 581,
-    "widths": [
-      640,
-      1024,
-      1200
-    ],
-    "opt": "assets/img/opt/tft_championpool"
-  },
-  "assets/img/tft_championpower.jpg": {
-    "w": 1040,
-    "h": 438,
-    "widths": [
-      640,
-      1024,
-      1040
-    ],
-    "opt": "assets/img/opt/tft_championpower"
   },
   "assets/img/tft_logo.png": {
     "w": 2560,

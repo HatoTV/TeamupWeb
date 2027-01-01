@@ -1,0 +1,166 @@
+:host {
+  display: block;
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-weight: 700;
+  font-size: 18px;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 12px;
+}
+
+label,
+.legend {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+label b {
+  color: var(--color-text);
+}
+
+input[type='range'] {
+  display: block;
+  width: 100%;
+  height: var(--touch-target);
+  margin: 10px 0 0;
+  accent-color: var(--color-tft);
+  cursor: pointer;
+}
+
+.stages {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+}
+
+button {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-control-sm);
+  background: none;
+  color: var(--color-text-secondary);
+  font: 600 16px var(--font-body);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: inset 0 -2px 0 var(--color-tft);
+  }
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+.result {
+  --zone: var(--color-ally);
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  // Tallest advice: the card keeps its height when the zone changes.
+  min-height: 130px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-separator);
+
+  &[data-zone='stabilise'] {
+    --zone: var(--diff-4);
+  }
+
+  &[data-zone='spend'] {
+    --zone: var(--diff-5-text);
+  }
+}
+
+.count {
+  text-align: center;
+}
+
+.count__n {
+  display: block;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--zone);
+}
+
+.count__label {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.zone {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-heading);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--zone);
+}
+
+.advice {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.note {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 640px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
+
+  .result {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px;
+    min-height: 200px;
+  }
+
+  .count__n {
+    font-size: 48px;
+  }
+}

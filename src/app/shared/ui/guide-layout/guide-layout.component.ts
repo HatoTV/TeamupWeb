@@ -103,6 +103,7 @@ export class GuideLayoutComponent {
   });
 
   private readonly article = viewChild.required<ElementRef<HTMLElement>>('article');
+  private readonly aside = viewChild.required<ElementRef<HTMLElement>>('aside');
   private readonly activeSection = inject(ActiveSectionService);
   private readonly zone = inject(NgZone);
   private ids: string[] = [];
@@ -156,6 +157,17 @@ export class GuideLayoutComponent {
         this.progress.set(percent);
         this.activeId.set(active);
       });
+      requestAnimationFrame(() => this.revealActive());
     }
+  }
+
+  /** Keeps the current entry visible when the table of contents is taller than the sticky column. */
+  private revealActive(): void {
+    const aside = this.aside().nativeElement;
+    if (aside.scrollHeight <= aside.clientHeight) return;
+    const link = aside.querySelector('.toc__link.is-active')?.getBoundingClientRect();
+    const box = aside.getBoundingClientRect();
+    if (!link || (link.top >= box.top + 40 && link.bottom <= box.bottom - 40)) return;
+    aside.scrollTop += link.top - box.top - box.height / 2;
   }
 }

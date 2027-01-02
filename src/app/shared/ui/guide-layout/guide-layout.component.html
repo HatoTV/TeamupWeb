@@ -45,7 +45,7 @@
     }
   </article>
 
-  <aside class="guide__aside">
+  <aside class="guide__aside" #aside>
     @if (toc().length) {
       <nav class="toc" [attr.aria-label]="'UI.ON_THIS_PAGE' | translate">
         <p class="toc__title">{{ 'UI.ON_THIS_PAGE' | translate }}</p>

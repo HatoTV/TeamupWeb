@@ -444,7 +444,7 @@
     },
     "COOKIES": {
       "TITLE": "Cookies and consent",
-      "DESCRIPTION": "Google AdSense advertising cookies are only set after you agree, through Google's GDPR consent message shown during your visit. You can accept, refuse or customise your choices, and change them or withdraw your consent at any time with the \"Manage cookies\" link at the bottom of every page. Learn more: <a href=\"https://policies.google.com/technologies/ads?hl=en\" target=\"_blank\" rel=\"noopener noreferrer\">how Google uses advertising data</a>."
+      "DESCRIPTION": "Google AdSense advertising cookies are only set after you agree, through Google's GDPR consent message shown during your visit. You can accept, refuse or customise your choices, and change them or withdraw your consent at any time with the \"Manage cookies\" link at the bottom of every page. Learn more: <a href=\"https://policies.google.com/technologies/ads?hl=en\" target=\"_blank\" rel=\"noopener noreferrer\">how Google uses advertising data</a>.<br><strong>YouTube videos:</strong> when a page offers a video, nothing is loaded from YouTube until you click \"Play the video\". The player then opens in privacy-enhanced mode (youtube-nocookie.com) and Google receives your IP address."
     },
     "DATA_USE": {
       "TITLE": "Purposes and legal bases",
@@ -745,18 +745,12 @@
     "FACT_HP": "starting HP",
     "FACT_TOP4_VALUE": "Top 4",
     "FACT_TOP4": "= a win",
-    "STEP": "Step {{n}}",
     "STARS_LABEL": "Three 1-star copies combine into a 2-star champion; three 2-star copies into a 3-star champion.",
     "INTEREST_TITLE": "Interest",
     "INTEREST_ROW": "{{gold}} gold",
     "INTEREST_LAST": "{{gold}} gold or more",
     "STREAKS_TITLE": "Win or loss streaks",
-    "HATO_OPINION": "Hato's take",
-    "ALT": {
-      "DURATION": "Duration of the phases of a TFT game",
-      "CHAMPION_POWER": "Champion power by rarity and star level",
-      "CHAMPION_POOL": "The champion pool in TFT"
-    }
+    "HATO_OPINION": "Hato's take"
   },
   "RLPAGE": {
     "TITLE": "Mechanics,",
@@ -847,8 +841,8 @@
     "MATCHUP_DESC": "How to play {{a}} against {{b}} in League of Legends: matchup difficulty and tips from experienced players.",
     "PICKER_DESC": "Browse every League of Legends champion, filter by role and difficulty, or draw a random champion.",
     "GUIDE_SUFFIX": "League of Legends guide",
-    "TFT_TITLE": "Teamfight Tactics beginner's guide",
-    "TFT_DESC": "Teamfight Tactics basics: how a game works, champions and rarities, items, synergies, economy and tips to improve.",
+    "TFT_TITLE": "How to play TFT: the complete guide (Set {{set}})",
+    "TFT_DESC": "Rules, economy, levels, champions to unlock, and above all how to decide based on your health: the TFT guide to get started and improve.",
     "MATCHUPS_ME_TITLE": "{{a}} matchups: counters and favourable matchups",
     "MATCHUPS_ME_DESC": "Every {{a}} matchup in League of Legends, from Extreme to Very easy, with tips from experienced players.",
     "MATCHUPS_VS_TITLE": "{{b}} counters: who beats them best?",
@@ -1069,6 +1063,11 @@
     "NO_DATA": "Not enough games yet to show the matchups of {{champion}} {{role}}."
   },
   "TFT": {
+    "BIGTITLE": "TEAMFIGHT TACTICS",
+    "SUBBIGTITLE": "Learn the basics and take over the game",
+    "TITLE0": "What is Teamfight Tactics?",
+    "CONTENT0": "Welcome to our complete guide to Teamfight Tactics (TFT). This page helps you understand the basics of the game and get more out of it. Whether you are just starting out or want to deepen your knowledge, you are in the right place!",
+    "TITLE1": "Game structure",
     "CONTENT1": "TFT is an “auto-battler” strategy game: you recruit a team of champions from the League of Legends universe, place them on a board, and they automatically fight the other players’ teams.<br><br>Each game brings together eight players, who start with 100 health. When you lose a fight, you lose health: a fixed amount that grows with each stage, plus 1 per enemy unit still alive.<br>At 0 health, you are eliminated. Your placement depends on the order of elimination: the last player standing finishes 1st, and finishing in the top 4 counts as a win.<br><br>The game is split into stages, themselves split into rounds (2-1, 2-2…). After a first stage against monsters, every stage follows the same pattern:",
     "LIST1": {
       "CONTENT0": "<bold>3 PvP fights:</bold> three fights against other players, drawn at random while avoiding those you just faced.",
@@ -1076,29 +1075,36 @@
       "CONTENT2": "<bold>2 PvP fights:</bold> two more fights against other players.",
       "CONTENT3": "<bold>PvE round:</bold> the stage ends against monsters, which drop gold, components or champions.",
       "OUTRO": "The goal: build the best team you can to beat the other players and survive as long as possible.<br><br>At rounds 2-1, 3-2 and 4-2, you also pick an <term k=\"AUGMENT\">augment</term> out of three options: a permanent bonus that can shape your whole game.",
-      "OUTRO1": "In the player list, an icon appears next to the opponents you have not faced yet during the current stage: they are your possible next opponents. Check their boards to adapt your positioning."
+      "OUTRO1": "In the player list, the crossed swords icon marks a possible opponent for the next fight. Look at their board to adapt your positioning."
     },
-    "CONTENT2": "TFT is built on four core concepts:",
-    "CONTENT3": "In the current set, there are five champion rarities.<br>The rarer a champion, the more expensive and powerful it is, and the fewer copies there are in the shared pool:",
+    "TITLE2": "Key TFT concepts",
+    "CONTENT2": "TFT is built on a few core concepts:",
+    "SUBTITLE3": "Champions",
+    "CONTENT3": "Champions cost from 1 to 5 gold. Set {{set}} adds four 7-cost champions, all of them to unlock. Up to 5 gold, the more expensive a champion is, the fewer copies there are in the shared pool.",
     "LIST3": {
+      "CONTENT0": "<bold>Tier 1:</bold> 1-gold champion.",
+      "CONTENT1": "<bold>Tier 2:</bold> 2-gold champion.",
+      "CONTENT2": "<bold>Tier 3:</bold> 3-gold champion.",
+      "CONTENT3": "<bold>Tier 4:</bold> 4-gold champion.",
       "CONTENT4": "<bold>Tier 5:</bold> 5-gold champion.",
-      "OUTRO0": "Upgrading your champions is key to getting the most out of them.<br><br>Every champion is <bold>1 star</bold> when you buy it. With <bold>three copies of the same 1-star champion</bold>, they automatically combine into a <bold>2-star</bold> champion, much stronger: more <bold>health</bold>, more <bold>damage</bold>, and often a <bold>stronger spell</bold>. Same principle afterwards: <bold>three 2-star copies</bold> make a <bold>3-star</bold> champion, its most powerful version.<br><bold>Rarity</bold> matters a lot: the rarer a champion, the higher its <bold>base stats</bold>, so upgrading a rare champion (Tier 4, for example) has far more impact than upgrading a common one (Tier 1).",
+      "CONTENT5": "<bold>7 gold:</bold> Champion to unlock.",
+      "OUTRO0": "Upgrading your champions is key to getting the most out of them.<br><br>Every champion is <bold>1 star</bold> when you buy it. With <bold>three copies of the same 1-star champion</bold>, they automatically combine into a <bold>2-star</bold> champion, much stronger: more <bold>health</bold>, more <bold>damage</bold>, and often a <bold>stronger spell</bold>. Same principle afterwards: <bold>three 2-star copies</bold> make a <bold>3-star</bold> champion, its most powerful version. 4 stars exist, but only through special effects of the set.<br><bold>Rarity</bold> matters a lot: the rarer a champion, the higher its <bold>base stats</bold>, so upgrading a rare champion (Tier 4, for example) has far more impact than upgrading a common one (Tier 1).",
       "OUTRO1": "Understanding upgrades is not enough: you also need to watch <bold>your opponents’ teams</bold>. All eight players draw from the same <bold>champion pool</bold>, which holds a <bold>limited number of copies</bold> of each champion. Every copy an opponent buys is one less for you: if several players want the same champion, upgrading it becomes very hard.",
       "OUTRO2": "The key: <bold>watch your opponents’ compositions</bold> to aim for less contested champions, which you will have a better chance of upgrading. Good <bold>economy management</bold> and <bold>careful scouting of the other players</bold> will keep your progress from stalling."
     },
-    "CONTENT4": "<bold>Components</bold> are mini-items. Combining two components on a champion creates a full <bold>item</bold>. Each champion can hold up to three items. Depending on the set, there are also special items: radiant items (upgraded versions), artifacts, or emblems, crafted with a Spatula, which give an extra trait to the champion holding them.<br><br>Each champion has a role (tank, physical damage, magic damage…), shown in game to help you equip it. Items fall into broad families, such as <bold>damage</bold> items and <bold>defensive</bold> items.<br>Put your items on the most important champions of your team, your <term k=\"CARRY\">carries</term>, while respecting their role: a defensive item on a tank, a damage item on an attacker. This logic is the foundation of an effective team.<br><br>Also look at your opponents’ items: it helps you anticipate their strategies and pick items that counter them.",
+    "SUBTITLE4": "Items",
+    "CONTENT4": "<bold>Components</bold> are mini-items. Combining two components on a champion creates a full <bold>item</bold>. Each champion can hold up to three items. Depending on the set, there are also special items: radiant items (upgraded versions), artifacts, or emblems, crafted with a Spatula or a Frying Pan, which give an extra trait to the champion holding them.<br><br>Each champion has a role (tank, physical damage, magic damage…), shown in game to help you equip it. Items fall into broad families, such as <bold>damage</bold> items and <bold>defensive</bold> items.<br>Put your items on the most important champions of your team, your <term k=\"CARRY\">carries</term>, while respecting their role: a defensive item on a tank, a damage item on an attacker. This logic is the foundation of an effective team.<br><br>Also look at your opponents’ items: it helps you anticipate their strategies and pick items that counter them.<br><br>To spot a tank, open the champion’s card in game: their role is written there. The sword, the rod and the bow are mostly for dealing damage. The chain vest, the cloak and the belt are mostly for staying alive.<br><br>Some items help the whole team: they reduce the enemies' armor, magic resist or healing. One of each is usually enough, as the effect does not stack.<br><br>Selling a champion gives you their items back. So you can equip a temporary champion while you wait for your real carry.",
+    "SUBTITLE5": "Traits",
+    "CONTENT5": "Each champion usually has two or three traits. This part is a little trickier, because everything depends on the meta and on the set. Having all your champions share the same trait does not necessarily make your team strong. The idea is to build your team’s traits around your main carry.<br><br>Personally, I choose my traits based on my main carry. Thinking this way, your team changes every time your carry changes, which gives you the flexibility you need to improve. This skill comes with time, and feel free to ask for more details if you have any questions.",
+    "SUBTITLE6": "Economy",
     "CONTENT6": "Managing your gold well lets you control your game. Every round, you receive a base income of 5 gold (a bit less during the very first rounds). On top of that come <bold>interest</bold>: bonus gold based on the gold you keep in reserve.",
     "LIST6": {
       "CONTENT0": "1 gold of interest per 10 gold, up to 5 gold from 50 gold. Beyond 50 gold, saving more does not earn anything extra.",
       "CONTENT1": "Winning a fight against a player earns 1 extra gold, which often helps reach the next threshold."
     },
     "CONTENT7": "Win or loss streaks also earn bonus gold (a 2-round streak earns nothing):",
-    "LIST7": {
-      "CONTENT0": "<bold>3 or 4 wins or losses in a row:</bold> +1 gold.",
-      "CONTENT1": "<bold>5 wins or losses in a row:</bold> +2 gold.",
-      "CONTENT2": "<bold>6 or more wins or losses in a row:</bold> +3 gold."
-    },
-    "CONTENT8": "Your level matters just as much. You gain 2 XP for free every round, and you can buy experience: 4 gold for 4 XP. Your level (10 at most) sets how many champions you can field on the board: at level 5, you can field 5. It also changes the odds of each rarity in the shop: the higher your level, the more rare champions you see.<br><br>There are different economy strategies. Some players prefer to save and accept a few losses to come back with a lot of gold, others, like me, choose an aggressive approach to keep as much health as possible. Keep in mind that 80 gold in your pocket is useless if you are eliminated.<br><br>Beginners are often afraid to spend their gold. My advice: watch your health bar first, it is what matters most. If your team is too weak, do not hesitate to spend.<br><br>Make thoughtful decisions. When to buy XP? When to refresh the shop (called “rolling”)? There is no perfect moment: it all depends on your game and your health.<br>Ask yourself <bold>every round</bold>: is buying XP worth it? Yes or no? Why? Is refreshing the shop worth it with my level and my health? With experience, the answers will come naturally.",
+    "CONTENT8": "There are different economy strategies. Some players prefer to save and accept a few losses to come back with a lot of gold, others, like me, choose an aggressive approach to keep as much health as possible. Keep in mind that 80 gold in your pocket is useless if you are eliminated.<br><br>Beginners are often afraid to spend their gold. My advice: watch your health bar first, it is what matters most. If your team is too weak, do not hesitate to spend.<br><br>Make thoughtful decisions. When to buy XP? When to refresh the shop (called “<term k=\"ROLL\">rolling</term>”)? There is no perfect moment: it all depends on your game and your health.<br>Ask yourself <bold>every round</bold>: is buying XP worth it? Yes or no? Why? Is refreshing the shop worth it with my level and my health? With experience, the answers will come naturally.",
+    "TITLE9": "Tips to improve",
     "LIST9": {
       "CONTENT0": "<bold>Do not blame luck:</bold> the shop has some randomness, but over several games your decisions make the difference. After a bad game, look for what you could have done differently.",
       "CONTENT1": "<bold>Step back every round:</bold> analyze the situation to make the most logical choice.<br>Why buy XP? Why refresh the shop? Why do nothing?",
@@ -1131,7 +1137,12 @@
     "CLEAR": "Clear: killing every monster in a camp, or every camp on a path.",
     "INVADE": "Invade: entering the enemy jungle to steal their camps or catch the enemy jungler.",
     "CARRY": "Carry: the champion who “carries” the team, dealing most of the damage and deciding the fights.",
-    "AUGMENT": "Augment: a permanent bonus picked from three options at set rounds. It can boost your economy, your items or your traits."
+    "AUGMENT": "Augment: a permanent bonus picked from three options at set rounds. It can boost your economy, your items or your traits.",
+    "ROLL": "Roll: refreshing the Shop for 2 gold to see five new champions.",
+    "TEMPO": "Tempo: being stronger than the others right now, even if it means saving less gold for later.",
+    "SCOUT": "Scout: looking at the other players’ boards and benches to adapt your choices.",
+    "PIVOT": "Pivot: changing your carry or your composition during the game.",
+    "FRONTLINE": "Frontline: the front row, the sturdy champions who soak up damage to protect those behind."
   },
   "PROFILE": {
     "SEO_TITLE": "{{name}} — LoL profile",
@@ -1788,5 +1799,272 @@
     "NO_GAMES": "No game of this set in this queue.",
     "FIRST": "1st",
     "NTH": "{{n}}th"
+  },
+  "TFTGUIDE": {
+    "STATUS": {
+      "OK": "Set {{set}} figures, checked on {{date}}",
+      "OLD": "Set {{set}} figures, update in progress"
+    },
+    "VIDEO": {
+      "TITLE": "How to play TFT?",
+      "PLAY": "Play the video",
+      "NOTE": "The video loads from YouTube when you click."
+    },
+    "ROUNDS": {
+      "TITLE": "A game, round by round",
+      "NOTE": "Official Set 19 schedule. An augment round is also a fight against a player. From stage 6 on, the rhythm stays the same, with the Elder Dragon at the end.",
+      "S0": "Rounds 1 to 3",
+      "S1": "Round 4",
+      "S2": "Rounds 5 and 6",
+      "S3": "Round 7",
+      "STAGE": "Stage",
+      "KIND": {
+        "encounter": "Encounter",
+        "minions": "Minions",
+        "combat": "Fight against a player",
+        "augment": "Augment choice, then a fight against a player",
+        "carousel": "Carousel",
+        "krugs": "Krugs",
+        "wolves": "Wolves",
+        "raptors": "Raptors",
+        "dragon": "Dragon",
+        "elder": "Elder Dragon"
+      },
+      "LEGEND": {
+        "combat": "Fight",
+        "augment": "Augment + fight",
+        "carousel": "Carousel",
+        "krugs": "Monsters",
+        "encounter": "Encounter (opening effect)"
+      }
+    },
+    "DAMAGE": {
+      "TITLE": "What a loss costs",
+      "TEXT": "A loss costs the stage’s fixed damage, plus 1 health per enemy unit still alive. For example, losing in Stage 4 with 3 enemy units still standing costs {{loss4}} + 3 health. The jump comes in Stage 3: fixed damage goes from {{loss2}} to {{loss3}}.",
+      "CARD": "Fixed damage of a loss, by stage",
+      "STAGE": "Stage {{n}}",
+      "VALUE": "{{n}} HP",
+      "NOTE": "Add 1 HP per enemy unit still alive."
+    },
+    "TIER_COPIES": "{{n}} copies",
+    "POWER": "At the same star level, a 4-cost champion is far stronger than a 1-cost.",
+    "POWER_LABEL": "{{name}}, {{cost}} gold, 2 stars",
+    "COMBAT": {
+      "TITLE": "What happens during a fight",
+      "TEXT": "Your champions attack on their own. Attacking fills their mana bar, then they cast their ability. So your team needs time: tanks soak up damage in front, the <term k=\"CARRY\">carry</term> deals damage from behind. A champion’s card tells you whether they are physical or magic. For your damage dealer: physical means Attack Damage, magic means Ability Power.",
+      "GESTURES": "Drag a champion from the bench to the board to play them, onto the Shop to sell them, and an item onto a champion to equip it. Your level sets how many champions you can have on the board. You get about thirty seconds between two fights.",
+      "EXAMPLE": "A simple example",
+      "FRONT": "In front: the tanks",
+      "BACK": "Behind: the magic carry",
+      "TRAIT": "Three Ionic Spark champions: the first breakpoint is active."
+    },
+    "UNLOCKS": {
+      "TITLE": "Champions to unlock",
+      "TEXT": "Out of the {{total}} champions in Set {{set}}, {{locked}} are locked at the start of the game. They only show up in the Shop once you have met a condition during that game.",
+      "S0": "<bold>Meet the condition:</bold> Every locked champion has their own. Tibbers: a 2-star Annie holding 1 item.",
+      "S1": "<bold>See them arrive:</bold> They take the rightmost slot of your next Shop.",
+      "S2": "<bold>Buy them, or lose sight of them:</bold> If you own no copy, they appear less and less often, down to {{floor}} of their normal rate.",
+      "N0": "An unlocked champion is added to your Shop: the others become slightly rarer.",
+      "N1": "The pool is still shared: if several players unlock the same champion, they draw from the same copies.",
+      "N2": "For a locked 4-cost or 5-cost champion, copies get rarer after the third one, as long as fewer than four players have unlocked them.",
+      "REMEMBER": "Do not sacrifice your health for an unlock. Go for the ones your team completes almost by itself.",
+      "ALT": "A 2-star Annie holding an item unlocks Tibbers."
+    },
+    "STREAK": {
+      "RANGE": "{{a}} or {{b}} wins or losses in a row",
+      "ONE": "{{a}} wins or losses in a row",
+      "MORE": "{{a}} or more wins or losses in a row",
+      "GOLD": "+{{n}} gold",
+      "BANK": "With an empty bank, you get 5 gold per round. With 50 gold saved up, 10."
+    },
+    "LEVEL": {
+      "TITLE": "Your level and the Shop",
+      "CARD": "Odds per Shop slot",
+      "LEVEL": "Level",
+      "COST": "{{n}} gold",
+      "XP": "Next XP",
+      "MAX": "max",
+      "ADVISED": "recommended level",
+      "NOTE": "Highlighted: the recommended level to look for each cost. Set {{set}}.",
+      "TEXT": "Each Shop slot first rolls a cost, based on your level. A simple rule of thumb: the champion’s price, plus 4. Look for a 3-cost at level 7, and a 4-cost at level 8.",
+      "INTRO": "Your level matters just as much. You gain 2 XP for free every round, and you can buy experience: 4 gold for 4 XP. Your level (10 at most, barring a rare set effect) sets how many champions you can field on the board: at level 5, you can field 5. It also changes the odds of each rarity in the shop: the higher your level, the more rare champions you see."
+    },
+    "UNDERSTAND": {
+      "TITLE": "Understanding the game",
+      "INTRO": "No single play is right in every game. The same purchase can be excellent at 80 health and lose you the game at 10. This chapter gives you a method to decide.",
+      "SOURCES": "Sources:"
+    },
+    "EARLY": {
+      "TITLE": "Your first rounds",
+      "TEXT": "Early on, your only goal is to field the strongest team you can with what the game gives you.",
+      "S0": "First buy the champions you already own one or two copies of. An unplanned 2-star beats the 1-star of your dreams.",
+      "S1": "One or two tanks in front, damage behind, and every slot filled.",
+      "S2": "Watch the tens: with 31 gold, hold on to it. With 38, you can spend 8 without losing any interest.",
+      "S3": "Watch how your fights end. One enemy left standing: you are very close. Five: your team has a real problem."
+    },
+    "PLANS": {
+      "TITLE": "The three game plans",
+      "H_PLAN": "Plan",
+      "H_GOAL": "What you want",
+      "H_WHEN": "Choose it if",
+      "H_PRICE": "What it costs",
+      "P0": {
+        "NAME": "Reroll",
+        "SUB": "Level 5, 6 or 7",
+        "GOAL": "A 3-star 1-cost, 2-cost or 3-cost champion",
+        "WHEN": "You have several copies early, the right items, and nobody else is playing them",
+        "PRICE": "Fewer units than the others while you search"
+      },
+      "P1": {
+        "NAME": "Level 8",
+        "SUB": "The classic",
+        "GOAL": "A 2-star 4-cost carry",
+        "WHEN": "Your team is holding and you have gold",
+        "PRICE": "Getting there too late, with no health or gold left"
+      },
+      "P2": {
+        "NAME": "Level 9",
+        "SUB": "The most expensive",
+        "GOAL": "5-cost champions",
+        "WHEN": "You are already winning, with plenty of health",
+        "PRICE": "{{xp9}} more XP, then the gold to search"
+      },
+      "TEXT": "You do not have to choose in the first round. Lots of copies of a cheap champion lead to a reroll. A decent team and some gold lead to level 8. A long win streak can open up level 9.",
+      "SLOW": "<term k=\"ROLL\">Slow roll</term>: build up to 50 gold, spend only what is above it, and repeat next round."
+    },
+    "HEALTH": {
+      "TITLE": "How many losses do you have left?",
+      "TEXT": "Do not read your health as a score. Count how many losses it can take: you will know how much time you have.",
+      "CARD": "Your health is a budget",
+      "SLIDER": "Your health:",
+      "STAGE": "Current stage",
+      "LOSS": "loss you can take",
+      "LOSSES": "losses you can take",
+      "NOTE": "Estimate from the start of the stage, with typical losses measured by MetaBot.gg (December 2026)."
+    },
+    "ZONES": {
+      "invest": {
+        "TITLE": "Invest",
+        "TEXT": "You have time. Keep your interest, level up and prepare a stronger team."
+      },
+      "stabilise": {
+        "TITLE": "Stabilize",
+        "TEXT": "Every loss matters. Spend enough to win fights, then rebuild your gold."
+      },
+      "spend": {
+        "TITLE": "Spend it all",
+        "TEXT": "The gold you keep may never be used. Look for whatever makes you stronger in this very fight."
+      },
+      "LATE": "At this point the game is almost over: turn your gold into power."
+    },
+    "SAME": {
+      "TITLE": "Same situation, three decisions",
+      "TEXT": "Stage 4, level 7, 50 gold. You are missing a 4-cost carry.",
+      "HP": "{{n}} HP",
+      "invest": "Move towards level 8 without emptying your bank. Each slot there has a {{odds48}} chance of showing a 4-cost champion, against {{odds47}} at level 7.",
+      "stabilise": "Reroll until you have upgraded two or three champions, then stop. You are buying time.",
+      "spend": "The next loss almost certainly eliminates you. Forget the ideal carry: look for your pairs and anything that wins this fight.",
+      "END": "Gold is only worth something if you live long enough to spend it."
+    },
+    "ROLL": {
+      "TITLE": "Level up or reroll?",
+      "TEXT": "Level up when your team is holding and you are looking for more expensive champions. Reroll when you are at the right level and two or three upgrades would make you win.",
+      "COST": "Dropping an interest threshold costs 1 gold per round. A loss in Stage 4 costs {{loss4}} health, plus 1 per enemy unit alive. If 10 gold wins you a fight, spend it.",
+      "LIMIT": "Set your limit before you click. You have time: stop at 50 gold. You need to stabilize: around 20 or 30. You are one loss from the end: keep nothing."
+    },
+    "LOSING": {
+      "TITLE": "Losing on purpose: a good idea?",
+      "TEXT": "A loss streak earns a few gold, but its price changes. Before counting enemy units still alive, five losses already cost {{five2}} health in Stage 2, and {{five3}} in Stage 3. A streak you did not choose is not a strategy: if you do not know when you will end it, get stronger.",
+      "WIN": "On the other hand, protect a win streak: it earns gold and preserves your health."
+    },
+    "FLEX": {
+      "TITLE": "Stick to the plan or change?",
+      "TEXT": "Ask yourself three questions. Do my items suit this champion? Are they still uncontested by the other players? Do I have enough health and gold for the transition? Three yeses: go for it. Two: keep the idea without betting everything on it. Only one: improve the team you have."
+    },
+    "AUGMENTS": {
+      "TITLE": "Choosing an Augment",
+      "TEXT": "The colour tells you how far an <term k=\"AUGMENT\">Augment</term> can go, not whether it is good for you.",
+      "S0": "<bold>2-1:</bold> economy has the whole game to pay off.",
+      "S1": "<bold>3-2:</bold> compare with your health. At 90, you can wait. At 50, you need to win the next fights.",
+      "S2": "<bold>4-2:</bold> look for <term k=\"TEMPO\">immediate power</term> above all.",
+      "S3": "Reroll the one that is useless to you first.",
+      "T1": "Silver",
+      "T2": "Gold",
+      "T3": "Prismatic"
+    },
+    "SCOUT": {
+      "TITLE": "Reading the other players",
+      "TEXT": "Click on a player to <term k=\"SCOUT\">see their board and bench</term>. Three questions: are they playing the same champions? Are they stronger than me? Where does their damage come from?",
+      "PIVOT": "If you have to <term k=\"PIVOT\">change</term>, change your carry before changing everything: a champion who uses the same items, behind the same tanks."
+    },
+    "POSITION": {
+      "TITLE": "Positioning",
+      "TEXT": "<term k=\"FRONTLINE\">Tanks in front</term>, ranged champions behind, and the carry in a corner rather than in the centre. Then look at your next opponent and move your carry away from their main threat. Against champions who jump to the back line, shift your carry one hex out of the corner and put a sturdy champion there. Against heavy area damage, spread your champions out.",
+      "ALT": "Positioning example on a board of 4 rows of 7 hexes: three tanks on the front row, two ranged champions on the back row and the carry in the back right corner, on the same side as the tanks.",
+      "TANK": "Tank",
+      "RANGED": "Ranged champion",
+      "CARRY": "Carry",
+      "TANK_SHORT": "T",
+      "RANGED_SHORT": "R",
+      "CARRY_SHORT": "C"
+    },
+    "TIMELINE": {
+      "TITLE": "A game, stage by stage",
+      "S0": "<bold>Stage 1:</bold> take what you are given, keep your pairs.",
+      "S1": "<bold>Stage 2:</bold> a loss costs little. Use your items, build up your interest, protect a win streak.",
+      "S2": "<bold>Stage 3:</bold> losses cost much more. Choose your plan: who deals your damage, and who protects them?",
+      "S3": "<bold>Stage 4:</bold> the turning point. Count your losses and decide when to spend.",
+      "S4": "<bold>Stage 5 and beyond:</bold> every gold must make you stronger soon. Watch the others' health too: if two players are closer to the end than you, play it safe."
+    },
+    "MISTAKES": {
+      "TITLE": "Common mistakes",
+      "S0": "<bold>Dying rich:</bold> 50 gold in the bank wins no fights. When you have one or two losses left, the gold has to go.",
+      "S1": "<bold>Rerolling without a goal:</bold> before you click, name the champions you are looking for. You do not know? Keep your gold.",
+      "S2": "<bold>Levelling up with a weak board:</bold> one more slot does not make up for a team still at 1 star.",
+      "S3": "<bold>Holding components:</bold> a decent item now is better than a perfect item three losses later.",
+      "S4": "<bold>Spreading your items:</bold> three items on your carry are better than one item on three champions.",
+      "S5": "<bold>Stacking a trait:</bold> one more breakpoint is useless if it adds a useless champion. Start from the carry.",
+      "S6": "<bold>Never looking at the others:</bold> if two players want your champion, you pay more for the same team.",
+      "S7": "<bold>Giving up too early:</bold> every place counts in ranked, even with very little health left.",
+      "S8": "<bold>Judging a decision by its result:</bold> a good choice can fail and still be the right one. Ask yourself what your odds were when you clicked."
+    },
+    "ROUTINE": {
+      "TITLE": "Your routine every round",
+      "S0": "How many losses do I have left?",
+      "S1": "Does my team win the next fight?",
+      "S2": "Do I have items or pairs to use?",
+      "S3": "Level, Shop or economy: which purchase solves the problem?",
+      "S4": "Who can I face, and is my carry well placed?"
+    },
+    "SCOREBOARD": {
+      "YOU": "You",
+      "POSSIBLE": "Possible",
+      "NOT": "Not this round",
+      "CAPTION": "Crossed swords under the HP: you may face this player in the next fight. Recreated with the game’s own images.",
+      "ALT": "In-game player list: two opponents out of four have the crossed swords icon under their HP, they are the possible opponents of the next fight."
+    },
+    "SHOP": {
+      "XP": "Buy XP",
+      "REROLL": "Refresh",
+      "ALT": "The in-game shop: on the left, the buttons to buy XP (4 gold) and refresh (2 gold); on the right, five champions for sale, whose colour shows their cost.",
+      "N_XP": "4 gold for 4 XP: you level up faster.",
+      "N_REROLL": "2 gold to replace the five champions on offer.",
+      "N_COLOUR": "The card colour shows the cost: grey 1, green 2, blue 3, purple 4, gold 5.",
+      "N_LEVEL": "The higher your level, the more purple and gold cards show up."
+    },
+    "SHOTS": {
+      "CAROUSEL": "The carousel: every champion holds a component. Most of the time, pick it for its component.",
+      "ITEMS": "Two components placed on a champion merge into a full item. Image from the in-game tutorial.",
+      "LEVEL": "Level 4: four champions on the board, the fifth waits on the bench. Image from the in-game tutorial.",
+      "INTEREST": "50 gold saved: 5 gold of interest per round, the maximum."
+    },
+    "RECIPES": {
+      "DAMAGE": "To deal damage",
+      "DEFENCE": "To stay alive"
+    },
+    "SYNERGY": {
+      "TITLE": "An example: {{name}}",
+      "NOTE": "Each tier needs more different champions and changes colour: bronze, silver, gold, then prismatic."
+    }
   }
 }
